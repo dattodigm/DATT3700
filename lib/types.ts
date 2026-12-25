@@ -1,5 +1,5 @@
 // Node Types based on device_registry.json
-export type NodeType = "kait" | "sue" | "sylvie" | "face_track" | "unknown";
+export type NodeType = "kait" | "sue" | "sylvie" | "face_track" | "eye_anime" | "unknown";
 
 export interface Device {
   name: string;
