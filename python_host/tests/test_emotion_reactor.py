@@ -199,5 +199,3 @@ def test_sylvie_soothe_vs_rest_mapping():
     rest = reactor._command_for("sylvie", "REST")
     assert soothe == ("/preset", [4])
     assert rest == ("/preset", [3])
-
-

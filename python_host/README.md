@@ -7,7 +7,7 @@ Flask control panel for DATT3700 multi-node ESP32 setup.
 - mDNS scan for ESP32 nodes (`_datt_flower._tcp`, `_osc._udp`)
 - Gateway fallback scan via OSC (`/info/clients`, `/info/self`)
 - Discovery API compatibility routes (`/api/devices/scan` and `/api/discovery/*`)
-- Node-type-aware control rendering for `sylvie`, `sue`, `kait`, `face_track`
+- Node-type-aware control rendering for `sylvie`, `sue`, `kait`, `face_track`, `eye_anime`
 - `sylvie` manual control UX: signed motor sliders (-255..255), dead-zone snap, and 2D drive pad
 - Face-tracking coordinate publisher with transport switch (`OSC / Wi-Fi` or `USB serial`)
 - Face-tracking panel actions: auto tracking ON/OFF, transport config, serial port connect

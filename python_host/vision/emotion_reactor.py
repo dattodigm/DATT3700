@@ -535,4 +535,3 @@ class EmotionReactor:
         idx = self._option_index[key] % len(pool)
         self._option_index[key] += 1
         return pool[idx]
-

@@ -1,7 +1,8 @@
-# The Garden's Response - Interactive AI Flower Installation
-## 机械花朵交互式 AI 艺术装置
+# The Garden's Response
 
-[English Version](./docs/PORTFOLIO_EN.md) 
+**机械花朵交互式 AI 艺术装置 · Interactive AI Flower Installation**
+
+[完整案例（中文）](./docs/PORTFOLIO_ZH.md) · [Full case study (English)](./docs/PORTFOLIO_EN.md) · [3D 互动主页](https://esp32garden.saikoro.me/) · [EyeSeed 眼睛预览器](https://dattodigm.github.io/EyeSeed/)
 
 ![ESP32](https://img.shields.io/badge/ESP32-Embedded%20Systems-111111?style=flat-square)
 ![Physical Computing](https://img.shields.io/badge/Physical%20Computing-Kinetic%20Installation-2f855a?style=flat-square)
@@ -10,6 +11,59 @@
 ![Robotics](https://img.shields.io/badge/Robotics-Servo%20%2B%20DC%20Motors-d97706?style=flat-square)
 ![OSC](https://img.shields.io/badge/OSC-WiFi%20Control-0f766e?style=flat-square)
 ![UI/UX](https://img.shields.io/badge/UI%2FUX-Hardware%20Dashboard-db2777?style=flat-square)
+
+一座会回应观众的机械花园。摄像头看到人脸和表情，Python 主机把它们转译成“花的情绪”，再通过 WiFi 驱动多个 ESP32 花朵节点：花瓣开合、花头转向、屏幕上的眼睛看向你。
+
+> *A kinetic flower installation that watches back. A Python host reads visitors' faces and expressions, turns them into "flower emotions", and drives a network of ESP32 flowers over OSC/WiFi.*
+
+York University **DATT 3700: Collaborative Project Development** 小组作品，入选并展出于 [YES!! Year End Showcase（InterAccess × York Digital Media, 2026）](https://dmgallery.apps01.yorku.ca/yes-year-end-showcase/)。
+
+![The Garden's Response 展览现场](public/media/01_installation_wide.webp)
+
+| Sue 节点：花瓣与眼睛控制 | Face Tracking 节点：四组云台舵机 |
+|---|---|
+| ![Sue control panel](docs/images/dashboard-sue.png) | ![Face tracking control panel](docs/images/dashboard-face-tracking.png) |
+
+*Flask 控制面板截图，拍摄时没有连接硬件。*
+
+**目录：** [体验与运行](#体验与运行) · [项目概述](#项目概述) · [系统架构](#系统架构) · [迭代经历](#迭代经历) · [核心实现](#核心实现) · [面板设计](#web-dashboard-设计) · [现场插曲](#showcase-现场可靠性插曲) · [技术挑战](#技术挑战与解决) · [路线图](#后续路线图) · [我的职责](#我的职责)
+
+## 体验与运行
+
+### 不装任何东西
+
+- [3D 互动主页](https://esp32garden.saikoro.me/)：装置的数字孪生，以及展览照片和视频。
+- [在线控制台](https://esp32garden.saikoro.me/console)：发出的指令会驱动同一座 3D 花园。节点为浏览器内模拟，不连接硬件；摄像头可选，画面只在本机分析。
+- [EyeSeed](https://dattodigm.github.io/EyeSeed/)：在浏览器里预览花朵屏幕上的眼睛。
+
+### 在本地运行控制面板
+
+需要 Python 3.10 或以上，没有花朵硬件也能打开。
+
+```bash
+git clone https://github.com/dattodigm/DATT3700.git
+cd DATT3700
+python -m pip install -r python_host/requirements.txt
+python -m python_host.main --port 15000
+```
+
+打开 <http://127.0.0.1:15000>，点击 **Start** 启动摄像头即可看到人脸追踪。摄像头默认关闭。
+
+表情识别是可选项，需要额外安装依赖并下载模型：
+
+```bash
+python -m pip install -r python_host/requirements-ml.txt
+python -m python_host.bootstrap_ml_models --verify-vit-local
+```
+
+### 连接花朵
+
+1. 用 Arduino IDE 把 [ESP32 固件节点](#esp32-固件节点) 中的固件烧录到对应的 ESP32。Arduino IDE 要求文件夹与 `.ino` 同名，打开 Eye Anime 固件前请先把本地的 `gc9d01_eye` 文件夹改名为 `5.Animated_Eye12`。
+2. 先给 `sylvie_main` 上电，它会建立 `F7OWER` 热点，其他节点会自动加入。
+3. 让电脑连接 `F7OWER`，在面板中点击 **Scan Auto** 发现节点。
+4. 在 **Emotion Routing Targets** 中勾选要响应情绪的花。
+
+主机参数和 API 见 [`python_host/README.md`](python_host/README.md)。
 
 ## 项目概述
 
@@ -23,8 +77,8 @@
 
 - Showcase 页面：[YES!! Year End Showcase - The Garden's Response](https://dmgallery.apps01.yorku.ca/yes-year-end-showcase/)
 - 主仓库：[dattodigm/DATT3700](https://github.com/dattodigm/DATT3700)
-- 调试控制面板在线演示：https://esp32garden.saikoro.me/
-  - 分支源码：[v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338)
+- 互动主页与控制台在线演示：https://esp32garden.saikoro.me/（默认使用浏览器内的模拟节点，不连接硬件）
+  - 源码在仓库根目录，说明见 [docs/web.md](docs/web.md)；早期版本：[v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338)
 - GC9D01/TFT_eSPI 显示驱动仓库：[Arduino_GC9D01_Driver_TFT_eSPI_Lvgl](https://github.com/dattodigm/Arduino_GC9D01_Driver_TFT_eSPI_Lvgl)
 - RGB565 眼睛动画预览/转换工具：[EyeSeed](https://github.com/dattodigm/EyeSeed)
 
@@ -86,6 +140,67 @@ sequenceDiagram
 
     User->>Sensors: Reacts to Feedback (Loop Continues)
 ```
+
+## 迭代经历
+
+这个项目换过几次“大脑”。下面的脉络来自各个时期的 README 和项目文档，日期均为 2026 年，链接指向当时的版本。
+
+### 1. 让花跟着人（2 月）
+
+最早的概念是上面那张草图：观众进入空间、触摸、移动手机，机器代理解读“意图”，再用绽放、退缩、脉动来回应。
+
+第一版落地时先收窄为一件事：[2 月 9 日的 README](https://github.com/dattodigm/DATT3700/blob/a366065/README.md) 把它描述为用 OpenCV、PID 和 OSC 控制一朵 3D 打印花，看到人就打开，人离开就合上（[PR 1](https://github.com/dattodigm/DATT3700/pull/1)）。2 月下旬加入 8 舵机追踪底座（[`94c3111`](https://github.com/dattodigm/DATT3700/commit/94c3111)），一朵花变成了一组花。
+
+### 2. Digital Bloom：给花八种性格（3 月初）
+
+> 让每一朵花都有自己的情感个性！
+
+[3 月 2 日的 README](https://github.com/dattodigm/DATT3700/blob/87e3766/README.md) 把项目重新命名为 **Digital Bloom**，设想了一个“三层仿生系统”：
+
+- **感知与意图识别：** 用 DeepFace 读取情绪、年龄和性别，用 MediaPipe 读取姿态开放度，再由 scikit-learn 分类器归为 8 种性格，例如 JOYFUL、EMPATHY、DEFENSIVE、JEALOUS。
+- **社会网络与状态机：** 某朵花被持续关注超过 5 秒，其他花就会“嫉妒”，变紫并抖动。
+- **程序化物理渲染：** 用平滑插值避免突变，用 Perlin 噪声做出有机的颤动。
+
+当时还有一个给非程序员队友用的 Tkinter 面板，可以边调花朵参数边录制训练数据。
+
+### 3. 回到硬件：先让每朵花可靠（3 月上旬）
+
+Digital Bloom 的控制器代码保留在 [360review](https://github.com/dattodigm/DATT3700/tree/360review) 分支。队友的原始固件多为阻塞式 `delay`，也没有统一接口。3 月 4 日移除旧的 Python 控制器（[`64d06fc`](https://github.com/dattodigm/DATT3700/commit/64d06fc)），重新定下几条原则：主机与 ESP32 彻底解耦，只用 OSC 或 HTTP 通信；先做最小可用版本；循环里不写阻塞代码。
+
+随后抽出 WiFi、mDNS 和 OSC 模块，尝试统一的 `FlowerNode` 基类（[PR 3](https://github.com/dattodigm/DATT3700/pull/3)），并把电机升级为 PWM 调速（[PR 4](https://github.com/dattodigm/DATT3700/pull/4)）。Sylvie、Kait、Sue、人脸追踪和眼睛动画由此逐步成为同一网络里的五类节点。
+
+### 4. 决策方式的三次转向
+
+[3 月 30 日的协作文档](docs/deprecated/DATT3700_Collaborative_Project_ZH_EN.md)记录了行为决策怎样一步步变得可行：
+
+1. **世界模型：** 最初想用摄像头视频和花朵控制序列来训练。受限于算力、优质数据量，以及缠线、碰撞桌面等物理约束，课程周期内难以闭环。
+2. **快慢脑：** 快脑负责人脸追踪，慢脑用 VLM 对采样帧做高层决策。只有笔记本电脑时，训练与推理都不现实。
+3. **有损积分：** 最终用 ViT / DeepFace 识别表情，让情绪在“池子”里累积和衰减，再映射为 `BLOOM`、`ALERT`、`SOOTHE`、`REST` 四种花态。3 月 16 日接入主机（[`d4e847d`](https://github.com/dattodigm/DATT3700/commit/d4e847d)），成为展览使用的方案。
+
+### 5. 花睁开眼睛（3 月下旬）
+
+显示部分经历了三次改写：GFX 全屏绘制会撕裂；改用全屏 Canvas 后内存溢出；最后只重绘眼睛所在的局部区域（[`ab9a508`](https://github.com/dattodigm/DATT3700/commit/ab9a508)、[`92c1e33`](https://github.com/dattodigm/DATT3700/commit/92c1e33)）。
+
+为了不必每改一次就烧录一次，也为了让艺术方向的队友能自己调整，另外做了浏览器预览工具 [EyeSeed](https://github.com/dattodigm/EyeSeed)。
+
+### 6. 为展览打磨（3 月下旬至 4 月）
+
+- **追踪：** 舵机平滑与限位、多人面积加权中心、追踪与情绪的优先级切换（[PR 7](https://github.com/dattodigm/DATT3700/pull/7)）。
+- **面板：** 从 Tkinter 换成 Flask Web 面板，加入设备发现、2D 控制板和动作录制；又用 v0 做了一版 Next.js 展示前端。
+- **动作：** Kait 随机动作池（[`aa6b707`](https://github.com/dattodigm/DATT3700/commit/aa6b707)）、Sue 花瓣开合范围扩大（[`1ce843d`](https://github.com/dattodigm/DATT3700/commit/1ce843d)）、断网重连（[`3bfd502`](https://github.com/dattodigm/DATT3700/commit/3bfd502)）。
+
+之后的展出，见 [Showcase 现场可靠性插曲](#showcase-现场可靠性插曲)。
+
+### 想法后来去了哪里
+
+| 早期想法 | 最终结果 |
+|---|---|
+| PID 控制舵机追踪 | 改为主机发布坐标，ESP32 节点负责平滑与限位 |
+| 8 种性格标签 + ML 分类器 | 收敛为 4 种花态 + 有损积分 |
+| 嫉妒网络 | 未进入展览版本，保留在路线图 |
+| MediaPipe 姿态映射 | 保留接口，未完成动作映射 |
+| Tkinter 面板录制训练数据 | Flask 面板的动作序列录制与回放 |
+| 快慢脑与 VLM | 保留在路线图 |
 
 ## 核心实现
 
@@ -186,22 +301,27 @@ config:
 ---
 stateDiagram-v2
     direction LR
-    
+
     [*] --> REST : Initial State
 
-    REST --> BLOOM : Score > 1.8 (High Enter Threshold)
-    BLOOM --> REST : Score < 1.0 (Low Exit Threshold) \n AND Min Hold > 1.5s
-    
-    REST --> SOOTHE : Sad/Neutral Accumulation
-    SOOTHE --> REST : No Face Timeout > 2.5s \n (Slow Recovery)
-    
-    REST --> ALERT : Angry/Fear Accumulation
-    ALERT --> REST : Score < 1.0 \n AND Min Hold > 1.2s
+    REST --> BLOOM : Score >= 1.30 (1.8 x 0.72)
+    REST --> ALERT : Score >= 1.30 (1.8 x 0.72)
+    REST --> SOOTHE : Score >= 1.8
+
+    SOOTHE --> BLOOM : Score >= 1.30
+    SOOTHE --> ALERT : Score >= 1.30
+    BLOOM --> SOOTHE : Score < 1.0, face still visible
+    ALERT --> SOOTHE : Score < 1.0, face still visible
+
+    BLOOM --> REST : Face gone (score < 1.0, or 2.5s timeout)
+    ALERT --> REST : Face gone (score < 1.0, or 2.5s timeout)
+    SOOTHE --> REST : Face gone (score < 1.0, or 2.5s timeout)
 
     note right of BLOOM
-        Biological Inertia (Hysteresis):
-        Hard to trigger (needs 1.8),
-        but takes longer to calm down (drops below 1.0).
+        Hysteresis: enter high, exit low.
+        A new state must also persist before switching
+        (BLOOM 600ms, ALERT 375ms, SOOTHE 1725ms, REST 900ms).
+        BLOOM / ALERT skip this wait when confidence >= 0.5.
     end note
 ```
 
@@ -212,24 +332,23 @@ config:
   look: neo
 ---
 flowchart TB
-    Input["Camera Frame (Human Face)"] --> ViT["ViT Emotion Classifier<br>(Outputs Vector & Confidence)"]
-    
-    ViT --> CheckSpike{"Confidence > 0.9?<br>Sudden Extreme Expression?"}
-    
-    CheckSpike -- "YES (Startle Reflex)" --> Shock["⚡ Shock Term Amplifier<br>(Applies Multiplier / Reward Shaping)"]
-    Shock --> FastTrack["Bypass Accumulation Phase"]
-    FastTrack --> StateTransition["Instant State Transition<br>(BLOOM / ALERT)"]
-    
-    CheckSpike -- "NO (Normal Interaction)" --> Integrator["Leaky Integrator<br>(Gradual Score Pooling)"]
-    Integrator --> ThresholdCheck{"Score > 1.8?"}
-    ThresholdCheck -- "Passed" --> StateTransition
-    ThresholdCheck -- "Not Passed" --> Maintain["Maintain Current State"]
-    
-    StateTransition --> OSC["OSC Command Dispatch<br>(Map to Flower Pre-recorded Sequences)"]
+    Input["Camera Frame (Human Face)"] --> ViT["ViT / DeepFace<br>(Emotion & Confidence)"]
+    ViT --> Decay["Decay all scores (x 0.88)"]
+    Decay --> CheckSpike{"BLOOM / ALERT emotion<br>and confidence > 0.35?"}
+
+    CheckSpike -- "YES (Startle Reflex)" --> Shock["⚡ Shock Term<br>gain x (1 + 2.2 x (confidence - 0.35))"]
+    CheckSpike -- "NO" --> Normal["Normal gain"]
+    Shock --> Pool["Emotion Energy Pool"]
+    Normal --> Pool
+
+    Pool --> ThresholdCheck{"Score over enter threshold?<br>(BLOOM / ALERT 1.30, SOOTHE 1.8)"}
+    ThresholdCheck -- "Passed" --> Hold["Hold time<br>(skipped for BLOOM / ALERT at confidence >= 0.5)"]
+    ThresholdCheck -- "Not Passed" --> Maintain["Keep current state,<br>or relax to SOOTHE / REST"]
+
+    Hold --> OSC["OSC Command Dispatch<br>(1.2s cooldown per node)"]
     Maintain --> OSC
 
     style Shock fill:#ffecb3,stroke:#ffb300,stroke-width:2px,color:#000
-    style FastTrack stroke:#ffb300,stroke-width:2px,stroke-dasharray: 5 5
 ```
 
 ### ESP32 固件节点
@@ -290,6 +409,8 @@ flowchart TB
 - 动作序列录制与回放，用于采集带标签的运动数据和复现编舞。
 
 另外，我在 [v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338) 分支用 v0 做了更现代的 Next.js 前端。但因为没有和原 Flask 路由完整回归测试，合并到稳定主分支会带来额外风险，所以目前只作为展示版本保留。
+
+后来这版前端重做成了 3D 互动主页和模拟控制台，并已合并到主分支，见 [docs/web.md](docs/web.md)。
 
 ## Showcase 现场可靠性插曲
 
@@ -372,7 +493,7 @@ DATT3700/
 
 有意冻结或未合并的部分：
 
-- Next.js/v0 现代前端只作为 Portfolio 展示版，尚未完整接入 Flask 后端。
+- Next.js 前端已并入主分支，作为互动主页和模拟控制台；可选择连接 Flask 后端，但尚未配合真实硬件完整测试。
 - MediaPipe 手势到运动参数映射仍是后续方向。
 - 固件抽象曾经做过实验，但没有在所有节点上完全统一。
 
@@ -391,6 +512,7 @@ DATT3700/
 - VLM 集成：图片序列化、拼图摘要、高层决策。
 - 视频流反馈、自主调试和离线训练闭环。
 - 将现代 Next.js Dashboard 与 Python Host API 完整联调。
+
 
 ```mermaid
 ---
@@ -447,6 +569,8 @@ flowchart TB
     Emotion_Dict -- "Asynchronous OSC <br>(Override / Emotion Tags)" --> Arbiter
     Arbiter -- "Smoothed Tracking / Sequence Playback" --> ESP32_Mesh
     
+
+    
     ESP32_Mesh --> Node_Tracking
     ESP32_Mesh --> Node_Sylvie
     ESP32_Mesh --> Node_Sue
@@ -471,10 +595,14 @@ flowchart TB
     style UI_Pipeline fill:none,stroke:#666,stroke-dasharray: 5 5
 ```
 
+
+
 ## Credits
 - ViT 参考实现：[yst002/EmotionDetector_deployment](https://github.com/yst002/EmotionDetector_deployment)
 - ViT 权重：[yst007/vit-emotion](https://huggingface.co/yst007/vit-emotion/tree/main)
 - 眼睛动画和 TFT 显示部分基于 Adafruit Uncanny Eyes 与 TFT_eSPI 生态进行学习、适配和二次开发。
+
+
 
 ## 我的职责
 
@@ -497,7 +625,9 @@ flowchart TB
 - ESP32 固件整合：WiFi AP/STA、mDNS、OSC 命令、串口回退调试、物理安全限位、节点发现与信息查询。
 - Web 调试面板的 UI/UX：按节点类型渲染不同控制器，包括人脸追踪舵机、Sylvie 双电机、Sue 花朵开合/眼睛控制、Kait 动作模式、Raw OSC Console、动作录制与回放。
 - GC9D01 显示驱动移植、Uncanny Eyes / Animated_Eye 示例逆向、RGB565 二进制转换工具，以及与人脸追踪眼动的整合。
-- Sue 节点屏幕撕裂与内存问题修复：从全屏绘制改为 Canvas，再在全屏 Canvas 内存溢出后改为精灵图局部重绘，最终解决画面撕裂和内存限制问题。
+- Sue 节点屏幕撕裂与内存问题修复：从全屏绘制改为 Canvas，再在全屏 Canvas 内存溢出后改为精灵图局部重绘，最终解决画面撕裂和内存限制问题。局部画布为 136×144，约为 240×240 全屏缓冲的三分之一。
+
+[MIT License](LICENSE)
 
 ---
 

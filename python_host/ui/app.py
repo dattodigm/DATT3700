@@ -79,6 +79,7 @@ def _jsonable(obj):
             return obj.item()
     return str(obj)
 
+
 tracking_publisher = CoordinatePublisher(
     get_primary_target=lambda: tracker.get_tracking_target(),
     get_selected_target=lambda: _selected_target(),

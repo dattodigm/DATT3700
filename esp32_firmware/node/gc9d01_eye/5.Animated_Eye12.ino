@@ -1,6 +1,6 @@
 #include <SPI.h>
 #include <TFT_eSPI.h>
-#include "tools/MyAnim.h"
+#include "MyAnim.h"
 #if defined(ESP32)
 #include <WiFi.h>
 #include <WiFiUdp.h>
