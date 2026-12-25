@@ -87,6 +87,22 @@ sequenceDiagram
     User->>Sensors: Reacts to Feedback (Loop Continues)
 ```
 
+## 迭代经历
+
+这段脉络整理自仓库的提交记录，时间为 2026 年。
+
+| 时间 | 阶段 | 做了什么，学到什么 |
+|---|---|---|
+| 2 月上旬 | 让花动起来 | 从队友的电机与 LED 控制代码出发，接入 WiFi 和 OSC。同时试做了一套“OpenCV 识别人脸 + PID 控制舵机”的原型（[PR 1](https://github.com/dattodigm/DATT3700/pull/1)）。 |
+| 2 月下旬 | 从一朵到多朵 | 加入 8 舵机的人脸追踪节点（[`94c3111`](https://github.com/dattodigm/DATT3700/commit/94c3111)），开始面对多节点协作。 |
+| 3 月初 | 推倒重来 | 早期的 Python 控制器（[PR 2](https://github.com/dattodigm/DATT3700/pull/2)）没有合并，旧代码被移除。固件一度退回只剩电机和 LED 的最简版本（[`1c24efe`](https://github.com/dattodigm/DATT3700/commit/1c24efe)），再逐步加回网络功能。 |
+| 3 月 4 日 | 打牢网络与固件 | 抽出网络模块并尝试统一的花朵节点基类（[PR 3](https://github.com/dattodigm/DATT3700/pull/3)）。途中解决了与 ESP32 内置类重名导致的编译错误（[`f72ddc8`](https://github.com/dattodigm/DATT3700/commit/f72ddc8)），以及 Web 服务器启动过早引发的崩溃（[`e059e90`](https://github.com/dattodigm/DATT3700/commit/e059e90)）。 |
+| 3 月中旬 | 有了大脑和控制台 | Flask 控制面板成形：设备发现、串口调试、动作录制与回放。3 月 16 日接入 ViT 表情识别与 Emotion Reactor（[`d4e847d`](https://github.com/dattodigm/DATT3700/commit/d4e847d)），花从“跟随指令”变成“有情绪地回应”。 |
+| 3 月 23 日 | 治理抖动 | 重写追踪控制：舵机平滑与限位、多人面积加权中心、追踪与情绪的优先级切换（[PR 7](https://github.com/dattodigm/DATT3700/pull/7)）。同一天用 v0 做出 Next.js 展示版面板。 |
+| 3 月 25 日 | 花睁开眼睛 | Sue 节点加入圆屏眼睛（[`ab9a508`](https://github.com/dattodigm/DATT3700/commit/ab9a508)），随后改为 136×144 的局部双画布（[`92c1e33`](https://github.com/dattodigm/DATT3700/commit/92c1e33)），并加入注视限位、瞳孔自转和镜像预览。 |
+| 3 月底至 4 月 | 为展览打磨 | 接入第二种眼睛节点 Eye Anime（[`8fc38cf`](https://github.com/dattodigm/DATT3700/commit/8fc38cf)）、为 Kait 加入随机动作池（[`aa6b707`](https://github.com/dattodigm/DATT3700/commit/aa6b707)）、把 Sue 花瓣开合范围从 72°–110° 扩大到 50°–130°（[`1ce843d`](https://github.com/dattodigm/DATT3700/commit/1ce843d)），并加强断网重连（[`3bfd502`](https://github.com/dattodigm/DATT3700/commit/3bfd502)）。 |
+| 4 月 26 日 | 收尾归档 | 合并展览版本，整理目录并撰写项目文档（[PR 10](https://github.com/dattodigm/DATT3700/pull/10)）。 |
+
 ## 核心实现
 
 ### Python 控制端与 Web Dashboard

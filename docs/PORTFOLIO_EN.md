@@ -69,6 +69,22 @@ ESP32 Flower Nodes
         |-- Eye Anime Node: GC9D01/TFT_eSPI animated eye tracking
 ```
 
+## Iteration History
+
+Reconstructed from the repository's commit history (all dates 2026).
+
+| When | Stage | What changed |
+|---|---|---|
+| Early Feb | Make a flower move | Started from a teammate's motor and LED code, then added WiFi and OSC. A parallel prototype drove servos from OpenCV face detection with PID control ([PR 1](https://github.com/dattodigm/DATT3700/pull/1)). |
+| Late Feb | From one flower to many | Added the 8-servo face tracking node ([`94c3111`](https://github.com/dattodigm/DATT3700/commit/94c3111)). |
+| Early Mar | Start over | An early Python controller ([PR 2](https://github.com/dattodigm/DATT3700/pull/2)) was never merged and the old code was removed. Firmware went back to bare motor and LED control ([`1c24efe`](https://github.com/dattodigm/DATT3700/commit/1c24efe)) before networking was added back step by step. |
+| Mar 4 | Solid network and firmware | Extracted a network module and tried a shared flower-node base class ([PR 3](https://github.com/dattodigm/DATT3700/pull/3)). Fixed a class-name clash with the ESP32 core ([`f72ddc8`](https://github.com/dattodigm/DATT3700/commit/f72ddc8)) and a crash caused by starting the web server too early ([`e059e90`](https://github.com/dattodigm/DATT3700/commit/e059e90)). |
+| Mid Mar | A brain and a console | The Flask dashboard took shape with device discovery, serial debugging, and motion recording. ViT emotion recognition and the Emotion Reactor arrived on Mar 16 ([`d4e847d`](https://github.com/dattodigm/DATT3700/commit/d4e847d)). |
+| Mar 23 | Taming the jitter | Reworked tracking with servo smoothing and limits, an area-weighted multi-face target, and tracking/emotion priority modes ([PR 7](https://github.com/dattodigm/DATT3700/pull/7)). The Next.js showcase dashboard was built with v0 the same day. |
+| Mar 25 | The flower opens its eye | Sue gained a round-screen eye ([`ab9a508`](https://github.com/dattodigm/DATT3700/commit/ab9a508)), then moved to two 136×144 partial canvases ([`92c1e33`](https://github.com/dattodigm/DATT3700/commit/92c1e33)), with gaze limits, pupil spin, and mirrored preview. |
+| Late Mar to Apr | Exhibition polish | Added the Eye Anime node ([`8fc38cf`](https://github.com/dattodigm/DATT3700/commit/8fc38cf)) and random motion pools for Kait ([`aa6b707`](https://github.com/dattodigm/DATT3700/commit/aa6b707)), widened Sue's petal travel from 72°–110° to 50°–130° ([`1ce843d`](https://github.com/dattodigm/DATT3700/commit/1ce843d)), and strengthened WiFi recovery ([`3bfd502`](https://github.com/dattodigm/DATT3700/commit/3bfd502)). |
+| Apr 26 | Wrap-up | Merged the showcase version, reorganised folders, and wrote the documentation ([PR 10](https://github.com/dattodigm/DATT3700/pull/10)). |
+
 ## Core Implementation
 
 ### Python Host and Dashboard
