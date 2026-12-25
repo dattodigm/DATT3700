@@ -35,7 +35,7 @@ export function SuePanel({
   disabled = false,
 }: SuePanelProps) {
   const [currentState, setCurrentState] = useState<string>("idle");
-  const [servoAngle, setServoAngle] = useState(60); // Closed position
+  const [servoAngle, setServoAngle] = useState(115);
   const [stepSpeed, setStepSpeed] = useState(20);
   const [ledR, setLedR] = useState(0);
   const [ledG, setLedG] = useState(0);
@@ -135,16 +135,16 @@ export function SuePanel({
           </div>
           <input
             type="range"
-            min={0}
-            max={180}
+            min={50}
+            max={130}
             value={servoAngle}
             onChange={(e) => handleAngleChange(parseInt(e.target.value))}
             disabled={disabled}
             className="w-full"
           />
           <div className="flex justify-between text-[10px] text-muted-foreground">
-            <span>Closed (60)</span>
-            <span>Open (120)</span>
+            <span>Closed (50)</span>
+            <span>Open (130)</span>
           </div>
         </div>
 
@@ -156,8 +156,8 @@ export function SuePanel({
           </div>
           <input
             type="range"
-            min={1}
-            max={200}
+            min={4}
+            max={80}
             value={stepSpeed}
             onChange={(e) => handleSpeedChange(parseInt(e.target.value))}
             disabled={disabled}

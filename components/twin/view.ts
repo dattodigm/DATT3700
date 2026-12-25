@@ -18,7 +18,7 @@ export const POSES = {
   visitors: { pos: [-1.6, 2.6, 5.6], target: [-4.6, 2.9, -3.4], shift: 0.15, xray: 0 },
   timeline: { pos: [2.6, 3.0, 8.2], target: [0.4, 1.9, 0], shift: 0.22, xray: 0 },
   end: { pos: [0.3, 4.6, 8.8], target: [0.3, 1.5, 0], shift: 0.22, xray: 0 },
-  console: { pos: [0.2, 2.7, 6.9], target: [0.25, 1.7, 0], shift: 0, xray: 0 },
+  console: { pos: [0.4, 2.9, 8.3], target: [0.45, 1.98, 0], shift: 0, xray: 0 },
 } satisfies Record<string, Pose>;
 
 export type PoseId = keyof typeof POSES;

@@ -26,13 +26,13 @@ export function FaceTrackPanel({
   disabled = false,
 }: FaceTrackPanelProps) {
   const [servoPairs, setServoPairs] = useState([
-    { id: 1, pan: 90, tilt: 90 },
-    { id: 2, pan: 90, tilt: 90 },
-    { id: 3, pan: 90, tilt: 90 },
-    { id: 4, pan: 90, tilt: 90 },
+    { id: 1, pan: 90, tilt: 130 },
+    { id: 2, pan: 90, tilt: 130 },
+    { id: 3, pan: 90, tilt: 130 },
+    { id: 4, pan: 90, tilt: 130 },
   ]);
   const [selectedServo, setSelectedServo] = useState(1);
-  const [trackingEnabled, setTrackingEnabled] = useState(isTracking);
+  const [trackingEnabled, setTrackingEnabled] = useState(true);
 
   const handleServoChange = (servoId: number, pan: number, tilt: number) => {
     setServoPairs((prev) =>
@@ -45,6 +45,8 @@ export function FaceTrackPanel({
     // Map -255 to 255 range to 0 to 180 degrees
     const pan = Math.round(((x + 255) / 510) * 180);
     const tilt = Math.round(((y + 255) / 510) * 180);
+    // Taking hold of the pad takes over from tracking.
+    if (trackingEnabled) handleTrackingToggle();
     handleServoChange(selectedServo, pan, tilt);
   };
 
@@ -87,12 +89,12 @@ export function FaceTrackPanel({
       </div>
 
       {/* Face Position Indicator */}
-      {trackingEnabled && facePosition && (
+      {trackingEnabled && isTracking && facePosition && (
         <div className="rounded-lg border border-pink-500/30 bg-pink-500/5 p-3">
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">Face Detected</span>
             <span className="font-mono text-pink-400">
-              X: {facePosition.x.toFixed(0)} Y: {facePosition.y.toFixed(0)}
+              X: {Math.round(facePosition.x * 100)}% Y: {Math.round(facePosition.y * 100)}%
             </span>
           </div>
         </div>
@@ -142,7 +144,7 @@ export function FaceTrackPanel({
             xLabel="Pan"
             yLabel="Tilt"
             size={180}
-            disabled={disabled || trackingEnabled}
+            disabled={disabled}
           />
         </div>
 
@@ -154,7 +156,7 @@ export function FaceTrackPanel({
           </div>
           <div className="rounded-lg bg-muted/50 p-2 text-center">
             <span className="block text-xs text-muted-foreground">Tilt Angle</span>
-            <span className="text-lg font-mono text-foreground">{currentServo?.tilt || 90}</span>
+            <span className="text-lg font-mono text-foreground">{currentServo?.tilt || 130}</span>
           </div>
         </div>
       </div>
@@ -185,7 +187,11 @@ export function FaceTrackPanel({
 
       {/* Emergency Stop */}
       <button
-        onClick={onStop}
+        onClick={() => {
+          setTrackingEnabled(false);
+          setServoPairs((prev) => prev.map((s) => ({ ...s, pan: 90, tilt: 130 })));
+          onStop();
+        }}
         disabled={disabled}
         className={cn(
           "flex w-full items-center justify-center gap-2 rounded-lg bg-destructive px-4 py-3 text-sm font-semibold text-destructive-foreground transition-colors hover:bg-destructive/90",

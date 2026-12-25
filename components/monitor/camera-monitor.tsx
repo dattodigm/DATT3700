@@ -1,179 +1,105 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { motion } from "framer-motion";
-import {
-  Camera,
-  CameraOff,
-  Play,
-  Square,
-  RefreshCw,
-  ChevronDown,
-  Maximize2,
-  Minimize2,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useEffect, useRef } from "react";
+import { Camera, CameraOff, Play, RefreshCw, Square } from "lucide-react";
 
 interface CameraMonitorProps {
   cameras: number[];
   currentCamera: number;
   isRunning: boolean;
+  isStarting?: boolean;
+  error?: string | null;
+  /** Browser camera in the simulated console. Without it the Flask MJPEG feed is shown. */
+  stream: MediaStream | null;
+  /** Tracked face, 0..1 in mirrored view. */
+  face: { x: number; y: number } | null;
+  simulated: boolean;
   onStart: (cameraIndex: number) => void;
   onStop: () => void;
-  onSwitch: (cameraIndex: number) => void;
   onRefreshCameras: () => void;
-  videoFeedUrl?: string;
 }
 
 export function CameraMonitor({
   cameras,
   currentCamera,
   isRunning,
+  isStarting = false,
+  error,
+  stream,
+  face,
+  simulated,
   onStart,
   onStop,
-  onSwitch,
   onRefreshCameras,
-  videoFeedUrl = "/video_feed",
 }: CameraMonitorProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [showCameraSelect, setShowCameraSelect] = useState(false);
-  const imgRef = useRef<HTMLImageElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
 
-  // Force refresh video feed when running state changes
-  const feedSrc = isRunning ? `${videoFeedUrl}?ts=${Date.now()}` : "";
+  useEffect(() => {
+    const v = video.current;
+    if (!v || !stream) return;
+    v.srcObject = stream;
+    void v.play().catch(() => {});
+  }, [stream, isRunning]);
 
   return (
-    <div className="rounded-xl border border-border bg-card overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-border px-4 py-3">
-        <div className="flex items-center gap-2">
-          {isRunning ? (
-            <div className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-red-500 animate-pulse-recording" />
-              <span className="text-sm font-medium text-foreground">LIVE</span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <CameraOff className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm font-medium text-muted-foreground">OFF</span>
-            </div>
-          )}
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+        <div className="flex items-center gap-2 text-sm font-medium">
+          {isRunning ? <span className="h-2 w-2 animate-pulse-recording rounded-full bg-red-500" /> : <CameraOff className="h-4 w-4 text-muted-foreground" />}
+          {simulated ? "Your camera" : "Host camera"}
         </div>
-
-        <div className="flex items-center gap-2">
-          {/* Camera Selector */}
-          <div className="relative">
-            <button
-              onClick={() => setShowCameraSelect(!showCameraSelect)}
-              className="flex items-center gap-1 rounded-lg bg-secondary px-2 py-1.5 text-xs font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
+        {!simulated && (
+          <div className="flex items-center gap-1">
+            <select
+              aria-label="Camera"
+              value={currentCamera}
+              onChange={(e) => onStart(Number(e.target.value))}
+              className="rounded-lg bg-secondary px-2 py-1.5 text-xs text-secondary-foreground"
             >
-              <Camera className="h-3.5 w-3.5" />
-              Camera {currentCamera}
-              <ChevronDown className="h-3 w-3" />
+              {cameras.map((c) => (
+                <option key={c} value={c}>
+                  Camera {c}
+                </option>
+              ))}
+            </select>
+            <button aria-label="Refresh cameras" onClick={onRefreshCameras} className="rounded-lg p-2 text-muted-foreground hover:bg-muted">
+              <RefreshCw className="h-3.5 w-3.5" />
             </button>
-
-            {showCameraSelect && (
-              <>
-                <div
-                  className="fixed inset-0 z-10"
-                  onClick={() => setShowCameraSelect(false)}
-                />
-                <div className="absolute right-0 top-full z-20 mt-1 w-40 rounded-lg border border-border bg-card p-1 shadow-xl">
-                  {cameras.map((cam) => (
-                    <button
-                      key={cam}
-                      onClick={() => {
-                        if (isRunning) {
-                          onSwitch(cam);
-                        } else {
-                          onStart(cam);
-                        }
-                        setShowCameraSelect(false);
-                      }}
-                      className={cn(
-                        "flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs transition-colors",
-                        currentCamera === cam
-                          ? "bg-primary/10 text-primary"
-                          : "text-foreground hover:bg-muted"
-                      )}
-                    >
-                      <Camera className="h-3.5 w-3.5" />
-                      Camera {cam}
-                    </button>
-                  ))}
-                  <div className="my-1 border-t border-border" />
-                  <button
-                    onClick={() => {
-                      onRefreshCameras();
-                      setShowCameraSelect(false);
-                    }}
-                    className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    Refresh List
-                  </button>
-                </div>
-              </>
-            )}
           </div>
-
-          {/* Expand/Collapse */}
-          <button
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            {isExpanded ? (
-              <Minimize2 className="h-4 w-4" />
-            ) : (
-              <Maximize2 className="h-4 w-4" />
-            )}
-          </button>
-        </div>
+        )}
       </div>
 
-      {/* Video Feed */}
-      <div
-        className={cn(
-          "relative bg-background transition-all",
-          isExpanded ? "aspect-video" : "aspect-video max-h-64"
-        )}
-      >
-        {isRunning ? (
-          <img
-            ref={imgRef}
-            src={feedSrc}
-            alt="Live camera feed"
-            className="h-full w-full object-cover"
+      <div className="relative aspect-video bg-background">
+        {isRunning && simulated && <video ref={video} muted playsInline className="h-full w-full -scale-x-100 object-cover" />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {isRunning && !simulated && <img src={`/video_feed?camera=${currentCamera}`} alt="Live camera feed" className="h-full w-full object-cover" />}
+        {isRunning && simulated && face && (
+          <span
+            className="absolute h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary"
+            style={{ left: `${face.x * 100}%`, top: `${face.y * 100}%` }}
           />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center">
-            <CameraOff className="h-12 w-12 text-muted-foreground/30" />
-            <p className="mt-3 text-sm text-muted-foreground">Camera is off</p>
+        )}
+        {!isRunning && (
+          <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
+            <Camera className="h-8 w-8 text-muted-foreground/40" />
+            <p className="text-sm text-muted-foreground">
+              {error ?? (simulated ? "Let the flowers follow your face. Video is analysed in this browser and never uploaded." : "Camera is off")}
+            </p>
           </div>
         )}
-
-        {/* Face Detection Overlay would go here */}
       </div>
 
-      {/* Controls */}
-      <div className="flex items-center gap-2 border-t border-border p-3">
-        {isRunning ? (
-          <button
-            onClick={onStop}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground transition-colors hover:bg-destructive/90"
-          >
-            <Square className="h-4 w-4" />
-            Stop Camera
-          </button>
-        ) : (
-          <button
-            onClick={() => onStart(currentCamera)}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            <Play className="h-4 w-4" />
-            Start Camera
-          </button>
-        )}
+      <div className="border-t border-border p-3">
+        <button
+          onClick={() => (isRunning ? onStop() : onStart(currentCamera))}
+          disabled={isStarting}
+          className={`flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-60 ${
+            isRunning ? "bg-destructive text-destructive-foreground" : "bg-secondary text-secondary-foreground"
+          }`}
+        >
+          {isRunning ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          {isRunning ? "Stop camera" : isStarting ? "Starting" : "Start camera"}
+        </button>
       </div>
     </div>
   );

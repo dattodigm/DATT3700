@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Sparkles, Square, Palette } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { clamp, cn } from "@/lib/utils";
 import { MotorSlider } from "./motor-slider";
 import { XYPad } from "./xy-pad";
 import { SYLVIE_PRESETS } from "@/lib/types";
@@ -19,6 +19,8 @@ interface SylviePanelProps {
   onStop: () => void;
   disabled?: boolean;
 }
+
+const clampMotor = (v: number) => clamp(v, -255, 255);
 
 export function SylviePanel({
   deviceName,
@@ -61,8 +63,8 @@ export function SylviePanel({
   const handleXYChange = useCallback(
     (x: number, y: number) => {
       // Map XY to differential drive: Y = forward/back, X = turn
-      const leftSpeed = Math.round(y + x * 0.5);
-      const rightSpeed = Math.round(y - x * 0.5);
+      const leftSpeed = clampMotor(Math.round(y + x * 0.5));
+      const rightSpeed = clampMotor(Math.round(y - x * 0.5));
       handleMotor1Change(leftSpeed);
       handleMotor2Change(rightSpeed);
     },
@@ -148,8 +150,8 @@ export function SylviePanel({
           <div className="flex flex-col items-center">
             <XYPad
               label="Drive Control"
-              x={(motor1Speed + motor2Speed) / 2}
-              y={(motor1Speed - motor2Speed) / 2}
+              x={clampMotor(motor1Speed - motor2Speed)}
+              y={Math.round((motor1Speed + motor2Speed) / 2)}
               onChange={handleXYChange}
               xLabel="Turn"
               yLabel="Speed"

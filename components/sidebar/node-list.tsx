@@ -2,24 +2,13 @@
 
 import { motion } from "framer-motion";
 import {
-  Zap,
-  Flower2,
-  Sparkles,
-  ScanFace,
-  HelpCircle,
   Check,
   Radio,
 } from "lucide-react";
+import { NODE_ORDER, nodeIcons } from "@/components/node-icons";
 import { cn, NODE_TYPE_INFO } from "@/lib/utils";
 import type { Device, NodeType } from "@/lib/types";
 
-const nodeIcons: Record<string, typeof Zap> = {
-  kait: Zap,
-  sue: Flower2,
-  sylvie: Sparkles,
-  face_track: ScanFace,
-  unknown: HelpCircle,
-};
 
 interface NodeListProps {
   devices: Device[];
@@ -47,10 +36,7 @@ export function NodeList({
     {} as Record<string, Device[]>
   );
 
-  const nodeTypes = Object.keys(groupedDevices).sort((a, b) => {
-    const order = ["kait", "sue", "sylvie", "face_track", "unknown"];
-    return order.indexOf(a) - order.indexOf(b);
-  });
+  const nodeTypes = NODE_ORDER.filter((type) => groupedDevices[type]);
 
   if (devices.length === 0) {
     return (
@@ -70,7 +56,7 @@ export function NodeList({
     <div className="flex-1 overflow-y-auto p-2">
       {nodeTypes.map((type) => {
         const info = NODE_TYPE_INFO[type] || NODE_TYPE_INFO.unknown;
-        const Icon = nodeIcons[type] || HelpCircle;
+        const Icon = nodeIcons[type];
         const typeDevices = groupedDevices[type];
 
         return (
@@ -139,6 +125,7 @@ export function NodeList({
                           ? "bg-primary/20 text-primary"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground"
                       )}
+                      aria-pressed={isEmotionTarget}
                       title={
                         isEmotionTarget
                           ? "Remove from emotion routing"

@@ -40,7 +40,10 @@ export function XYPad({
 }: XYPadProps) {
   const padRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const throttledOnChange = useRef(throttle(onChange, 30)).current;
+  // The throttled function outlives renders, so it has to look up the current handler.
+  const latest = useRef(onChange);
+  latest.current = onChange;
+  const [throttledOnChange] = useState(() => throttle((...a: Parameters<typeof onChange>) => latest.current(...a), 30));
 
   // Convert value to position (0-1)
   const xPos = (x - xMin) / (xMax - xMin);
@@ -129,11 +132,11 @@ export function XYPad({
   return (
     <div className={cn("space-y-3", className)}>
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-medium text-foreground">{label}</span>
         <div className="flex items-center gap-3">
           <span className="font-mono text-xs text-muted-foreground">
-            {xLabel}: {x} | {yLabel}: {y}
+            {xLabel}: {Math.round(x)} | {yLabel}: {Math.round(y)}
           </span>
           <button
             onClick={handleReset}
@@ -150,7 +153,7 @@ export function XYPad({
       <div
         ref={padRef}
         className={cn(
-          "control-pad relative cursor-crosshair select-none",
+          "control-pad relative mx-auto my-6 cursor-crosshair select-none",
           disabled && "cursor-not-allowed opacity-50"
         )}
         style={{ width: size, height: size }}
@@ -187,7 +190,8 @@ export function XYPad({
           style={{
             left: `${xPos * 100}%`,
             top: `${yPos * 100}%`,
-            transform: "translate(-50%, -50%)",
+            x: "-50%",
+            y: "-50%",
           }}
           animate={{
             scale: isDragging ? 1.2 : 1,

@@ -16,19 +16,22 @@ import {
 } from "lucide-react";
 import { cn, formatTime } from "@/lib/utils";
 import { useAppStore } from "@/lib/store";
-import type { SequenceEvent, MotionSequence } from "@/lib/types";
+import type { SequenceRef } from "@/lib/backend";
+import type { MotionSequence } from "@/lib/types";
 
 interface SequenceRecorderProps {
   onSave: (sequence: MotionSequence) => Promise<void>;
-  onLoad: (name: string) => Promise<MotionSequence | null>;
+  onLoad: (ref: SequenceRef) => Promise<MotionSequence | null>;
   onPlay: (sequence: MotionSequence) => void;
-  availableSequences: { label: string; name: string }[];
+  onStop: () => void;
+  availableSequences: SequenceRef[];
 }
 
 export function SequenceRecorder({
   onSave,
   onLoad,
   onPlay,
+  onStop,
   availableSequences,
 }: SequenceRecorderProps) {
   const {
@@ -45,8 +48,6 @@ export function SequenceRecorder({
     setSequenceLabel,
     setSequenceName,
     loadSequence,
-    startPlayback,
-    stopPlayback,
   } = useAppStore();
 
   const [elapsedTime, setElapsedTime] = useState(0);
@@ -100,8 +101,8 @@ export function SequenceRecorder({
     loadSequence(sequence);
   };
 
-  const handleLoad = async (name: string) => {
-    const sequence = await onLoad(name);
+  const handleLoad = async (ref: SequenceRef) => {
+    const sequence = await onLoad(ref);
     if (sequence) {
       loadSequence(sequence);
       setSequenceLabel(sequence.label);
@@ -112,13 +113,8 @@ export function SequenceRecorder({
 
   const handlePlay = () => {
     if (loadedSequence) {
-      startPlayback();
       onPlay(loadedSequence);
     }
-  };
-
-  const handleStop = () => {
-    stopPlayback();
   };
 
   // Group sequences by label
@@ -208,6 +204,7 @@ export function SequenceRecorder({
 
           <button
             onClick={() => setShowLoadDialog(true)}
+            aria-label="Load a saved sequence"
             className="flex items-center justify-center rounded-lg bg-secondary px-3 py-2.5 text-muted-foreground transition-colors hover:bg-secondary/80 hover:text-foreground"
           >
             <FolderOpen className="h-4 w-4" />
@@ -282,7 +279,7 @@ export function SequenceRecorder({
                 </button>
               ) : (
                 <button
-                  onClick={handleStop}
+                  onClick={onStop}
                   className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
                 >
                   <Pause className="h-4 w-4" />
@@ -309,7 +306,7 @@ export function SequenceRecorder({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl"
+              className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl"
             >
               <h3 className="mb-4 text-lg font-semibold text-foreground">
                 Load Sequence
@@ -330,7 +327,7 @@ export function SequenceRecorder({
                         {names.map((name) => (
                           <button
                             key={name}
-                            onClick={() => handleLoad(name)}
+                            onClick={() => handleLoad({ label, name })}
                             className="flex w-full items-center justify-between rounded-lg bg-muted px-3 py-2 text-sm text-foreground transition-colors hover:bg-muted/80"
                           >
                             {name}

@@ -21,7 +21,7 @@ const SPECIMEN_PHOTO = {
 };
 
 const HOTSPOTS: { id: string; at: [number, number, number] }[] = [
-  { id: "sentivora", at: [0.4, 4.35, 0] },
+  { id: "sentivora", at: [0.4, 4.2, 0] },
   { id: "luminroot", at: [-1.35, 2.95, 0.5] },
   { id: "velcryn", at: [1.8, 1.75, 0.6] },
 ];

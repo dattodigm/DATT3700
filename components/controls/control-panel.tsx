@@ -1,26 +1,22 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { Layers, Zap, Flower2, Sparkles, ScanFace, HelpCircle, Terminal } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Layers } from "lucide-react";
+import { NODE_ORDER, nodeIcons } from "@/components/node-icons";
+import { cn, NODE_TYPE_INFO } from "@/lib/utils";
 import type { Device, NodeType } from "@/lib/types";
 import { KaitPanel } from "./kait-panel";
 import { SuePanel } from "./sue-panel";
 import { SylviePanel } from "./sylvie-panel";
 import { FaceTrackPanel } from "./face-track-panel";
+import { EyePanel } from "./eye-panel";
 import { RawOscPanel } from "./raw-osc-panel";
 
-const nodeIcons: Record<string, typeof Zap> = {
-  kait: Zap,
-  sue: Flower2,
-  sylvie: Sparkles,
-  face_track: ScanFace,
-  unknown: HelpCircle,
-};
 
 interface ControlPanelProps {
   device: Device | null;
   forcedNodeType: NodeType | null;
+  onNodeType: (type: NodeType) => void;
   facePosition?: { x: number; y: number } | null;
   isTracking?: boolean;
   onOSCSend: (address: string, args: (number | string)[]) => void;
@@ -30,6 +26,7 @@ interface ControlPanelProps {
 export function ControlPanel({
   device,
   forcedNodeType,
+  onNodeType,
   facePosition,
   isTracking,
   onOSCSend,
@@ -37,7 +34,6 @@ export function ControlPanel({
 }: ControlPanelProps) {
   const nodeType = forcedNodeType || device?.node_type || "unknown";
   const deviceName = device?.name || "No Device";
-  const Icon = nodeIcons[nodeType] || HelpCircle;
 
   // OSC command helpers
   const sendMotor = (motor: number, dir: number, speed: number = 255) => {
@@ -79,7 +75,7 @@ export function ControlPanel({
   };
 
   const sendServo = (servoId: number, pan: number, tilt: number) => {
-    onOSCSend(`/servo/${servoId}`, [pan, tilt]);
+    onOSCSend(`/flower${servoId}`, [pan, tilt]);
   };
 
   const sendTrackingMode = (enabled: boolean) => {
@@ -91,6 +87,12 @@ export function ControlPanel({
   };
 
   const sendStop = () => {
+    if (nodeType === "face_track") {
+      // The servo sketch has no /stop: leave tracking and return to centre.
+      onOSCSend("/track/auto", [0]);
+      onOSCSend("/track/center", []);
+      return;
+    }
     onOSCSend("/stop", []);
   };
 
@@ -119,16 +121,16 @@ export function ControlPanel({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.15 }}
-          className="p-6"
+          className="p-4 sm:p-6"
         >
           {/* Node Type Tabs */}
-          <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-2">
-            {Object.entries(nodeIcons).map(([type, TypeIcon]) => (
+          <div className="mb-6 flex flex-wrap items-center gap-2">
+            {NODE_ORDER.map((type) => {
+              const TypeIcon = nodeIcons[type];
+              return (
               <button
                 key={type}
-                onClick={() => {
-                  // This would update the forced node type in the parent
-                }}
+                onClick={() => onNodeType(type)}
                 className={cn(
                   "flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors",
                   nodeType === type
@@ -137,9 +139,10 @@ export function ControlPanel({
                 )}
               >
                 <TypeIcon className="h-3.5 w-3.5" />
-                {type === "face_track" ? "Face Track" : type.charAt(0).toUpperCase() + type.slice(1)}
+                {NODE_TYPE_INFO[type].label}
               </button>
-            ))}
+              );
+            })}
           </div>
 
           {/* Control Panel based on Node Type */}
@@ -190,6 +193,8 @@ export function ControlPanel({
               disabled={disabled}
             />
           )}
+
+          {nodeType === "eye_anime" && <EyePanel onSend={onOSCSend} disabled={disabled} />}
 
           {nodeType === "unknown" && (
             <RawOscPanel

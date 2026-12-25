@@ -42,8 +42,8 @@
 .home .btn-ink { background: var(--ink); color: var(--card); border-color: var(--ink); }
 .home .btn-ink:hover { background: #34343c; color: #fff; }
 .explore-exit { position: fixed; z-index: 30; top: 64px; left: var(--gutter); }
-.twin-tag { border: 0; padding: 7px 12px; background: var(--card, #eceae2); color: var(--ink, #15151a); font-weight: 700; font-style: italic; font-size: 13px; white-space: nowrap; }
-.twin-tag:hover { background: #fff; }
+.home .twin-tag { border: 0; padding: 7px 12px; background: var(--card, #eceae2); color: var(--ink, #15151a); font-weight: 700; font-style: italic; font-size: 13px; white-space: nowrap; }
+.home .twin-tag:hover { background: #fff; }
 
 /* Hero */
 .hero { min-height: 100svh; display: flex; align-items: center; padding: 90px var(--gutter) var(--dock-space); }

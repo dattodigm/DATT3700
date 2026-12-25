@@ -22,6 +22,7 @@ const nodeTypeOptions: { value: NodeType; label: string }[] = [
   { value: "sue", label: "Sue (Servo)" },
   { value: "sylvie", label: "Sylvie (2x Motor + LED)" },
   { value: "face_track", label: "Face Track (Multi-Servo)" },
+  { value: "eye_anime", label: "Eyes (Round displays)" },
   { value: "unknown", label: "Unknown (Raw OSC)" },
 ];
 

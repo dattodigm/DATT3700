@@ -104,7 +104,8 @@ export const NODE_TYPE_INFO: Record<
   sue: { label: "Sue", icon: "Flower2", color: "text-emerald-400" },
   sylvie: { label: "Sylvie", icon: "Sparkles", color: "text-sky-400" },
   face_track: { label: "Face Track", icon: "ScanFace", color: "text-pink-400" },
-  unknown: { label: "Unknown", icon: "HelpCircle", color: "text-muted-foreground" },
+  eye_anime: { label: "Eyes", icon: "Eye", color: "text-violet-400" },
+  unknown: { label: "Raw OSC", icon: "HelpCircle", color: "text-muted-foreground" },
 };
 
 // Emotion state colors

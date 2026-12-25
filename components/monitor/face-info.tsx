@@ -5,6 +5,8 @@ import { User, Target, Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { FaceData } from "@/lib/types";
 
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+
 interface FaceInfoProps {
   primary: FaceData | null;
   faces: FaceData[];
@@ -63,19 +65,21 @@ export function FaceInfo({ primary, faces, cameraRunning }: FaceInfoProps) {
                   <div className="rounded-md bg-muted/50 p-2">
                     <span className="text-muted-foreground">Position</span>
                     <p className="text-foreground">
-                      X: {primary.x.toFixed(0)}, Y: {primary.y.toFixed(0)}
+                      X: {pct(primary.x)}, Y: {pct(primary.y)}
                     </p>
                   </div>
-                  <div className="rounded-md bg-muted/50 p-2">
-                    <span className="text-muted-foreground">Size</span>
-                    <p className="text-foreground">
-                      {primary.w.toFixed(0)} x {primary.h.toFixed(0)}
-                    </p>
-                  </div>
+                  {primary.w !== undefined && primary.h !== undefined && (
+                    <div className="rounded-md bg-muted/50 p-2">
+                      <span className="text-muted-foreground">Size</span>
+                      <p className="text-foreground">
+                        {pct(primary.w)} x {pct(primary.h)}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Confidence */}
-                <div className="mt-2">
+                {primary.confidence !== undefined && <div className="mt-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Confidence</span>
                     <span className="text-primary">
@@ -89,7 +93,7 @@ export function FaceInfo({ primary, faces, cameraRunning }: FaceInfoProps) {
                       animate={{ width: `${primary.confidence * 100}%` }}
                     />
                   </div>
-                </div>
+                </div>}
               </div>
             )}
 
@@ -107,7 +111,7 @@ export function FaceInfo({ primary, faces, cameraRunning }: FaceInfoProps) {
                     >
                       <span className="text-muted-foreground">Face #{idx + 2}</span>
                       <span className="font-mono text-foreground">
-                        {face.x.toFixed(0)}, {face.y.toFixed(0)}
+                        {pct(face.x)}, {pct(face.y)}
                       </span>
                     </div>
                   ))}

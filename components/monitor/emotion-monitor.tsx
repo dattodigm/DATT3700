@@ -86,7 +86,7 @@ export function EmotionMonitor({
 
         {!cameraRunning && (
           <p className="mt-3 text-center text-xs text-muted-foreground">
-            Start camera to enable emotion tracking
+            No face in view
           </p>
         )}
       </div>

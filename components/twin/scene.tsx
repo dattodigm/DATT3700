@@ -61,7 +61,8 @@ function CameraRig({ still }: { still: boolean }) {
     view.xray += ((view.explore ? 0 : THREE.MathUtils.lerp(A.xray, B.xray, m)) - view.xray) * k;
     view.grow += ((view.explore ? LAST_STAGE : view.stage) - view.grow) * (manual || still ? 1 : 1 - Math.exp(-dt * 2.4));
 
-    const wide = size.width >= 900;
+    // The console shows the scene in a landscape frame of its own.
+    const wide = size.width >= 900 || view.to === "console";
     const shift = view.explore ? 0 : wide ? THREE.MathUtils.lerp(A.shift, B.shift, m) : 0;
     s.shift += (shift - s.shift) * k;
     // On phones the text card covers the lower half, so the subject moves up.
@@ -184,7 +185,7 @@ export default function TwinScene({ pose = "hero", explore = false, filmPlaying 
         <Internals />
         <Ready onReady={onReady} />
       </Suspense>
-      {explore && <OrbitControls target={[0.3, 1.8, 0]} minDistance={2.2} maxDistance={9.5} minPolarAngle={0.5} maxPolarAngle={1.52} minAzimuthAngle={-1.3} maxAzimuthAngle={1.3} enablePan={false} enableDamping />}
+      {explore && <OrbitControls target={[0.3, 2.05, 0]} minDistance={2.2} maxDistance={9.5} minPolarAngle={0.5} maxPolarAngle={1.52} minAzimuthAngle={-1.3} maxAzimuthAngle={1.3} enablePan={false} enableDamping />}
       {hotspots.map((h) => (
         <Html key={h.id} position={h.at} center zIndexRange={[20, 10]}>
           <button className="twin-tag" onClick={() => onHotspot?.(h.id)}>

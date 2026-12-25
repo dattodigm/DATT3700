@@ -27,7 +27,10 @@ export function MotorSlider({
   disabled = false,
 }: MotorSliderProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const throttledOnChange = useRef(throttle(onChange, 50)).current;
+  // The throttled function outlives renders, so it has to look up the current handler.
+  const latest = useRef(onChange);
+  latest.current = onChange;
+  const [throttledOnChange] = useState(() => throttle((...a: Parameters<typeof onChange>) => latest.current(...a), 50));
 
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {

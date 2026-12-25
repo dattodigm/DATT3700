@@ -20,9 +20,10 @@ export interface CameraState {
 export interface FaceData {
   x: number;
   y: number;
-  w: number;
-  h: number;
-  confidence: number;
+  /** The browser simulation has a position but no bounding box. */
+  w?: number;
+  h?: number;
+  confidence?: number;
 }
 
 export interface PerceptionData {
@@ -82,12 +83,12 @@ export interface MotionPreset {
 }
 
 export const KAIT_MOTION_PRESETS: MotionPreset[] = [
-  { id: 1, name: "Gentle Sway", description: "Slow back-and-forth", duration: 3000 },
+  { id: 1, name: "Gentle Sway", description: "Slow back-and-forth", duration: 6000 },
   { id: 2, name: "Fast Spin", description: "Continuous rotation", duration: 2000 },
   { id: 3, name: "Pulse Vibrate", description: "Rapid trembling", duration: 1000 },
-  { id: 4, name: "Accelerate Spin", description: "Gradually speed up", duration: 3000 },
+  { id: 4, name: "Accelerate Spin", description: "Gradually speed up", duration: 3200 },
   { id: 5, name: "Smooth Brake", description: "Slow deceleration", duration: 1500 },
-  { id: 6, name: "Pulse Start", description: "Burst startup", duration: 2000 },
+  { id: 6, name: "Pulse Start", description: "Burst startup", duration: 2600 },
 ];
 
 // Sue node state presets
@@ -100,12 +101,12 @@ export interface SueStatePreset {
 }
 
 export const SUE_STATE_PRESETS: SueStatePreset[] = [
-  { id: "danger", name: "Danger", description: "Red LED + Close", ledR: 255, ledG: 0 },
-  { id: "relax", name: "Relax", description: "Green LED + Open", ledR: 0, ledG: 255 },
-  { id: "idle", name: "Idle", description: "All off + Close", ledR: 0, ledG: 0 },
-  { id: "alert", name: "Alert", description: "Both LEDs + Half", ledR: 255, ledG: 255 },
-  { id: "calm", name: "Calm", description: "Green + Slow open", ledR: 0, ledG: 255 },
-  { id: "breathe", name: "Breathe", description: "Open then auto-close", ledR: 0, ledG: 255 },
+  { id: "danger", name: "Danger", description: "Red LED, closes", ledR: 255, ledG: 0 },
+  { id: "relax", name: "Relax", description: "Green LED, opens", ledR: 0, ledG: 255 },
+  { id: "idle", name: "Idle", description: "At rest, open", ledR: 0, ledG: 0 },
+  { id: "alert", name: "Alert", description: "Closes fast", ledR: 255, ledG: 255 },
+  { id: "calm", name: "Calm", description: "Opens and closes slowly", ledR: 0, ledG: 255 },
+  { id: "breathe", name: "Breathe", description: "Breathes", ledR: 0, ledG: 255 },
 ];
 
 // Sylvie presets
