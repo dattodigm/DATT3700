@@ -1,0 +1,271 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-bloom: var(--bloom);
+  --color-alert: var(--alert);
+  --color-soothe: var(--soothe);
+  --color-rest: var(--rest);
+  /* Leaf corners: one long, one short, on everything from cards to keys. */
+  --radius-xl: 28px 6px;
+  --radius-lg: 14px 4px;
+  --radius-md: 10px 3px;
+  --font-display: var(--font-federo), var(--font-song), "Songti SC", serif;
+  --font-sans: var(--font-body), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), monospace;
+}
+
+:root {
+  /* Sunlit paper, forest ink, leaf green and brass, matching the 3D glasshouse */
+  --background: 44 52% 87%;
+  --foreground: 158 42% 15%;
+  --card: 45 78% 95%;
+  --card-foreground: 158 42% 15%;
+  --popover: 45 78% 95%;
+  --popover-foreground: 158 42% 15%;
+  --primary: 135 36% 29%;
+  --primary-foreground: 45 78% 95%;
+  --secondary: 48 42% 83%;
+  --secondary-foreground: 158 42% 15%;
+  --muted: 46 48% 88%;
+  --muted-foreground: 140 13% 33%;
+  --accent: 31 82% 36%;
+  --accent-foreground: 45 78% 95%;
+  --destructive: 9 62% 42%;
+  --destructive-foreground: 45 78% 96%;
+  --success: 120 40% 38%;
+  --success-foreground: 45 78% 95%;
+  --warning: 36 88% 50%;
+  --warning-foreground: 158 42% 15%;
+  --border: 43 38% 71%;
+  --input: 48 90% 98%;
+  --ring: 31 82% 36%;
+  --radius: 14px 4px;
+
+  --bloom: #f0a51f;
+  --alert: #c8432b;
+  --soothe: #3c8a5f;
+  --rest: #56739f;
+  --brass: #a9792b;
+  --forest: #14332a;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-feature-settings: "rlig" 1, "calt" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom scrollbar for dark theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}
+
+/* Glass morphism card effect */
+.glass-card {
+  background: linear-gradient(
+    145deg,
+    hsl(var(--card) / 0.9),
+    hsl(var(--card) / 0.7)
+  );
+  backdrop-filter: blur(12px);
+  border: 1px solid hsl(var(--border) / 0.5);
+}
+
+/* Glow effects for active states */
+.glow-success {
+  box-shadow: 0 0 20px -5px hsl(var(--success) / 0.4);
+}
+
+.glow-warning {
+  box-shadow: 0 0 20px -5px hsl(var(--warning) / 0.4);
+}
+
+.glow-destructive {
+  box-shadow: 0 0 20px -5px hsl(var(--destructive) / 0.4);
+}
+
+.glow-accent {
+  box-shadow: 0 0 20px -5px hsl(var(--accent) / 0.4);
+}
+
+/* Pulse animation for recording indicator */
+@keyframes pulse-recording {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse-recording {
+  animation: pulse-recording 1.5s ease-in-out infinite;
+}
+
+/* Smooth slider track */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  background: hsl(var(--muted));
+  border-radius: 3px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: hsl(var(--primary));
+  border-radius: 50%;
+  margin-top: -6px;
+  box-shadow: 0 2px 8px hsl(var(--primary) / 0.3);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(0.95);
+}
+
+/* iOS-style 2D pad */
+.control-pad {
+  background: linear-gradient(
+    180deg,
+    hsl(var(--muted) / 0.8),
+    hsl(var(--card))
+  );
+  border: 1px solid hsl(var(--border));
+  border-radius: 24px 6px;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+
+.control-pad-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(hsl(var(--border) / 0.3) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border) / 0.3) 1px, transparent 1px);
+  background-size: 20% 20%;
+  pointer-events: none;
+}
+
+.control-pad-center {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: hsl(var(--border) / 0.5);
+  transform: translateX(-50%);
+}
+
+.control-pad-center-h {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 2px;
+  background: hsl(var(--border) / 0.5);
+  transform: translateY(-50%);
+}
+
+/* Node status indicator */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-online {
+  background: hsl(var(--success));
+  box-shadow: 0 0 8px hsl(var(--success) / 0.6);
+}
+
+.status-offline {
+  background: hsl(var(--muted-foreground));
+}
+
+.status-active {
+  background: hsl(var(--accent));
+  box-shadow: 0 0 8px hsl(var(--accent) / 0.6);
+}
+
+/* Shared by the garden page and the console */
+.font-display, h1, h2 { font-family: var(--font-display); font-weight: 400; }
+
+.site-header { position: relative; z-index: 30; display: flex; flex: none; align-items: center; gap: 14px; height: 58px; padding: 0 clamp(14px, 3vw, 40px); background: hsl(var(--card)); color: hsl(var(--foreground)); border-bottom: 1px solid var(--brass); }
+.site-header-fixed { position: fixed; inset: 0 0 auto; background: hsl(var(--card) / 0.98); }
+.site-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-family: var(--font-display); font-size: 20px; white-space: nowrap; }
+.site-name svg { flex: none; width: 34px; height: 34px; color: #dd8a14; }
+.site-status { font-size: 14px; color: hsl(var(--muted-foreground)); padding-left: 14px; border-left: 1px solid hsl(var(--border)); }
+.site-header nav { display: flex; align-items: center; gap: clamp(2px, 0.8vw, 10px); margin-left: auto; font-size: 16px; font-weight: 500; }
+.site-header nav a, .site-header nav button { padding: 7px 11px; border-radius: 10px 3px; white-space: nowrap; cursor: pointer; }
+.site-header nav a:hover, .site-header nav button:hover { background: hsl(var(--secondary)); }
+.site-header nav a[aria-current] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+@media (max-width: 1100px) { .site-status { display: none; } }
+@media (max-width: 640px) {
+  .site-name span, .site-repo { display: none; }
+  .site-header nav { font-size: 15px; }
+}
+
+/* The glasshouse tiles, very faint, behind the console */
+.console { background: hsl(var(--background)) radial-gradient(120% 70% at 80% 0%, #fff3cf 0%, transparent 60%); }
+.console h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.12rem; letter-spacing: 0; }
+.console .text-xs { font-size: 0.82rem; }
+.console section, .console aside { font-variant-numeric: lining-nums tabular-nums; }
+.console button { cursor: pointer; }
+
+body { font-variant-numeric: lining-nums; }
+.tabular-nums { font-variant-numeric: lining-nums tabular-nums; }
