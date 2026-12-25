@@ -84,7 +84,7 @@ export function Sidebar({
                 exit={{ opacity: 0, x: -10 }}
                 className="flex items-center gap-3"
               >
-                <h2 className="font-display text-xl text-foreground">{t("Control Panel")}</h2>
+                <h1 className="font-display text-xl text-foreground">{t("Control Panel")}</h1>
               </motion.div>
             )}
           </AnimatePresence>
