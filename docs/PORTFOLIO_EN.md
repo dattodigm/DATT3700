@@ -71,19 +71,64 @@ ESP32 Flower Nodes
 
 ## Iteration History
 
-Reconstructed from the repository's commit history (all dates 2026).
+The installation changed its "brain" several times. This account is drawn from the READMEs and project documents written at each stage. All dates are 2026, and links open the version from that time.
 
-| When | Stage | What changed |
-|---|---|---|
-| Early Feb | Make a flower move | Started from a teammate's motor and LED code, then added WiFi and OSC. A parallel prototype drove servos from OpenCV face detection with PID control ([PR 1](https://github.com/dattodigm/DATT3700/pull/1)). |
-| Late Feb | From one flower to many | Added the 8-servo face tracking node ([`94c3111`](https://github.com/dattodigm/DATT3700/commit/94c3111)). |
-| Early Mar | Start over | An early Python controller ([PR 2](https://github.com/dattodigm/DATT3700/pull/2)) was never merged and the old code was removed. Firmware went back to bare motor and LED control ([`1c24efe`](https://github.com/dattodigm/DATT3700/commit/1c24efe)) before networking was added back step by step. |
-| Mar 4 | Solid network and firmware | Extracted a network module and tried a shared flower-node base class ([PR 3](https://github.com/dattodigm/DATT3700/pull/3)). Fixed a class-name clash with the ESP32 core ([`f72ddc8`](https://github.com/dattodigm/DATT3700/commit/f72ddc8)) and a crash caused by starting the web server too early ([`e059e90`](https://github.com/dattodigm/DATT3700/commit/e059e90)). |
-| Mid Mar | A brain and a console | The Flask dashboard took shape with device discovery, serial debugging, and motion recording. ViT emotion recognition and the Emotion Reactor arrived on Mar 16 ([`d4e847d`](https://github.com/dattodigm/DATT3700/commit/d4e847d)). |
-| Mar 23 | Taming the jitter | Reworked tracking with servo smoothing and limits, an area-weighted multi-face target, and tracking/emotion priority modes ([PR 7](https://github.com/dattodigm/DATT3700/pull/7)). The Next.js showcase dashboard was built with v0 the same day. |
-| Mar 25 | The flower opens its eye | Sue gained a round-screen eye ([`ab9a508`](https://github.com/dattodigm/DATT3700/commit/ab9a508)), then moved to two 136×144 partial canvases ([`92c1e33`](https://github.com/dattodigm/DATT3700/commit/92c1e33)), with gaze limits, pupil spin, and mirrored preview. |
-| Late Mar to Apr | Exhibition polish | Added the Eye Anime node ([`8fc38cf`](https://github.com/dattodigm/DATT3700/commit/8fc38cf)) and random motion pools for Kait ([`aa6b707`](https://github.com/dattodigm/DATT3700/commit/aa6b707)), widened Sue's petal travel from 72°–110° to 50°–130° ([`1ce843d`](https://github.com/dattodigm/DATT3700/commit/1ce843d)), and strengthened WiFi recovery ([`3bfd502`](https://github.com/dattodigm/DATT3700/commit/3bfd502)). |
-| Apr 26 | Wrap-up | Merged the showcase version, reorganised folders, and wrote the documentation ([PR 10](https://github.com/dattodigm/DATT3700/pull/10)). |
+### 1. A flower that follows you (February)
+
+The first concept imagined visitors entering a space, touching, or moving a phone, with a machine agent interpreting their intention and answering by blooming, withdrawing, or pulsing.
+
+The first build narrowed that to one behaviour. The [Feb 9 README](https://github.com/dattodigm/DATT3700/blob/a366065/README.md) describes a 3D-printed flower driven by OpenCV, PID, and OSC that opens when it sees someone and closes when they leave ([PR 1](https://github.com/dattodigm/DATT3700/pull/1)). In late February an 8-servo tracking base turned one flower into a group ([`94c3111`](https://github.com/dattodigm/DATT3700/commit/94c3111)).
+
+### 2. Digital Bloom: eight personalities (early March)
+
+> 让每一朵花都有自己的情感个性！ (Let every flower have its own emotional personality!)
+
+The [Mar 2 README](https://github.com/dattodigm/DATT3700/blob/87e3766/README.md) renamed the project **Digital Bloom** and proposed a three-layer bionic system:
+
+- **Perception and intent:** DeepFace for emotion, age, and gender, MediaPipe for body openness, and a scikit-learn classifier mapping them to 8 personalities such as JOYFUL, EMPATHY, DEFENSIVE, and JEALOUS.
+- **Social network and state machine:** when one flower held attention for more than 5 seconds, the others turned purple and trembled with jealousy.
+- **Procedural motion:** smoothed interpolation to avoid sudden jumps, and Perlin noise for organic trembling.
+
+A Tkinter panel let non-programmer teammates adjust a flower and record training data.
+
+### 3. Back to hardware: make every flower reliable (early March)
+
+The Digital Bloom controller never reached the main line. The original firmware relied on blocking `delay` calls and had no shared interface. On Mar 4 the old Python controller was removed ([`64d06fc`](https://github.com/dattodigm/DATT3700/commit/64d06fc)) and new principles were set: fully decouple host and ESP32 over OSC or HTTP, build the minimum viable version first, and keep blocking code out of the loop.
+
+WiFi, mDNS, and OSC were then extracted into modules, a shared `FlowerNode` base class was tried ([PR 3](https://github.com/dattodigm/DATT3700/pull/3)), and motors moved to PWM speed control ([PR 4](https://github.com/dattodigm/DATT3700/pull/4)). Sylvie, Kait, Sue, face tracking, and eye animation gradually became five node types on one network.
+
+### 4. Three turns in decision-making
+
+The [Mar 30 collaboration document](deprecated/DATT3700_Collaborative_Project_ZH_EN.md) records how the behaviour design became feasible:
+
+1. **World model:** train on camera video and flower control sequences. Blocked by compute, scarce clean data, and physical hazards such as cable tangling and collisions.
+2. **Fast/slow brain:** fast face tracking plus a slow VLM reasoning over sampled frames. Unrealistic on a laptop.
+3. **Lossy integration:** ViT / DeepFace expressions accumulate and decay in a pool, then map to four flower states: `BLOOM`, `ALERT`, `SOOTHE`, `REST`. It joined the host on Mar 16 ([`d4e847d`](https://github.com/dattodigm/DATT3700/commit/d4e847d)) and became the exhibited approach.
+
+### 5. The flower opens its eye (late March)
+
+Display drawing was rewritten in stages. Full-screen GFX drawing tore, a full-screen canvas ran out of memory, and the final version redraws only the region around the eye ([`ab9a508`](https://github.com/dattodigm/DATT3700/commit/ab9a508), [`92c1e33`](https://github.com/dattodigm/DATT3700/commit/92c1e33)).
+
+To avoid reflashing for every tweak, and to let art-focused teammates adjust the look themselves, a browser previewer was built: [EyeSeed](https://github.com/dattodigm/EyeSeed).
+
+### 6. Polishing for the exhibition (late March to April)
+
+- **Tracking:** servo smoothing and limits, an area-weighted multi-face target, and tracking/emotion priority modes ([PR 7](https://github.com/dattodigm/DATT3700/pull/7)).
+- **Dashboard:** Tkinter gave way to a Flask web panel with device discovery, 2D pads, and motion recording, followed by a Next.js showcase front end built with v0.
+- **Motion:** random motion pools for Kait ([`aa6b707`](https://github.com/dattodigm/DATT3700/commit/aa6b707)), wider petal travel for Sue ([`1ce843d`](https://github.com/dattodigm/DATT3700/commit/1ce843d)), and WiFi recovery ([`3bfd502`](https://github.com/dattodigm/DATT3700/commit/3bfd502)).
+
+What happened at the exhibition is told in the [Showcase Reliability Story](#showcase-reliability-story).
+
+### Where the ideas went
+
+| Early idea | Outcome |
+|---|---|
+| PID servo tracking | The host publishes coordinates; ESP32 nodes handle smoothing and limits |
+| 8 personality labels + ML classifier | Reduced to 4 flower states + lossy integration |
+| Jealousy network | Not in the exhibited version; kept on the roadmap |
+| MediaPipe pose mapping | Hooks kept, motion mapping unfinished |
+| Recording training data in Tkinter | Motion sequence recording and playback in the Flask panel |
+| Fast/slow brain and VLM | Kept on the roadmap |
 
 ## Core Implementation
 
