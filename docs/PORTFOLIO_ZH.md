@@ -23,8 +23,8 @@
 
 - Showcase 页面：[YES!! Year End Showcase - The Garden's Response](https://dmgallery.apps01.yorku.ca/yes-year-end-showcase/)
 - 主仓库：[dattodigm/DATT3700](https://github.com/dattodigm/DATT3700)
-- 调试控制面板在线演示：https://esp32garden.saikoro.me/（展示版，使用模拟数据，不连接硬件）
-  - 分支源码：[v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338)
+- 互动主页与控制台在线演示：https://esp32garden.saikoro.me/（默认使用浏览器内的模拟节点，不连接硬件）
+  - 源码在仓库根目录，说明见 [docs/web.md](web.md)；早期版本：[v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338)
 - GC9D01/TFT_eSPI 显示驱动仓库：[Arduino_GC9D01_Driver_TFT_eSPI_Lvgl](https://github.com/dattodigm/Arduino_GC9D01_Driver_TFT_eSPI_Lvgl)
 - RGB565 眼睛动画预览/转换工具：[EyeSeed](https://github.com/dattodigm/EyeSeed)
 
@@ -355,6 +355,8 @@ flowchart TB
 
 另外，我在 [v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338) 分支用 v0 做了更现代的 Next.js 前端。这个版本适合放在简历 Portfolio / Vercel 展示，但因为没有和原 Flask 路由完整回归测试，合并到稳定主分支会带来额外风险，所以目前只作为展示版本保留。
 
+后来这版前端重做成了 3D 互动主页和模拟控制台，并已合并到主分支，见 [docs/web.md](web.md)。
+
 ## Showcase 现场可靠性插曲
 
 实际 Showcase 展示过程中发生过一次很典型的现场工程问题：由于展示要求不能把藏在箱子里的电脑露出来，第二天笔记本工作站在箱子里闷太久过热关机。
@@ -436,7 +438,7 @@ DATT3700/
 
 有意冻结或未合并的部分：
 
-- Next.js/v0 现代前端只作为 Portfolio 展示版，尚未完整接入 Flask 后端。
+- Next.js 前端已并入主分支，作为互动主页和模拟控制台；可选择连接 Flask 后端，但尚未配合真实硬件完整测试。
 - MediaPipe 手势到运动参数映射仍是后续方向。
 - 固件抽象曾经做过实验，但没有在所有节点上完全统一。
 

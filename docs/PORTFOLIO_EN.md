@@ -14,7 +14,7 @@ The work combines a Python-based perception host, emotion AI, OSC networking, an
 
 - Showcase listing: [The Garden's Response on YES!! Year End Showcase](https://dmgallery.apps01.yorku.ca/yes-year-end-showcase/)
 - Main repository: [dattodigm/DATT3700](https://github.com/dattodigm/DATT3700)
-- Dashboard live demo: https://esp32garden.saikoro.me/ (portfolio version with mock data, not connected to hardware; source in [v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338))
+- Interactive homepage and console: https://esp32garden.saikoro.me/ (runs on simulated nodes by default, not connected to hardware; see [web.md](web.md). Earlier version: [v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338))
 - GC9D01/TFT_eSPI display driver fork: [Arduino_GC9D01_Driver_TFT_eSPI_Lvgl](https://github.com/dattodigm/Arduino_GC9D01_Driver_TFT_eSPI_Lvgl)
 - RGB565 eye preview/conversion tool: [EyeSeed](https://github.com/dattodigm/EyeSeed)
 - ViT implementation reference: [yst002/EmotionDetector_deployment](https://github.com/yst002/EmotionDetector_deployment)
@@ -245,6 +245,8 @@ Notable UI/UX details:
 
 The separate Next.js/v0 branch is intended as the polished portfolio-facing dashboard: [v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338). It is suitable for website presentation, but it was not merged into the production Flask routes because full integration testing would have risked breaking the stable showcase system.
 
+That front end was later rebuilt as a 3D interactive homepage with a simulated console and merged into the main branch. See [web.md](web.md).
+
 ## Showcase Reliability Story
 
 During the public showcase, the hidden laptop workstation overheated inside the display box and shut down on the second day. Because the system used a modular host/node architecture, the installation recovered quickly:
@@ -325,7 +327,7 @@ Stable enough for final presentation and public showcase:
 
 Not merged / intentionally frozen:
 
-- The modern Next.js dashboard branch is portfolio-facing only and has not been fully tested against the Flask backend.
+- The Next.js front end is now on the main branch as an interactive homepage and simulated console. It can connect to the Flask backend, but has not been fully tested with real hardware.
 - MediaPipe gesture-to-motion mapping remains a prototype direction.
 - Firmware abstraction was explored but not fully consolidated across every node.
 

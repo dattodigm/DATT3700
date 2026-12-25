@@ -2,7 +2,7 @@
 
 **机械花朵交互式 AI 艺术装置 · Interactive AI Flower Installation**
 
-[完整案例（中文）](./docs/PORTFOLIO_ZH.md) · [Full case study (English)](./docs/PORTFOLIO_EN.md) · [控制面板在线演示](https://esp32garden.saikoro.me/) · [EyeSeed 眼睛预览器](https://dattodigm.github.io/EyeSeed/)
+[完整案例（中文）](./docs/PORTFOLIO_ZH.md) · [Full case study (English)](./docs/PORTFOLIO_EN.md) · [3D 互动主页](https://esp32garden.saikoro.me/) · [EyeSeed 眼睛预览器](https://dattodigm.github.io/EyeSeed/)
 
 ![ESP32](https://img.shields.io/badge/ESP32-Embedded%20Systems-111111?style=flat-square)
 ![Physical Computing](https://img.shields.io/badge/Physical%20Computing-Kinetic%20Installation-2f855a?style=flat-square)
@@ -18,11 +18,13 @@
 
 York University **DATT 3700: Collaborative Project Development** 小组作品，入选并展出于 [YES!! Year End Showcase（InterAccess × York Digital Media, 2026）](https://dmgallery.apps01.yorku.ca/yes-year-end-showcase/)。
 
+![The Garden's Response 展览现场](public/media/01_installation_wide.webp)
+
 | Sue 节点：花瓣与眼睛控制 | Face Tracking 节点：四组云台舵机 |
 |---|---|
 | ![Sue control panel](docs/images/dashboard-sue.png) | ![Face tracking control panel](docs/images/dashboard-face-tracking.png) |
 
-*控制面板截图，拍摄时没有连接硬件。*
+*Flask 控制面板截图，拍摄时没有连接硬件。*
 
 **目录：** [体验与运行](#体验与运行) · [项目概述](#项目概述) · [系统架构](#系统架构) · [迭代经历](#迭代经历) · [核心实现](#核心实现) · [面板设计](#web-dashboard-设计) · [现场插曲](#showcase-现场可靠性插曲) · [技术挑战](#技术挑战与解决) · [路线图](#后续路线图) · [我的职责](#我的职责)
 
@@ -30,7 +32,8 @@ York University **DATT 3700: Collaborative Project Development** 小组作品，
 
 ### 不装任何东西
 
-- [控制面板在线演示](https://esp32garden.saikoro.me/)：Next.js 展示版，使用模拟数据，不连接摄像头或硬件。源码在 [`v0/kaminodice-06183338`](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338) 分支。
+- [3D 互动主页](https://esp32garden.saikoro.me/)：装置的数字孪生，以及展览照片和视频。
+- [在线控制台](https://esp32garden.saikoro.me/console)：发出的指令会驱动同一座 3D 花园。节点为浏览器内模拟，不连接硬件；摄像头可选，画面只在本机分析。
 - [EyeSeed](https://dattodigm.github.io/EyeSeed/)：在浏览器里预览花朵屏幕上的眼睛。
 
 ### 在本地运行控制面板
@@ -74,8 +77,8 @@ python -m python_host.bootstrap_ml_models --verify-vit-local
 
 - Showcase 页面：[YES!! Year End Showcase - The Garden's Response](https://dmgallery.apps01.yorku.ca/yes-year-end-showcase/)
 - 主仓库：[dattodigm/DATT3700](https://github.com/dattodigm/DATT3700)
-- 调试控制面板在线演示：https://esp32garden.saikoro.me/（展示版，使用模拟数据，不连接硬件）
-  - 分支源码：[v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338)
+- 互动主页与控制台在线演示：https://esp32garden.saikoro.me/（默认使用浏览器内的模拟节点，不连接硬件）
+  - 源码在仓库根目录，说明见 [docs/web.md](docs/web.md)；早期版本：[v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338)
 - GC9D01/TFT_eSPI 显示驱动仓库：[Arduino_GC9D01_Driver_TFT_eSPI_Lvgl](https://github.com/dattodigm/Arduino_GC9D01_Driver_TFT_eSPI_Lvgl)
 - RGB565 眼睛动画预览/转换工具：[EyeSeed](https://github.com/dattodigm/EyeSeed)
 
@@ -407,6 +410,8 @@ flowchart TB
 
 另外，我在 [v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338) 分支用 v0 做了更现代的 Next.js 前端。但因为没有和原 Flask 路由完整回归测试，合并到稳定主分支会带来额外风险，所以目前只作为展示版本保留。
 
+后来这版前端重做成了 3D 互动主页和模拟控制台，并已合并到主分支，见 [docs/web.md](docs/web.md)。
+
 ## Showcase 现场可靠性插曲
 
 实际 Showcase 展示过程中发生过一次很典型的现场工程问题：由于展示要求不能把藏在箱子里的电脑露出来，第二天笔记本工作站在箱子里闷太久过热关机。
@@ -488,7 +493,7 @@ DATT3700/
 
 有意冻结或未合并的部分：
 
-- Next.js/v0 现代前端只作为 Portfolio 展示版，尚未完整接入 Flask 后端。
+- Next.js 前端已并入主分支，作为互动主页和模拟控制台；可选择连接 Flask 后端，但尚未配合真实硬件完整测试。
 - MediaPipe 手势到运动参数映射仍是后续方向。
 - 固件抽象曾经做过实验，但没有在所有节点上完全统一。
 
