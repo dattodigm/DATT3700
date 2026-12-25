@@ -122,7 +122,7 @@ class TestFlaskAPI:
         assert abs(upd_data["config"]["alert_gain"] - 2.1) < 1e-6
         assert int(upd_data["config"]["hold_soothe_ms"]) == 2100
 
-    def test_api_eye_animation_stub(self, client):
+    def test_api_eye_animation(self, client):
         resp = client.post(
             "/api/eye_animation",
             data=json.dumps({"target": "test", "animation_id": 1}),
@@ -130,7 +130,7 @@ class TestFlaskAPI:
         )
         assert resp.status_code == 200
         data = json.loads(resp.data)
-        assert data["status"] == "stub_ok"
+        assert data["status"] == "ok"
 
     def test_api_registry_and_devices(self, client):
         reg = client.get("/api/devices/registry")
@@ -409,4 +409,3 @@ class TestFlaskAPI:
             content_type="application/json",
         )
         assert bad.status_code == 400
-

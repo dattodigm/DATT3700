@@ -159,4 +159,3 @@ class CoordinatePublisher:
                     self._last_result = result
 
             time.sleep(period)
-

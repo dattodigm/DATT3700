@@ -99,7 +99,7 @@ class ViTEmotionDetector:
         try:
             if face_bbox:
                 x, y, w, h = [int(v) for v in face_bbox]
-                face_roi = frame_bgr[y : y + h, x : x + w]
+                face_roi = frame_bgr[y:y + h, x:x + w]
                 if face_roi.size == 0:
                     return None
             else:
@@ -124,4 +124,3 @@ class ViTEmotionDetector:
         except Exception as exc:
             logger.debug("ViT prediction error: %s", exc)
             return None
-

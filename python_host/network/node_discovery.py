@@ -203,4 +203,3 @@ def discover_nodes_via_gateway(
         )
 
     return results
-

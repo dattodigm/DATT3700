@@ -8,8 +8,8 @@
 // ============================================================
 
 // --- Station模式配置（连接已有WiFi）---
-const char* STA_SSID     = "MisAXNet";
-const char* STA_PASSWORD = "AX6000@O26";
+const char* STA_SSID     = "F7OWER";
+const char* STA_PASSWORD = "12345678";
 
 // --- mDNS 设备广播名称（局域网内可用 sylvie.local 访问）---
 const char* MDNS_NAME = "sylvie";
