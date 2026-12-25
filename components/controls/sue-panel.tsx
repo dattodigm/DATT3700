@@ -144,7 +144,7 @@ export function SuePanel({
             disabled={disabled}
             className="w-full"
           />
-          <div className="flex justify-between text-[10px] text-muted-foreground">
+          <div className="flex justify-between text-xs text-muted-foreground">
             <span>{t("Closed (50)")}</span>
             <span>{t("Open (130)")}</span>
           </div>
@@ -170,11 +170,11 @@ export function SuePanel({
         {/* LED Control */}
         <div className="space-y-2">
           <span className="text-xs text-muted-foreground">{t("LED Control")}</span>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-6">
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-destructive">{t("Red LED")}</span>
-                <span className="font-mono text-[10px] text-muted-foreground">{ledR}</span>
+                <span className="text-xs text-destructive">{t("Red LED")}</span>
+                <span className="font-mono text-xs text-muted-foreground">{ledR}</span>
               </div>
               <input
                 type="range"
@@ -188,8 +188,8 @@ export function SuePanel({
             </div>
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-primary">{t("Green LED")}</span>
-                <span className="font-mono text-[10px] text-muted-foreground">{ledG}</span>
+                <span className="text-xs text-primary">{t("Green LED")}</span>
+                <span className="font-mono text-xs text-muted-foreground">{ledG}</span>
               </div>
               <input
                 type="range"

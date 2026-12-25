@@ -564,15 +564,17 @@ export function PomPoms() {
   const sway = useRef<(THREE.Group | null)[]>([]);
   useFrame(({ clock }) => {
     const s = getSim().nodes.F7OWER_00;
+    const k = Math.max(0.001, reached(7));
     sway.current.forEach((g, i) => {
       const w = breeze(clock.elapsedTime + i, balls[i].at[0], balls[i].at[2]);
-      if (g) g.rotation.set(w * 0.05, 0, -w * (i ? 0.1 : 0.03));
+      if (!g) return;
+      g.rotation.set(w * 0.05, 0, -w * (i ? 0.1 : 0.03));
+      g.scale.setScalar(k);
     });
-    const k = Math.max(0.001, reached(7));
     refs.current.forEach((g, i) => {
       if (!g) return;
       g.rotation.y = s.rotation[i % 2];
-      g.scale.setScalar(k * balls[i].s);
+      g.scale.setScalar(balls[i].s);
     });
   });
   return (

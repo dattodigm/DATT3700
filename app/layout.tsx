@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Alegreya_Sans, Federo, JetBrains_Mono, ZCOOL_XiaoWei } from "next/font/google";
+import { Alegreya_Sans, Federo, JetBrains_Mono, Noto_Serif_SC } from "next/font/google";
 import { LangProvider } from "@/components/lang";
 import "./globals.css";
 
 const body = Alegreya_Sans({ subsets: ["latin"], weight: ["400", "500", "700", "800"], variable: "--font-body", display: "swap" });
 const display = Federo({ subsets: ["latin"], weight: "400", variable: "--font-federo", display: "swap" });
 // Chinese headings. Split into many small files by the browser's needs, so never preloaded.
-const displayZh = ZCOOL_XiaoWei({ weight: "400", variable: "--font-xiaowei", display: "swap", preload: false });
+const displayZh = Noto_Serif_SC({ weight: "600", variable: "--font-song", display: "swap", preload: false });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${body.variable} ${display.variable} ${displayZh.variable} ${mono.variable}`}>
       <body
-        className={`font-sans antialiased`}
+        className="font-sans antialiased"
       >
         <LangProvider>{children}</LangProvider>
       </body>

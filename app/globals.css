@@ -32,7 +32,7 @@
   --radius-xl: 28px 6px;
   --radius-lg: 14px 4px;
   --radius-md: 10px 3px;
-  --font-display: var(--font-federo), var(--font-xiaowei), "Songti SC", serif;
+  --font-display: var(--font-federo), var(--font-song), "Songti SC", serif;
   --font-sans: var(--font-body), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), monospace;
 }

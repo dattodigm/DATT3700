@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Html, Lightformer, OrbitControls } from "@react-three/drei";
+import { Environment, Html, Lightformer, OrbitControls, PerformanceMonitor } from "@react-three/drei";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { getSim } from "@/lib/garden/sim";
@@ -162,6 +162,8 @@ export default function TwinScene({ pose = "hero", explore = false, filmPlaying 
   const [low] = useState(() => window.matchMedia("(pointer: coarse), (max-width: 760px)").matches);
   const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [manual] = useState(() => !!window.__gardenManual);
+  // Slower machines trade sharpness, then bloom, for smooth motion.
+  const [quality, setQuality] = useState(2);
   useEffect(() => {
     view.explore = explore;
   }, [explore]);
@@ -169,9 +171,9 @@ export default function TwinScene({ pose = "hero", explore = false, filmPlaying 
     <Canvas
       shadows="percentage"
       frameloop={manual ? "never" : paused ? "never" : "always"}
-      dpr={low ? [1, 1.5] : [1, 1.75]}
+      dpr={quality < 2 ? 1 : low ? [1, 1.5] : [1, 1.75]}
       camera={{ fov: 34, near: 0.1, far: 60, position: POSES[pose].pos }}
-      gl={{ antialias: low, powerPreference: "high-performance" }}
+      gl={{ antialias: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 0.74;
@@ -179,6 +181,7 @@ export default function TwinScene({ pose = "hero", explore = false, filmPlaying 
     >
       <color attach="background" args={["#f0e6c8"]} />
       <fog attach="fog" args={["#ead9a8", 14, 40]} />
+      {!manual && <PerformanceMonitor flipflops={2} bounds={() => [40, 90]} onDecline={() => setQuality((q) => Math.max(0, q - 1))} />}
       <SimTick />
       <ManualClock />
       <CameraRig still={still} />
@@ -202,7 +205,7 @@ export default function TwinScene({ pose = "hero", explore = false, filmPlaying 
           </button>
         </Html>
       ))}
-      {!low && (
+      {!low && quality > 0 && (
         <EffectComposer multisampling={4}>
           <Bloom luminanceThreshold={1.0} intensity={0.32} radius={0.7} mipmapBlur />
           <Vignette offset={0.3} darkness={0.48} />

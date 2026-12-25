@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { reached } from "./view";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { getSim } from "@/lib/garden/sim";
 import { petalGeometry } from "./geometry";
@@ -250,14 +251,20 @@ function Planting({ density }: { density: number }) {
       vine,
       fern,
       fernGeo: fernFrond(),
-      broadGeo: petalGeometry({ length: 1, width: 0.25, belly: 0.6, curl: 1.35, tip: 0.7, cup: -0.35, fold: -0.1, ruffle: 0.5, claw: 0.09, thickness: 0, detail: 0.6 }),
+      broadGeo: petalGeometry({ length: 1, width: 0.25, belly: 0.6, curl: 1.35, tip: 0.7, cup: -0.35, fold: -0.1, ruffle: 0.5, claw: 0.09, thickness: 0, detail: 0.45 }),
       vineGeo: petalGeometry({ length: 1, width: 0.72, belly: 0.34, curl: 0.7, cup: -0.25, fold: -0.06, claw: 0.05, thickness: 0, detail: 0.2 }),
     };
   }, [density]);
+  // The crate ferns arrive with the moss.
+  const tucked = useRef<THREE.Group>(null);
+  useFrame(() => void (tucked.current!.visible = reached(7) > 0.5));
   return (
     <>
       <Leaves leaves={broad} geometry={broadGeo} reach={0.07} shadow />
-      <Leaves leaves={fern} geometry={fernGeo} reach={0.1} shadow />
+      <Leaves leaves={fern.filter((l) => l.p.y < 0.1)} geometry={fernGeo} reach={0.1} shadow={density === 1} />
+      <group ref={tucked}>
+        <Leaves leaves={fern.filter((l) => l.p.y >= 0.1)} geometry={fernGeo} reach={0.1} shadow={density === 1} />
+      </group>
       <Leaves leaves={vine} geometry={vineGeo} reach={0.22} />
     </>
   );
