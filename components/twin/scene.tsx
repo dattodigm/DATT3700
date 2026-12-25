@@ -50,7 +50,7 @@ function CameraRig({ still }: { still: boolean }) {
     () => ({ pos: new THREE.Vector3(...POSES[view.to].pos), tgt: new THREE.Vector3(...POSES[view.to].target), shift: 0, a: new THREE.Vector3(), b: new THREE.Vector3(), ready: false }),
     [],
   );
-  useFrame(({ clock, pointer }, dt) => {
+  useFrame(({ clock }, dt) => {
     const cam = camera as THREE.PerspectiveCamera;
     const A = POSES[view.from];
     const B = POSES[view.to];
@@ -76,8 +76,8 @@ function CameraRig({ still }: { still: boolean }) {
 
     s.a.set(...A.pos).lerp(s.b.set(...B.pos), m);
     if (!still) {
-      s.a.x += pointer.x * 0.22 + Math.sin(clock.elapsedTime * 0.16) * 0.1;
-      s.a.y += pointer.y * 0.1;
+      s.a.x += view.px * 0.22 + Math.sin(clock.elapsedTime * 0.16) * 0.1;
+      s.a.y += view.py * 0.1;
     }
     s.pos.lerp(s.a, k);
     s.a.set(...A.target).lerp(s.b.set(...B.target), m);

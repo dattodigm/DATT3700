@@ -13,8 +13,8 @@ export const LINKS = {
 export const ui = {
   lead: { zh: "一座会看人脸色的机械花园", en: "A mechanical garden that reads your face" },
   intro: {
-    zh: "移动鼠标，花会转头看你。在下方选一个表情，或者打开摄像头对它们笑一笑。",
-    en: "Move your pointer and the flowers turn to look. Pick an expression below, or switch on your camera and smile at them.",
+    zh: "移动鼠标或用手指划过屏幕，花会转头看你。在下方选一个表情，或者打开摄像头对它们笑一笑。",
+    en: "Move your pointer or finger and the flowers turn to look. Pick an expression below, or switch on your camera and smile at them.",
   },
   meta: {
     zh: "互动装置，2026。约克大学 DATT 3700 课程作品，入选 YES!! Year End Showcase。",
@@ -23,7 +23,7 @@ export const ui = {
   explore: { zh: "自由查看装置", en: "Look around" },
   exitExplore: { zh: "返回介绍", en: "Back to the story" },
   console: { zh: "打开控制台", en: "Open the console" },
-  film: { zh: "播放 现场影片", en: "Play the film" },
+  film: { zh: "播放现场影片", en: "Play the film" },
   close: { zh: "关闭", en: "Close" },
   loading: { zh: "花园正在搭建", en: "Setting up the garden" },
   noWebgl: {

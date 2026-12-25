@@ -15,9 +15,9 @@ export const POSES = {
   luminroot: { pos: [-2.3, 2.7, 4.0], target: [-1.3, 1.95, 0.5], shift: 0.2, xray: 0 },
   velcryn: { pos: [2.7, 2.3, 3.9], target: [1.75, 0.95, 0.6], shift: -0.2, xray: 0 },
   system: { pos: [-1.4, 2.6, 8.9], target: [0.5, 1.75, 0], shift: 0.22, xray: 1 },
-  visitors: { pos: [-1.6, 2.6, 5.6], target: [-4.6, 2.9, -3.4], shift: 0, xray: 0 },
+  visitors: { pos: [-1.6, 2.6, 5.6], target: [-4.6, 2.9, -3.4], shift: 0.15, xray: 0 },
   timeline: { pos: [2.6, 3.0, 8.2], target: [0.4, 1.9, 0], shift: 0.22, xray: 0 },
-  end: { pos: [0.3, 4.6, 8.8], target: [0.3, 1.5, 0], shift: 0, xray: 0 },
+  end: { pos: [0.3, 4.6, 8.8], target: [0.3, 1.5, 0], shift: 0.22, xray: 0 },
   console: { pos: [0.2, 2.7, 6.9], target: [0.25, 1.7, 0], shift: 0, xray: 0 },
 } satisfies Record<string, Pose>;
 
@@ -32,6 +32,9 @@ export const view = {
   /** Timeline stage 0..8, or LAST_STAGE outside the timeline. */
   stage: LAST_STAGE,
   explore: false,
+  /** Pointer in -1..1, written by the page because its content sits above the canvas. */
+  px: 0,
+  py: 0,
   /** Smoothed values the scene reads. */
   xray: 0,
   grow: LAST_STAGE,
