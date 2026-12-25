@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ui } from "@/lib/content/home";
 import { useLang } from "@/components/lang";
 
@@ -27,7 +27,7 @@ export function Clip({ id, label, wide, onOpen }: { id: string; label: string; w
   );
 }
 
-export type Overlay = { kind: "video"; src: string; poster: string; label: string; loop?: boolean } | { kind: "image"; src: string; label: string };
+export type Overlay = { kind: "video"; src: string; poster: string; label: string; loop?: boolean; sound?: boolean } | { kind: "image"; src: string; label: string };
 
 /** Native dialog: focus trapping, Escape and the backdrop come with it. */
 export function MediaDialog({ item, onClose }: { item: Overlay | null; onClose: () => void }) {
@@ -39,18 +39,45 @@ export function MediaDialog({ item, onClose }: { item: Overlay | null; onClose: 
     if (item && !d.open) d.showModal();
     if (!item && d.open) d.close();
   }, [item]);
+  const video = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(false);
+  useEffect(() => {
+    const v = video.current;
+    if (!v || item?.kind !== "video") return;
+    setMuted(v.muted);
+    // Some browsers refuse sound without a second tap. Start silent there; the sound button stays in view.
+    v.play().catch((e: DOMException) => {
+      if (e.name !== "NotAllowedError" || !v.isConnected) return;
+      v.muted = true;
+      void v.play().catch(() => {});
+    });
+  }, [item]);
   return (
     <dialog ref={ref} className="media-dialog" aria-label={item?.label} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
       {item && (
         <figure>
           {item.kind === "video" ? (
-            <video src={item.src} poster={item.poster} controls autoPlay muted loop={item.loop} playsInline />
+            <video ref={video} src={item.src} poster={item.poster} controls muted={!item.sound} loop={item.loop} playsInline onVolumeChange={(e) => setMuted(e.currentTarget.muted)} />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={item.src} alt={item.label} />
           )}
           <figcaption>
             <span>{item.label}</span>
+            {item.kind === "video" && item.sound && (
+              <button
+                className="btn media-sound"
+                onClick={() => {
+                  const v = video.current;
+                  if (!v) return;
+                  v.muted = !v.muted;
+                  if (!v.muted && v.volume === 0) v.volume = 1;
+                  void v.play().catch(() => {});
+                }}
+              >
+                {t(muted ? ui.soundOn : ui.soundOff)}
+              </button>
+            )}
             <button className="btn btn-ink" onClick={onClose}>{t(ui.close)}</button>
           </figcaption>
         </figure>

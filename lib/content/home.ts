@@ -24,6 +24,8 @@ export const ui = {
   exitExplore: { zh: "返回介绍", en: "Back to the story" },
   console: { zh: "打开控制台", en: "Open the console" },
   film: { zh: "播放现场影片", en: "Play the film" },
+  soundOn: { zh: "打开声音", en: "Turn sound on" },
+  soundOff: { zh: "静音", en: "Mute" },
   close: { zh: "关闭", en: "Close" },
   loading: { zh: "花园正在搭建", en: "Setting up the garden" },
   noWebgl: {
