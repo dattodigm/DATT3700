@@ -93,7 +93,7 @@ A Tkinter panel let non-programmer teammates adjust a flower and record training
 
 ### 3. Back to hardware: make every flower reliable (early March)
 
-The Digital Bloom controller never reached the main line. The original firmware relied on blocking `delay` calls and had no shared interface. On Mar 4 the old Python controller was removed ([`64d06fc`](https://github.com/dattodigm/DATT3700/commit/64d06fc)) and new principles were set: fully decouple host and ESP32 over OSC or HTTP, build the minimum viable version first, and keep blocking code out of the loop.
+The Digital Bloom controller code is kept on the [360review](https://github.com/dattodigm/DATT3700/tree/360review) branch. The original firmware relied on blocking `delay` calls and had no shared interface. On Mar 4 the old Python controller was removed ([`64d06fc`](https://github.com/dattodigm/DATT3700/commit/64d06fc)) and new principles were set: fully decouple host and ESP32 over OSC or HTTP, build the minimum viable version first, and keep blocking code out of the loop.
 
 WiFi, mDNS, and OSC were then extracted into modules, a shared `FlowerNode` base class was tried ([PR 3](https://github.com/dattodigm/DATT3700/pull/3)), and motors moved to PWM speed control ([PR 4](https://github.com/dattodigm/DATT3700/pull/4)). Sylvie, Kait, Sue, face tracking, and eye animation gradually became five node types on one network.
 

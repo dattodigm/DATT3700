@@ -111,7 +111,7 @@ sequenceDiagram
 
 ### 3. 回到硬件：先让每朵花可靠（3 月上旬）
 
-Digital Bloom 的控制器没有进入主线。队友的原始固件多为阻塞式 `delay`，也没有统一接口。3 月 4 日移除旧的 Python 控制器（[`64d06fc`](https://github.com/dattodigm/DATT3700/commit/64d06fc)），重新定下几条原则：主机与 ESP32 彻底解耦，只用 OSC 或 HTTP 通信；先做最小可用版本；循环里不写阻塞代码。
+Digital Bloom 的控制器代码保留在 [360review](https://github.com/dattodigm/DATT3700/tree/360review) 分支。队友的原始固件多为阻塞式 `delay`，也没有统一接口。3 月 4 日移除旧的 Python 控制器（[`64d06fc`](https://github.com/dattodigm/DATT3700/commit/64d06fc)），重新定下几条原则：主机与 ESP32 彻底解耦，只用 OSC 或 HTTP 通信；先做最小可用版本；循环里不写阻塞代码。
 
 随后抽出 WiFi、mDNS 和 OSC 模块，尝试统一的 `FlowerNode` 基类（[PR 3](https://github.com/dattodigm/DATT3700/pull/3)），并把电机升级为 PWM 调速（[PR 4](https://github.com/dattodigm/DATT3700/pull/4)）。Sylvie、Kait、Sue、人脸追踪和眼睛动画由此逐步成为同一网络里的五类节点。
 
