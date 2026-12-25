@@ -153,6 +153,8 @@
 .media-dialog::backdrop { background: #0d241de6; }
 .media-dialog video, .media-dialog img { display: block; width: 100%; max-height: 80vh; object-fit: contain; background: #0a1a15; }
 .media-dialog figcaption { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 12px 10px 24px; }
+.media-dialog figcaption span { margin-right: auto; }
+.media-dialog figcaption .btn { flex: none; }
 
 @media (max-width: 899px) {
   .home { --dock-space: 108px; }

@@ -91,7 +91,7 @@ export function Home() {
   }, []);
 
   const image = (src: string, label: string) => setOverlay({ kind: "image", src, label });
-  const film = () => setOverlay({ kind: "video", src: "/media/film.mp4", poster: "/media/film.jpg", label: "The Garden's Response, YES!! Year End Showcase 2026" });
+  const film = () => setOverlay({ kind: "video", src: "/media/film.mp4", poster: "/media/film.jpg", label: "The Garden's Response, YES!! Year End Showcase 2026", sound: true });
 
   return (
     <div className="home" data-explore={explore || undefined}>
