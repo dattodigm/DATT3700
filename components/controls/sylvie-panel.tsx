@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Sparkles, Square, Palette } from "lucide-react";
@@ -33,6 +34,7 @@ export function SylviePanel({
   onStop,
   disabled = false,
 }: SylviePanelProps) {
+  const t = useT();
   const [motor1Speed, setMotor1Speed] = useState(0);
   const [motor2Speed, setMotor2Speed] = useState(0);
   const [led1, setLed1] = useState({ r: 0, g: 0, b: 0 });
@@ -94,12 +96,11 @@ export function SylviePanel({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/10">
-            <Sparkles className="h-5 w-5 text-sky-400" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+            <Sparkles className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Sylvie Motor Control</h3>
-            <p className="text-xs text-muted-foreground">2x DC Motors + RGB LED</p>
+            <h3 className="text-sm font-semibold text-foreground">{t("Two motors and two lights")}</h3>
           </div>
         </div>
 
@@ -114,7 +115,7 @@ export function SylviePanel({
               : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
           )}
         >
-          {isAutoMode ? "Auto ON" : "Manual"}
+          {t(isAutoMode ? "Auto ON" : "Manual")}
         </button>
       </div>
 
@@ -129,7 +130,7 @@ export function SylviePanel({
               : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
           )}
         >
-          2D Pad Control
+          {t("2D Pad Control")}
         </button>
         <button
           onClick={() => setControlMode("sliders")}
@@ -140,7 +141,7 @@ export function SylviePanel({
               : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
           )}
         >
-          Individual Sliders
+          {t("Individual Sliders")}
         </button>
       </div>
 
@@ -149,12 +150,12 @@ export function SylviePanel({
         {controlMode === "pad" ? (
           <div className="flex flex-col items-center">
             <XYPad
-              label="Drive Control"
+              label={t("Drive Control")}
               x={clampMotor(motor1Speed - motor2Speed)}
               y={Math.round((motor1Speed + motor2Speed) / 2)}
               onChange={handleXYChange}
-              xLabel="Turn"
-              yLabel="Speed"
+              xLabel={t("Turn")}
+              yLabel={t("Speed")}
               size={180}
               disabled={disabled || isAutoMode}
             />
@@ -162,13 +163,13 @@ export function SylviePanel({
         ) : (
           <div className="space-y-4">
             <MotorSlider
-              label="Motor 1 (Left)"
+              label={t("Motor 1 (Left)")}
               value={motor1Speed}
               onChange={handleMotor1Change}
               disabled={disabled || isAutoMode}
             />
             <MotorSlider
-              label="Motor 2 (Right)"
+              label={t("Motor 2 (Right)")}
               value={motor2Speed}
               onChange={handleMotor2Change}
               disabled={disabled || isAutoMode}
@@ -179,7 +180,7 @@ export function SylviePanel({
 
       {/* Presets */}
       <div className="space-y-3">
-        <span className="text-sm font-medium text-foreground">Presets</span>
+        <span className="text-sm font-medium text-foreground">{t("Presets")}</span>
         <div className="grid grid-cols-2 gap-2">
           {SYLVIE_PRESETS.map((preset) => (
             <motion.button
@@ -191,14 +192,14 @@ export function SylviePanel({
               className={cn(
                 "flex flex-col items-start rounded-lg border p-3 text-left transition-colors",
                 activePreset === preset.id
-                  ? "border-sky-500 bg-sky-500/10"
+                  ? "border-primary bg-primary/10"
                   : "border-border bg-card/50 hover:border-border/80 hover:bg-muted/50",
                 disabled && "cursor-not-allowed opacity-50"
               )}
             >
-              <span className="text-sm font-medium text-foreground">{preset.name}</span>
+              <span className="text-sm font-medium text-foreground">{t(preset.name)}</span>
               <span className="mt-0.5 text-xs text-muted-foreground">
-                {preset.description}
+                {t(preset.description)}
               </span>
             </motion.button>
           ))}
@@ -209,13 +210,13 @@ export function SylviePanel({
       <div className="rounded-xl border border-border bg-card/50 p-4 space-y-4">
         <div className="flex items-center gap-2">
           <Palette className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm font-medium text-foreground">LED Control</span>
+          <span className="text-sm font-medium text-foreground">{t("LED Control")}</span>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           {/* LED 1 */}
           <div className="space-y-2">
-            <span className="text-xs text-muted-foreground">LED 1</span>
+            <span className="text-xs text-muted-foreground">{t("LED 1")}</span>
             <div className="space-y-1">
               <input
                 type="range"
@@ -268,7 +269,7 @@ export function SylviePanel({
 
           {/* LED 2 */}
           <div className="space-y-2">
-            <span className="text-xs text-muted-foreground">LED 2</span>
+            <span className="text-xs text-muted-foreground">{t("LED 2")}</span>
             <div className="space-y-1">
               <input
                 type="range"
@@ -331,7 +332,7 @@ export function SylviePanel({
         )}
       >
         <Square className="h-4 w-4" />
-        Emergency Stop
+        {t("Emergency Stop")}
       </button>
     </div>
   );

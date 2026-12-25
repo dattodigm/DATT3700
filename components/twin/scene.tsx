@@ -8,6 +8,8 @@ import * as THREE from "three";
 import { getSim } from "@/lib/garden/sim";
 import { LuminrootVeil, PomPoms, SentivoraBloom, VelcrynLure } from "./flowers";
 import { Garden } from "./garden";
+import { Glasshouse } from "./glasshouse";
+import { BACK_SUN } from "./materials";
 import { Internals, Room } from "./room";
 import { LAST_STAGE, POSES, view, type PoseId } from "./view";
 
@@ -15,6 +17,8 @@ declare global {
   interface Window {
     /** Set by tests to step frames by hand instead of running the render loop. */
     __gardenManual?: boolean;
+    /** With __gardenManual, lets springs swing instead of settling at once. */
+    __gardenLive?: boolean;
     __gardenStep?: (seconds: number, frames?: number) => void;
     __garden?: { view: typeof view; sim: ReturnType<typeof getSim> };
   }
@@ -90,7 +94,7 @@ function CameraRig({ still }: { still: boolean }) {
 }
 
 function Lights({ shadows }: { shadows: number }) {
-  const key = useRef<THREE.SpotLight>(null);
+  const key = useRef<THREE.DirectionalLight>(null);
   useEffect(() => {
     if (!key.current) return;
     key.current.target.position.set(0.3, 1.6, 0);
@@ -98,27 +102,31 @@ function Lights({ shadows }: { shadows: number }) {
   }, []);
   return (
     <>
-      <hemisphereLight args={["#8fb7d8", "#1a1420", 0.55]} />
-      <spotLight
+      <hemisphereLight args={["#cfe4e6", "#5d4a28", 0.42]} />
+      <directionalLight
         ref={key}
-        position={[-2.6, 7.4, 6.2]}
-        angle={0.5}
-        penumbra={0.8}
-        intensity={195}
-        color="#fff3e0"
+        position={[-6.4, 6.6, 5.2]}
+        intensity={2.7}
+        color="#ffdca6"
         castShadow
         shadow-mapSize={[shadows, shadows]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
+        shadow-camera-left={-5}
+        shadow-camera-right={5}
+        shadow-camera-top={5}
+        shadow-camera-bottom={-4}
+        shadow-camera-far={20}
       />
-      <pointLight position={[-5, 3.4, 1.5]} intensity={18} color="#4fb4d8" />
-      <pointLight position={[4.6, 3.8, -2.6]} intensity={20} color="#8a4dff" />
-      <pointLight position={[1.4, 4.6, -3.2]} intensity={24} color="#e058b8" />
+      {/* The sun behind the glass: a warm edge on every petal */}
+      <directionalLight position={BACK_SUN.clone().multiplyScalar(10)} intensity={2.4} color="#ffc06a" />
       <Environment resolution={128} frames={1}>
-        <color attach="background" args={["#07080f"]} />
-        <Lightformer position={[-3, 4, 3]} scale={[4, 2, 1]} intensity={3} color="#fff6ea" />
-        <Lightformer position={[4, 3, -2]} scale={[3, 4, 1]} intensity={2} color="#7a5cff" />
-        <Lightformer position={[-5, 2, -2]} scale={[3, 4, 1]} intensity={1.6} color="#4bb7dd" />
+        <color attach="background" args={["#5d6f62"]} />
+        <Lightformer position={[0, 5, -4]} scale={[12, 5, 1]} intensity={1.5} color="#ffe2a6" />
+        <Lightformer position={[-5, 3, 3]} scale={[2, 6, 1]} intensity={2} color="#fffdf4" />
+        <Lightformer position={[-2.4, 4, 5]} scale={[1.2, 5, 1]} intensity={2.4} color="#ffffff" />
+        <Lightformer position={[5, 3, 2]} scale={[3, 5, 1]} intensity={0.8} color="#a9d6d2" />
+        <Lightformer position={[0, -4, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[12, 12, 1]} intensity={0.25} color="#a4733c" />
       </Environment>
     </>
   );
@@ -159,23 +167,24 @@ export default function TwinScene({ pose = "hero", explore = false, filmPlaying 
   }, [explore]);
   return (
     <Canvas
-      shadows
+      shadows="percentage"
       frameloop={manual ? "never" : paused ? "never" : "always"}
       dpr={low ? [1, 1.5] : [1, 1.75]}
       camera={{ fov: 34, near: 0.1, far: 60, position: POSES[pose].pos }}
       gl={{ antialias: low, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.05;
+        gl.toneMappingExposure = 0.74;
       }}
     >
-      <color attach="background" args={["#06070d"]} />
-      <fog attach="fog" args={["#06070d", 11, 26]} />
+      <color attach="background" args={["#f0e6c8"]} />
+      <fog attach="fog" args={["#ead9a8", 14, 40]} />
       <SimTick />
       <ManualClock />
       <CameraRig still={still} />
       <Lights shadows={low ? 1024 : 2048} />
       <Suspense fallback={null}>
+        <Glasshouse density={low ? 0.5 : 1} />
         <Garden density={low ? 0.55 : 1} />
         <SentivoraBloom />
         <LuminrootVeil />
@@ -195,8 +204,8 @@ export default function TwinScene({ pose = "hero", explore = false, filmPlaying 
       ))}
       {!low && (
         <EffectComposer multisampling={4}>
-          <Bloom luminanceThreshold={1.05} intensity={0.5} radius={0.7} mipmapBlur />
-          <Vignette offset={0.25} darkness={0.72} />
+          <Bloom luminanceThreshold={1.0} intensity={0.32} radius={0.7} mipmapBlur />
+          <Vignette offset={0.3} darkness={0.48} />
         </EffectComposer>
       )}
     </Canvas>

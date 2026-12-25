@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { useRef, useState, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
 import { cn, clamp, throttle } from "@/lib/utils";
@@ -38,6 +39,7 @@ export function XYPad({
   className,
   invertY = false,
 }: XYPadProps) {
+  const t = useT();
   const padRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   // The throttled function outlives renders, so it has to look up the current handler.
@@ -142,7 +144,7 @@ export function XYPad({
             onClick={handleReset}
             disabled={disabled}
             className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            title="Reset to center"
+            title={t("Reset to center")}
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>

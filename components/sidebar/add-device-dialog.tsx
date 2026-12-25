@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Plus } from "lucide-react";
@@ -27,6 +28,7 @@ const nodeTypeOptions: { value: NodeType; label: string }[] = [
 ];
 
 export function AddDeviceDialog({ open, onClose, onAdd }: AddDeviceDialogProps) {
+  const t = useT();
   const [name, setName] = useState("");
   const [ip, setIp] = useState("");
   const [port, setPort] = useState("8888");
@@ -81,7 +83,7 @@ export function AddDeviceDialog({ open, onClose, onAdd }: AddDeviceDialogProps) 
           >
             {/* Header */}
             <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-foreground">Add Device</h2>
+              <h2 className="text-lg font-semibold text-foreground">{t("Add Device")}</h2>
               <button
                 onClick={onClose}
                 className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
@@ -94,7 +96,7 @@ export function AddDeviceDialog({ open, onClose, onAdd }: AddDeviceDialogProps) 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="mb-1.5 block text-sm text-muted-foreground">
-                  Device Name (optional)
+                  {t("Device Name (optional)")}
                 </label>
                 <input
                   type="text"
@@ -121,7 +123,7 @@ export function AddDeviceDialog({ open, onClose, onAdd }: AddDeviceDialogProps) 
 
               <div>
                 <label className="mb-1.5 block text-sm text-muted-foreground">
-                  OSC Port
+                  {t("OSC Port")}
                 </label>
                 <input
                   type="number"
@@ -134,7 +136,7 @@ export function AddDeviceDialog({ open, onClose, onAdd }: AddDeviceDialogProps) 
 
               <div>
                 <label className="mb-1.5 block text-sm text-muted-foreground">
-                  Node Type
+                  {t("Node Type")}
                 </label>
                 <select
                   value={nodeType}
@@ -155,7 +157,7 @@ export function AddDeviceDialog({ open, onClose, onAdd }: AddDeviceDialogProps) 
                   onClick={onClose}
                   className="flex-1 rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button
                   type="submit"

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ScanFace, Square, Target, Settings2 } from "lucide-react";
@@ -25,6 +26,7 @@ export function FaceTrackPanel({
   isTracking = false,
   disabled = false,
 }: FaceTrackPanelProps) {
+  const t = useT();
   const [servoPairs, setServoPairs] = useState([
     { id: 1, pan: 90, tilt: 130 },
     { id: 2, pan: 90, tilt: 130 },
@@ -63,12 +65,12 @@ export function FaceTrackPanel({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-pink-500/10">
-            <ScanFace className="h-5 w-5 text-pink-400" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+            <ScanFace className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Face Tracking Control</h3>
-            <p className="text-xs text-muted-foreground">4x Pan/Tilt Servo Pairs</p>
+            <h3 className="text-sm font-semibold text-foreground">{t("Petal servos")}</h3>
+            <p className="text-xs text-muted-foreground">{t("Four pan and tilt pairs")}</p>
           </div>
         </div>
 
@@ -79,21 +81,21 @@ export function FaceTrackPanel({
           className={cn(
             "flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
             trackingEnabled
-              ? "bg-pink-500 text-white glow-destructive"
+              ? "bg-primary text-white glow-destructive"
               : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
           )}
         >
           <Target className={cn("h-3.5 w-3.5", trackingEnabled && "animate-pulse")} />
-          {trackingEnabled ? "Tracking ON" : "Manual"}
+          {t(trackingEnabled ? "Tracking ON" : "Manual")}
         </button>
       </div>
 
       {/* Face Position Indicator */}
       {trackingEnabled && isTracking && facePosition && (
-        <div className="rounded-lg border border-pink-500/30 bg-pink-500/5 p-3">
+        <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">Face Detected</span>
-            <span className="font-mono text-pink-400">
+            <span className="text-muted-foreground">{t("Face Detected")}</span>
+            <span className="font-mono text-primary">
               X: {Math.round(facePosition.x * 100)}% Y: {Math.round(facePosition.y * 100)}%
             </span>
           </div>
@@ -102,7 +104,7 @@ export function FaceTrackPanel({
 
       {/* Servo Selection */}
       <div className="space-y-3">
-        <span className="text-sm font-medium text-foreground">Select Servo Pair</span>
+        <span className="text-sm font-medium text-foreground">{t("Select Servo Pair")}</span>
         <div className="grid grid-cols-4 gap-2">
           {servoPairs.map((servo) => (
             <motion.button
@@ -113,14 +115,14 @@ export function FaceTrackPanel({
               className={cn(
                 "flex flex-col items-center rounded-lg border p-3 transition-colors",
                 selectedServo === servo.id
-                  ? "border-pink-500 bg-pink-500/10"
+                  ? "border-primary bg-primary/10"
                   : "border-border bg-card/50 hover:border-border/80"
               )}
             >
               <span
                 className={cn(
                   "text-sm font-medium",
-                  selectedServo === servo.id ? "text-pink-400" : "text-foreground"
+                  selectedServo === servo.id ? "text-primary" : "text-foreground"
                 )}
               >
                 #{servo.id}
@@ -137,12 +139,12 @@ export function FaceTrackPanel({
       <div className="rounded-xl border border-border bg-card/50 p-4">
         <div className="flex flex-col items-center">
           <XYPad
-            label={`Servo #${selectedServo} Pan/Tilt`}
+            label={`${t("Flower")} ${selectedServo}`}
             x={currentServo ? (currentServo.pan - 90) * (255 / 90) : 0}
             y={currentServo ? (currentServo.tilt - 90) * (255 / 90) : 0}
             onChange={handleXYChange}
-            xLabel="Pan"
-            yLabel="Tilt"
+            xLabel={t("Pan")}
+            yLabel={t("Tilt")}
             size={180}
             disabled={disabled}
           />
@@ -151,11 +153,11 @@ export function FaceTrackPanel({
         {/* Current Angles Display */}
         <div className="mt-4 grid grid-cols-2 gap-4">
           <div className="rounded-lg bg-muted/50 p-2 text-center">
-            <span className="block text-xs text-muted-foreground">Pan Angle</span>
+            <span className="block text-xs text-muted-foreground">{t("Pan Angle")}</span>
             <span className="text-lg font-mono text-foreground">{currentServo?.pan || 90}</span>
           </div>
           <div className="rounded-lg bg-muted/50 p-2 text-center">
-            <span className="block text-xs text-muted-foreground">Tilt Angle</span>
+            <span className="block text-xs text-muted-foreground">{t("Tilt Angle")}</span>
             <span className="text-lg font-mono text-foreground">{currentServo?.tilt || 130}</span>
           </div>
         </div>
@@ -165,7 +167,7 @@ export function FaceTrackPanel({
       <div className="rounded-xl border border-border bg-card/50 p-4">
         <div className="flex items-center gap-2 mb-3">
           <Settings2 className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm font-medium text-foreground">All Servos Status</span>
+          <span className="text-sm font-medium text-foreground">{t("All Servos Status")}</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {servoPairs.map((servo) => (
@@ -173,10 +175,10 @@ export function FaceTrackPanel({
               key={servo.id}
               className={cn(
                 "flex items-center justify-between rounded-lg p-2",
-                selectedServo === servo.id ? "bg-pink-500/10" : "bg-muted/30"
+                selectedServo === servo.id ? "bg-primary/10" : "bg-muted/30"
               )}
             >
-              <span className="text-xs text-muted-foreground">Servo #{servo.id}</span>
+              <span className="text-xs text-muted-foreground">{t("Flower")} {servo.id}</span>
               <span className="font-mono text-xs text-foreground">
                 P:{servo.pan} T:{servo.tilt}
               </span>
@@ -199,7 +201,7 @@ export function FaceTrackPanel({
         )}
       >
         <Square className="h-4 w-4" />
-        Emergency Stop
+        {t("Emergency Stop")}
       </button>
     </div>
   );

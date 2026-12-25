@@ -5,7 +5,7 @@ import { emotions, states, ui } from "@/lib/content/home";
 import type { HumanEmotion } from "@/lib/garden/reactor";
 import { getSim } from "@/lib/garden/sim";
 import { startWebcam, stopWebcam, webcamStream } from "@/lib/garden/webcam";
-import { useLang } from "./lang";
+import { useLang } from "@/components/lang";
 import { useSim } from "./use-sim";
 
 /** Eyebrows, eyes and mouth in a 24px box. */
@@ -63,7 +63,14 @@ export function Dock({ hidden }: { hidden: boolean }) {
       )}
       <div className="dock-bar">
         <p className="dock-state" data-state={state} aria-live="polite">
-          <i />
+          <svg className="dock-sun" viewBox="0 0 34 34" aria-hidden>
+            <g stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+              {Array.from({ length: 10 }, (_, i) => (
+                <path key={i} d="M17 5.4V1.8" transform={`rotate(${i * 36} 17 17)`} />
+              ))}
+            </g>
+            <circle cx="17" cy="17" r="8" fill="currentColor" />
+          </svg>
           {t(states[state])}
         </p>
         <div className="dock-keys">

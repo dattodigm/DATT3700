@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { motion } from "framer-motion";
 import {
   Check,
@@ -25,6 +26,7 @@ export function NodeList({
   onSelectDevice,
   onToggleEmotionTarget,
 }: NodeListProps) {
+  const t = useT();
   // Group devices by node type
   const groupedDevices = devices.reduce(
     (acc, device) => {
@@ -44,9 +46,9 @@ export function NodeList({
         <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
           <Radio className="h-6 w-6 text-muted-foreground" />
         </div>
-        <p className="text-sm text-muted-foreground">No devices found</p>
+        <p className="text-sm text-muted-foreground">{t("No devices found")}</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Click &quot;Scan Network&quot; to discover ESP32 nodes
+          {t("Click \"Scan Network\" to discover ESP32 nodes")}
         </p>
       </div>
     );
@@ -64,7 +66,7 @@ export function NodeList({
             <div className="mb-2 flex items-center gap-2 px-2">
               <Icon className={cn("h-3.5 w-3.5", info.color)} />
               <span className="text-xs font-medium text-muted-foreground">
-                {info.label} ({typeDevices.length})
+                {t(info.label)} ({typeDevices.length})
               </span>
             </div>
 

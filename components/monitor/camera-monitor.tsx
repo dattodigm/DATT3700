@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { useEffect, useRef } from "react";
 import { Camera, CameraOff, Play, RefreshCw, Square } from "lucide-react";
 
@@ -32,6 +33,7 @@ export function CameraMonitor({
   onStop,
   onRefreshCameras,
 }: CameraMonitorProps) {
+  const t = useT();
   const video = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -45,8 +47,8 @@ export function CameraMonitor({
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
         <div className="flex items-center gap-2 text-sm font-medium">
-          {isRunning ? <span className="h-2 w-2 animate-pulse-recording rounded-full bg-red-500" /> : <CameraOff className="h-4 w-4 text-muted-foreground" />}
-          {simulated ? "Your camera" : "Host camera"}
+          {isRunning ? <span className="h-2 w-2 animate-pulse-recording rounded-full bg-destructive" /> : <CameraOff className="h-4 w-4 text-muted-foreground" />}
+          {t(simulated ? "Your camera" : "Host camera")}
         </div>
         {!simulated && (
           <div className="flex items-center gap-1">
@@ -83,7 +85,7 @@ export function CameraMonitor({
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <Camera className="h-8 w-8 text-muted-foreground/40" />
             <p className="text-sm text-muted-foreground">
-              {error ?? (simulated ? "Let the flowers follow your face. Video is analysed in this browser and never uploaded." : "Camera is off")}
+              {t(error ?? (simulated ? "Let the flowers follow your face. Video is analysed in this browser and never uploaded." : "Camera is off"))}
             </p>
           </div>
         )}
@@ -98,7 +100,7 @@ export function CameraMonitor({
           }`}
         >
           {isRunning ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-          {isRunning ? "Stop camera" : isStarting ? "Starting" : "Start camera"}
+          {t(isRunning ? "Stop camera" : isStarting ? "Starting" : "Start camera")}
         </button>
       </div>
     </div>

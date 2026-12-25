@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { ui } from "@/lib/content/home";
-import { useLang } from "./lang";
+import { useLang } from "@/components/lang";
 
 /** A muted loop that only downloads and plays while it is on screen. */
 export function Clip({ id, label, wide, onOpen }: { id: string; label: string; wide?: boolean; onOpen: () => void }) {

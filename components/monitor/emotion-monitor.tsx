@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { motion } from "framer-motion";
 import { Smile, AlertTriangle, Leaf, Moon, Sparkles, TrendingUp } from "lucide-react";
 import { cn, EMOTION_COLORS } from "@/lib/utils";
@@ -23,6 +24,7 @@ export function EmotionMonitor({
   perception,
   cameraRunning,
 }: EmotionMonitorProps) {
+  const t = useT();
   const emotionState = reactor?.flower_emotion || "REST";
   const colors = EMOTION_COLORS[emotionState] || EMOTION_COLORS.REST;
   const Icon = flowerEmotionIcons[emotionState] || Moon;
@@ -41,10 +43,10 @@ export function EmotionMonitor({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Smile className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium text-foreground">Emotion Analysis</span>
+            <span className="text-sm font-medium text-foreground">{t("Emotion Analysis")}</span>
           </div>
           <span className="text-xs text-muted-foreground">
-            {reactor?.source_model || "vit"}
+            {t(reactor?.source_model || "vit")}
           </span>
         </div>
       </div>
@@ -57,10 +59,10 @@ export function EmotionMonitor({
               <Icon className={cn("h-6 w-6", colors.text)} />
               <div>
                 <span className={cn("text-lg font-bold", colors.text)}>
-                  {emotionState}
+                  {t(emotionState)}
                 </span>
                 <p className={cn("text-xs opacity-80", colors.text)}>
-                  Source: {reactor?.source_emotion || "-"} (
+                  {t("Source")}: {t(reactor?.source_emotion || "-")} (
                   {((reactor?.source_confidence || 0) * 100).toFixed(0)}%)
                 </p>
               </div>
@@ -69,7 +71,7 @@ export function EmotionMonitor({
               <span className={cn("text-2xl font-bold", colors.text)}>
                 {((reactor?.stability || 0)).toFixed(0)}%
               </span>
-              <p className={cn("text-xs opacity-80", colors.text)}>Stability</p>
+              <p className={cn("text-xs opacity-80", colors.text)}>{t("Stability")}</p>
             </div>
           </div>
 
@@ -86,7 +88,7 @@ export function EmotionMonitor({
 
         {!cameraRunning && (
           <p className="mt-3 text-center text-xs text-muted-foreground">
-            No face in view
+            {t("No face in view")}
           </p>
         )}
       </div>
@@ -96,7 +98,7 @@ export function EmotionMonitor({
         <div className="border-t border-border p-4">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Real-Time Scores
+              {t("Real-Time Scores")}
             </span>
             <TrendingUp className="h-3.5 w-3.5 text-muted-foreground" />
           </div>
@@ -115,7 +117,7 @@ export function EmotionMonitor({
                         isTop ? "font-medium text-primary" : "text-muted-foreground"
                       )}
                     >
-                      {item.emotion}
+                      {t(item.emotion)}
                     </span>
                     <span
                       className={cn(

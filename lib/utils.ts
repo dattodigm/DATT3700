@@ -100,18 +100,18 @@ export const NODE_TYPE_INFO: Record<
   string,
   { label: string; icon: string; color: string }
 > = {
-  kait: { label: "Kait", icon: "Zap", color: "text-amber-400" },
-  sue: { label: "Sue", icon: "Flower2", color: "text-emerald-400" },
-  sylvie: { label: "Sylvie", icon: "Sparkles", color: "text-sky-400" },
-  face_track: { label: "Face Track", icon: "ScanFace", color: "text-pink-400" },
-  eye_anime: { label: "Eyes", icon: "Eye", color: "text-violet-400" },
+  kait: { label: "Velcryn Lure", icon: "Zap", color: "text-accent" },
+  sue: { label: "Luminroot Veil", icon: "Flower2", color: "text-primary" },
+  sylvie: { label: "Gateway", icon: "Sparkles", color: "text-primary" },
+  face_track: { label: "Sentivora Bloom", icon: "ScanFace", color: "text-primary" },
+  eye_anime: { label: "Eyes", icon: "Eye", color: "text-primary" },
   unknown: { label: "Raw OSC", icon: "HelpCircle", color: "text-muted-foreground" },
 };
 
 // Emotion state colors
 export const EMOTION_COLORS: Record<string, { bg: string; text: string; glow: string }> = {
-  BLOOM: { bg: "bg-amber-600", text: "text-amber-50", glow: "glow-warning" },
-  ALERT: { bg: "bg-red-600", text: "text-red-50", glow: "glow-destructive" },
-  SOOTHE: { bg: "bg-emerald-600", text: "text-emerald-50", glow: "glow-success" },
-  REST: { bg: "bg-secondary", text: "text-secondary-foreground", glow: "" },
+  BLOOM: { bg: "bg-bloom", text: "text-foreground", glow: "glow-warning" },
+  ALERT: { bg: "bg-alert", text: "text-white", glow: "glow-destructive" },
+  SOOTHE: { bg: "bg-soothe", text: "text-white", glow: "glow-success" },
+  REST: { bg: "bg-rest", text: "text-white", glow: "" },
 };

@@ -3,8 +3,11 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { mossClump, tinyBlossom } from "./geometry";
-import { mossTexture, placardTexture, rng } from "./textures";
+import { RoundedBox } from "@react-three/drei";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { BRASS, foliage } from "./materials";
+import { mossClump, petalGeometry, tinyBlossom } from "./geometry";
+import { boardTexture, mossTexture, placardTexture, rng } from "./textures";
 import { reached, view } from "./view";
 
 export interface Box {
@@ -19,7 +22,7 @@ export interface Box {
 }
 
 export const BOXES: Box[] = [
-  { id: "sentivora", at: [0.38, -0.25], w: 1.6, h: 2.5, d: 1.5, spill: 0.85, mound: 0.4 },
+  { id: "sentivora", at: [0.38, -0.25], w: 1.6, h: 2.5, d: 1.5, spill: 0.85, mound: 0.26 },
   { id: "luminroot", at: [-1.25, 0.55], w: 1.55, h: 1.45, d: 1.35, spill: 0.5, mound: 0.24 },
   { id: "velcryn", at: [1.8, 0.6], w: 1.35, h: 0.62, d: 1.25, spill: 0.26, mound: 0.16 },
 ];
@@ -40,8 +43,22 @@ export const PLACARDS: Record<Box["id"], { title: string; meta: string; body: st
 };
 
 function Pedestals() {
+  const boards = useMemo(() => boardTexture(), []);
   const mats = useMemo(
-    () => BOXES.map(() => new THREE.MeshStandardMaterial({ color: "#d9d5ca", roughness: 0.82, transparent: true })),
+    () => BOXES.map(() => new THREE.MeshStandardMaterial({ map: boards, bumpMap: boards, bumpScale: 0.6, roughness: 0.8, transparent: true })),
+    [boards],
+  );
+  const shells = useMemo(
+    () =>
+      BOXES.map((b) => {
+        const g = new RoundedBoxGeometry(b.w, b.h, b.d, 3, 0.035);
+        // Boards keep one size on every crate.
+        const p = g.getAttribute("position");
+        const uv = g.getAttribute("uv");
+        const n = g.getAttribute("normal");
+        for (let k = 0; k < p.count; k++) uv.setXY(k, (Math.abs(n.getX(k)) > 0.7 ? p.getZ(k) : p.getX(k)) / 2 + 0.5, (Math.abs(n.getY(k)) > 0.7 ? p.getZ(k) : p.getY(k)) / 1.6);
+        return g;
+      }),
     [],
   );
   const cards = useMemo(() => BOXES.map((b) => placardTexture(PLACARDS[b.id].title, PLACARDS[b.id].meta, PLACARDS[b.id].body)), []);
@@ -58,9 +75,12 @@ function Pedestals() {
     <>
       {BOXES.map((b, i) => (
         <group key={b.id} position={[b.at[0], 0, b.at[1]]}>
-          <mesh position={[0, b.h / 2, 0]} material={mats[i]} castShadow receiveShadow>
-            <boxGeometry args={[b.w, b.h, b.d]} />
-          </mesh>
+          <mesh position={[0, b.h / 2, 0]} material={mats[i]} geometry={shells[i]} castShadow receiveShadow />
+          {[0.05, b.h - 0.02].map((y) => (
+            <RoundedBox key={y} args={[b.w + 0.035, 0.045, b.d + 0.035]} radius={0.014} position={[0, y, 0]} castShadow>
+              <meshStandardMaterial {...BRASS} />
+            </RoundedBox>
+          ))}
           <mesh
             ref={(el) => void (cardRefs.current[i] = el)}
             position={[b.w * 0.24, b.h - (b.id === "velcryn" ? 0.4 : b.id === "luminroot" ? 0.84 : 0.72), b.d / 2 + 0.012]}
@@ -102,7 +122,7 @@ function Moss({ density }: { density: number }) {
     const add = (x: number, y: number, z: number, nx: number, ny: number, nz: number, s: number) => {
       const deep = r();
       const patch = 0.5 + 0.5 * Math.sin(x * 4.1 + z * 2.3) * Math.cos(z * 3.7 - y * 2.9);
-      const c = new THREE.Color().setHSL(0.225 + deep * 0.04 + patch * 0.03, 0.82 - patch * 0.15, 0.42 - deep * 0.12 - patch * 0.12);
+      const c = new THREE.Color().setHSL(0.225 + deep * 0.045 + patch * 0.035, 0.62 - patch * 0.12, 0.36 - deep * 0.13 - patch * 0.09);
       list.push({ p: new THREE.Vector3(x, y, z), n: new THREE.Vector3(nx, ny, nz).normalize(), s, c });
     };
     for (const b of BOXES) {
@@ -195,12 +215,14 @@ function Undergrowth() {
         for (let k = 0; k < 7; k++)
           white.push([b.at[0] + u * b.w + (r() - 0.5) * 0.16, b.h + 0.12 + r() * 0.12, b.at[1] + v * b.d + (r() - 0.5) * 0.12]);
       }
-      for (let c = 0; c < 4; c++) {
-        const x = b.at[0] + (r() - 0.5) * 0.85 * b.w;
-        const z = b.at[1] + (r() * 0.5 - 0.05) * b.d;
+      for (let c = 0; c < 6; c++) {
+        // Tufts keep to the edges so they never stand in front of a flower.
+        const side = c % 2 ? 1 : -1;
+        const x = b.at[0] + side * (0.3 + r() * 0.16) * b.w;
+        const z = b.at[1] + (r() * 0.7 - 0.35) * b.d;
         const pink = c === 3;
-        for (let k = 0; k < 9; k++)
-          grass.push({ p: [x, b.h + b.mound * 0.4, z], ry: (k / 9) * 6.28 + r(), lean: 0.35 + r() * 0.6, s: pink ? 0.7 : 1, pink });
+        for (let k = 0; k < 13; k++)
+          grass.push({ p: [x, b.h + b.mound * 0.4, z], ry: (k / 13) * 6.28 + r(), lean: 0.35 + r() * 0.6, s: pink ? 0.5 : 0.62, pink });
       }
       for (let c = 0; c < 4; c++)
         stones.push({ p: [b.at[0] + (r() - 0.5) * 0.8 * b.w, b.h + 0.06, b.at[1] + 0.32 * b.d + r() * 0.12], s: 0.04 + r() * 0.03 });
@@ -220,22 +242,35 @@ function Undergrowth() {
     im.instanceMatrix.needsUpdate = true;
   };
   const blossom = useMemo(() => tinyBlossom(), []);
-  const blade = useMemo(() => {
-    const g = new THREE.ConeGeometry(0.014, 0.34, 4);
-    g.translate(0, 0.17, 0);
-    return g;
-  }, []);
+  const { blade, bladeMat } = useMemo(
+    () => ({
+      blade: petalGeometry({ length: 0.4, width: 0.036, belly: 0.3, curl: 1.3, cup: -0.6, fold: -0.1, claw: 0.7, thickness: 0, detail: 0.4 }),
+      bladeMat: foliage(new THREE.MeshStandardMaterial({ roughness: 0.5, side: THREE.DoubleSide }), 0.7, 0.4),
+    }),
+    [],
+  );
+  const grassRef = (im: THREE.InstancedMesh | null) => {
+    if (!im) return;
+    const o = new THREE.Object3D();
+    const c = new THREE.Color();
+    items.grass.forEach((g, i) => {
+      o.position.set(...g.p);
+      o.rotation.set(g.lean * 0.7, g.ry, 0, "YXZ");
+      o.scale.setScalar(g.s * (0.75 + (i % 5) * 0.11));
+      o.updateMatrix();
+      im.setMatrixAt(i, o.matrix);
+      im.setColorAt(i, c.set(g.pink ? "#e2719b" : i % 2 ? "#8fb236" : "#6c9630"));
+    });
+    im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  };
   useFrame(() => root.current?.scale.setScalar(Math.max(0.001, reached(7))));
   return (
     <group ref={root}>
       <instancedMesh ref={whiteRef} args={[blossom, undefined, items.white.length]} castShadow>
         <meshStandardMaterial color="#f3f1ea" roughness={0.7} side={THREE.DoubleSide} />
       </instancedMesh>
-      {items.grass.map((g, i) => (
-        <mesh key={i} geometry={blade} position={g.p} rotation={[0, g.ry, g.lean, "YXZ"]} scale={g.s}>
-          <meshStandardMaterial color={g.pink ? "#e0508a" : "#a6d62f"} roughness={0.6} />
-        </mesh>
-      ))}
+      <instancedMesh ref={grassRef} args={[blade, bladeMat, items.grass.length]} castShadow />
       {items.stones.map((s, i) => (
         <mesh key={i} position={s.p} scale={[s.s * 1.5, s.s, s.s]} castShadow>
           <icosahedronGeometry args={[1, 2]} />

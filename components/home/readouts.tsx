@@ -2,7 +2,7 @@
 
 import { emotionNames, states, system } from "@/lib/content/home";
 import { HUMAN_EMOTIONS, REACTOR_DEFAULTS } from "@/lib/garden/reactor";
-import { useLang } from "./lang";
+import { useLang } from "@/components/lang";
 import { useSim } from "./use-sim";
 
 const words = {

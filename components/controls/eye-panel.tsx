@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { useState } from "react";
 import { Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,7 @@ const MODES = [
 ];
 
 export function EyePanel({ onSend, disabled }: { onSend: (address: string, args: (number | string)[]) => void; disabled?: boolean }) {
+  const t = useT();
   const [mode, setMode] = useState<number | null>(null);
   const [gaze, setGaze] = useState({ x: 0, y: 0 });
 
@@ -23,12 +25,12 @@ export function EyePanel({ onSend, disabled }: { onSend: (address: string, args:
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-500/10">
-          <Eye className="h-5 w-5 text-violet-400" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+          <Eye className="h-5 w-5 text-primary" />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Eye Display Control</h3>
-          <p className="text-xs text-muted-foreground">Round displays in the red and pink flowers</p>
+          <h3 className="text-sm font-semibold text-foreground">{t("Eye displays")}</h3>
+          <p className="text-xs text-muted-foreground">{t("Round displays in the red and pink flowers")}</p>
         </div>
       </div>
 
@@ -40,18 +42,18 @@ export function EyePanel({ onSend, disabled }: { onSend: (address: string, args:
             disabled={disabled}
             className={cn(
               "rounded-lg border p-3 text-left transition-colors",
-              mode === m.id ? "border-violet-500 bg-violet-500/10" : "border-border bg-card/50 hover:bg-muted/50"
+              mode === m.id ? "border-primary bg-primary/10" : "border-border bg-card/50 hover:bg-muted/50"
             )}
           >
-            <span className="text-sm font-medium text-foreground">{m.name}</span>
-            <span className="mt-1 block text-xs text-muted-foreground">{m.description}</span>
+            <span className="text-sm font-medium text-foreground">{t(m.name)}</span>
+            <span className="mt-1 block text-xs text-muted-foreground">{t(m.description)}</span>
           </button>
         ))}
       </div>
 
       <div className="flex flex-col items-center rounded-xl border border-border bg-card/50 p-4">
         <XYPad
-          label="Gaze"
+          label={t("Gaze")}
           x={gaze.x}
           y={gaze.y}
           xMin={-100}

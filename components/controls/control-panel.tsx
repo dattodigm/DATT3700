@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { motion, AnimatePresence } from "framer-motion";
 import { Layers } from "lucide-react";
 import { NODE_ORDER, nodeIcons } from "@/components/node-icons";
@@ -32,6 +33,7 @@ export function ControlPanel({
   onOSCSend,
   disabled = false,
 }: ControlPanelProps) {
+  const t = useT();
   const nodeType = forcedNodeType || device?.node_type || "unknown";
   const deviceName = device?.name || "No Device";
 
@@ -103,9 +105,9 @@ export function ControlPanel({
           <div className="mb-4 flex h-16 w-16 mx-auto items-center justify-center rounded-full bg-muted">
             <Layers className="h-8 w-8 text-muted-foreground" />
           </div>
-          <h3 className="text-lg font-semibold text-foreground">No Device Selected</h3>
+          <h3 className="text-lg font-semibold text-foreground">{t("No Device Selected")}</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Select a device from the sidebar to start controlling
+            {t("Select a device from the sidebar to start controlling")}
           </p>
         </div>
       </div>
@@ -139,7 +141,7 @@ export function ControlPanel({
                 )}
               >
                 <TypeIcon className="h-3.5 w-3.5" />
-                {NODE_TYPE_INFO[type].label}
+                {t(NODE_TYPE_INFO[type].label)}
               </button>
               );
             })}

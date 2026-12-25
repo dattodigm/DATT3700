@@ -1,25 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
+import { Alegreya_Sans, Federo, JetBrains_Mono, ZCOOL_XiaoWei } from "next/font/google";
+import { LangProvider } from "@/components/lang";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const schibsted = Schibsted_Grotesk({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-schibsted",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
+const body = Alegreya_Sans({ subsets: ["latin"], weight: ["400", "500", "700", "800"], variable: "--font-body", display: "swap" });
+const display = Federo({ subsets: ["latin"], weight: "400", variable: "--font-federo", display: "swap" });
+// Chinese headings. Split into many small files by the browser's needs, so never preloaded.
+const displayZh = ZCOOL_XiaoWei({ weight: "400", variable: "--font-xiaowei", display: "swap", preload: false });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://esp32garden.saikoro.me"),
@@ -30,7 +18,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#06070d",
+  themeColor: "#f3ead2",
 };
 
 export default function RootLayout({
@@ -39,11 +27,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className={`${body.variable} ${display.variable} ${displayZh.variable} ${mono.variable}`}>
       <body
-        className={`${inter.variable} ${schibsted.variable} ${jetbrainsMono.variable} font-sans antialiased`}
+        className={`font-sans antialiased`}
       >
-        {children}
+        <LangProvider>{children}</LangProvider>
       </body>
     </html>
   );

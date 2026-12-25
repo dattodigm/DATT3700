@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { motion } from "framer-motion";
 import { User, Target, Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,7 @@ interface FaceInfoProps {
 }
 
 export function FaceInfo({ primary, faces, cameraRunning }: FaceInfoProps) {
+  const t = useT();
   return (
     <div className="rounded-xl border border-border bg-card overflow-hidden">
       {/* Header */}
@@ -21,7 +23,7 @@ export function FaceInfo({ primary, faces, cameraRunning }: FaceInfoProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <User className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium text-foreground">Face Detection</span>
+            <span className="text-sm font-medium text-foreground">{t("Face Detection")}</span>
           </div>
           <div className="flex items-center gap-2">
             <div
@@ -31,7 +33,7 @@ export function FaceInfo({ primary, faces, cameraRunning }: FaceInfoProps) {
               )}
             />
             <span className="text-xs text-muted-foreground">
-              {faces.length} face{faces.length !== 1 ? "s" : ""}
+              {faces.length} {t(faces.length === 1 ? "face" : "faces")}
             </span>
           </div>
         </div>
@@ -42,12 +44,12 @@ export function FaceInfo({ primary, faces, cameraRunning }: FaceInfoProps) {
         {!cameraRunning ? (
           <div className="flex flex-col items-center justify-center py-4">
             <User className="h-8 w-8 text-muted-foreground/30" />
-            <p className="mt-2 text-sm text-muted-foreground">Camera is off</p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("Camera is off")}</p>
           </div>
         ) : faces.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-4">
             <Target className="h-8 w-8 text-muted-foreground/30" />
-            <p className="mt-2 text-sm text-muted-foreground">No faces detected</p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("No faces detected")}</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -58,19 +60,19 @@ export function FaceInfo({ primary, faces, cameraRunning }: FaceInfoProps) {
                   <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20">
                     <Target className="h-3.5 w-3.5 text-primary" />
                   </div>
-                  <span className="text-sm font-medium text-primary">Primary Target</span>
+                  <span className="text-sm font-medium text-primary">{t("Primary Target")}</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 font-mono text-xs">
                   <div className="rounded-md bg-muted/50 p-2">
-                    <span className="text-muted-foreground">Position</span>
+                    <span className="text-muted-foreground">{t("Position")}</span>
                     <p className="text-foreground">
                       X: {pct(primary.x)}, Y: {pct(primary.y)}
                     </p>
                   </div>
                   {primary.w !== undefined && primary.h !== undefined && (
                     <div className="rounded-md bg-muted/50 p-2">
-                      <span className="text-muted-foreground">Size</span>
+                      <span className="text-muted-foreground">{t("Size")}</span>
                       <p className="text-foreground">
                         {pct(primary.w)} x {pct(primary.h)}
                       </p>
@@ -81,7 +83,7 @@ export function FaceInfo({ primary, faces, cameraRunning }: FaceInfoProps) {
                 {/* Confidence */}
                 {primary.confidence !== undefined && <div className="mt-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">Confidence</span>
+                    <span className="text-muted-foreground">{t("Confidence")}</span>
                     <span className="text-primary">
                       {(primary.confidence * 100).toFixed(1)}%
                     </span>

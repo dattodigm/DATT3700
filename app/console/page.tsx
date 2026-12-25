@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import useSWR from "swr";
 import { Menu } from "lucide-react";
+import { useT } from "@/components/lang";
+import { SiteHeader } from "@/components/site-header";
 import { Sidebar } from "@/components/sidebar";
 import { ControlPanel } from "@/components/controls";
 import { CameraMonitor, EmotionMonitor, FaceInfo, TwinMonitor } from "@/components/monitor";
@@ -28,6 +29,7 @@ function cameraError(e: unknown) {
 }
 
 export default function ConsolePage() {
+  const t = useT();
   const store = useAppStore();
   const { devices, setDevices, selectedDevice, selectDevice, emotionTargets, setEmotionTargets, forcedNodeType, setForcedNodeType } = store;
 
@@ -190,7 +192,16 @@ export default function ConsolePage() {
   const primary = faceData?.primary ?? null;
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-background">
+    <div className="console flex h-dvh flex-col overflow-hidden">
+      <SiteHeader
+        leading={
+          <button aria-label={t("Open menu")} onClick={store.toggleSidebar} className="-ml-2 rounded-md p-2 lg:hidden">
+            <Menu className="h-5 w-5" />
+          </button>
+        }
+        status={t(LIVE ? "Connected to the Flask host" : "Simulated in your browser, no hardware connected")}
+      />
+      <div className="relative flex min-h-0 flex-1">
       <Sidebar
         devices={devices}
         sequences={sequences}
@@ -203,17 +214,6 @@ export default function ConsolePage() {
       />
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card px-4 sm:px-6">
-          <button aria-label="Open menu" onClick={store.toggleSidebar} className="-ml-1 rounded-lg p-2 text-muted-foreground hover:bg-muted lg:hidden">
-            <Menu className="h-5 w-5" />
-          </button>
-          <h1 className="min-w-0 truncate text-sm font-semibold">{currentDevice ? currentDevice.label || currentDevice.name : "No device"}</h1>
-          <span className="ml-auto hidden whitespace-nowrap text-xs text-muted-foreground sm:block">{LIVE ? "Connected to the Flask host" : "Simulated in your browser, no hardware connected"}</span>
-          <Link href="/" className="whitespace-nowrap rounded-lg bg-secondary px-3 py-2 text-xs font-medium hover:bg-secondary/70 max-sm:ml-auto">
-            About the project
-          </Link>
-        </header>
-
         {notice && (
           <p role="alert" className="border-b border-destructive/40 bg-destructive/15 px-6 py-2 text-sm">
             {notice}
@@ -261,6 +261,7 @@ export default function ConsolePage() {
           </div>
         </div>
       </main>
+      </div>
     </div>
   );
 }

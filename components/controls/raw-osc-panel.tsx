@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { useState, useRef } from "react";
 import { Terminal, Send, Trash2 } from "lucide-react";
 import { cn, parseOSCArgs } from "@/lib/utils";
@@ -23,6 +24,7 @@ export function RawOscPanel({
   onSend,
   disabled = false,
 }: RawOscPanelProps) {
+  const t = useT();
   const [address, setAddress] = useState("/info/self");
   const [args, setArgs] = useState("");
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -66,8 +68,8 @@ export function RawOscPanel({
           <Terminal className="h-5 w-5 text-muted-foreground" />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Raw OSC Console</h3>
-          <p className="text-xs text-muted-foreground">Send custom OSC messages to {deviceName}</p>
+          <h3 className="text-sm font-semibold text-foreground">{t("Raw OSC Console")}</h3>
+          <p className="text-xs text-muted-foreground">{t("Send custom OSC messages to")} {deviceName}</p>
         </div>
       </div>
 
@@ -75,7 +77,7 @@ export function RawOscPanel({
       <div className="space-y-3">
         <div>
           <label className="mb-1.5 block text-xs text-muted-foreground">
-            OSC Address
+            {t("OSC Address")}
           </label>
           <input
             type="text"
@@ -88,7 +90,7 @@ export function RawOscPanel({
 
         <div>
           <label className="mb-1.5 block text-xs text-muted-foreground">
-            Arguments (comma separated)
+            {t("Arguments (comma separated)")}
           </label>
           <input
             type="text"
@@ -109,13 +111,13 @@ export function RawOscPanel({
           )}
         >
           <Send className="h-4 w-4" />
-          Send OSC Message
+          {t("Send OSC Message")}
         </button>
       </div>
 
       {/* Quick Commands */}
       <div className="space-y-2">
-        <span className="text-xs font-medium text-muted-foreground">Quick Commands</span>
+        <span className="text-xs font-medium text-muted-foreground">{t("Quick Commands")}</span>
         <div className="flex flex-wrap gap-2">
           {[
             { addr: "/info/self", args: "" },
@@ -142,19 +144,19 @@ export function RawOscPanel({
       {/* Log Output */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-muted-foreground">Message Log</span>
+          <span className="text-xs font-medium text-muted-foreground">{t("Message Log")}</span>
           <button
             onClick={handleClear}
             className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
             <Trash2 className="h-3 w-3" />
-            Clear
+            {t("Clear")}
           </button>
         </div>
 
         <div className="h-64 overflow-y-auto rounded-lg border border-border bg-muted/30 p-3 font-mono text-xs">
           {logs.length === 0 ? (
-            <span className="text-muted-foreground">No messages yet...</span>
+            <span className="text-muted-foreground">{t("No messages yet...")}</span>
           ) : (
             <div className="space-y-1">
               {logs.map((log) => (

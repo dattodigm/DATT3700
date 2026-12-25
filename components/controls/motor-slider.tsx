@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { useState, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { cn, throttle } from "@/lib/utils";
@@ -26,6 +27,7 @@ export function MotorSlider({
   className,
   disabled = false,
 }: MotorSliderProps) {
+  const t = useT();
   const [isDragging, setIsDragging] = useState(false);
   // The throttled function outlives renders, so it has to look up the current handler.
   const latest = useRef(onChange);
@@ -60,7 +62,7 @@ export function MotorSlider({
             <span
               className={cn(
                 "flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
-                isReverse && "bg-amber-500/20 text-amber-400",
+                isReverse && "bg-accent/20 text-accent",
                 isForward && "bg-primary/20 text-primary",
                 isStopped && "bg-secondary text-muted-foreground"
               )}
@@ -68,19 +70,19 @@ export function MotorSlider({
               {isReverse && (
                 <>
                   <RotateCcw className="h-3 w-3" />
-                  REV
+                  {t("REV")}
                 </>
               )}
               {isForward && (
                 <>
                   <RotateCw className="h-3 w-3" />
-                  FWD
+                  {t("FWD")}
                 </>
               )}
               {isStopped && (
                 <>
                   <Pause className="h-3 w-3" />
-                  STOP
+                  {t("STOP")}
                 </>
               )}
             </span>
@@ -102,7 +104,7 @@ export function MotorSlider({
           <motion.div
             className={cn(
               "absolute top-0 h-full rounded-lg transition-colors",
-              isReverse ? "bg-amber-500/30" : "bg-primary/30"
+              isReverse ? "bg-accent/30" : "bg-primary/30"
             )}
             style={{
               left: isReverse ? `${progress}%` : "50%",
@@ -153,12 +155,12 @@ export function MotorSlider({
           onClick={() => handleQuickSet(-255)}
           disabled={disabled}
           className={cn(
-            "flex flex-1 items-center justify-center gap-1 rounded-lg bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-400 transition-colors hover:bg-amber-500/20",
+            "flex flex-1 items-center justify-center gap-1 rounded-lg bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent transition-colors hover:bg-accent/20",
             disabled && "cursor-not-allowed opacity-50"
           )}
         >
           <RotateCcw className="h-3 w-3" />
-          Full Rev
+          {t("Full Rev")}
         </button>
         <button
           onClick={() => handleQuickSet(0)}
@@ -169,7 +171,7 @@ export function MotorSlider({
           )}
         >
           <Pause className="h-3 w-3" />
-          Stop
+          {t("Stop")}
         </button>
         <button
           onClick={() => handleQuickSet(255)}
@@ -180,7 +182,7 @@ export function MotorSlider({
           )}
         >
           <RotateCw className="h-3 w-3" />
-          Full Fwd
+          {t("Full Fwd")}
         </button>
       </div>
     </div>

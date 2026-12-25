@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Flower2, Square, AlertTriangle, Leaf, Moon, Eye, Wind, Heart } from "lucide-react";
@@ -34,6 +35,7 @@ export function SuePanel({
   onStop,
   disabled = false,
 }: SuePanelProps) {
+  const t = useT();
   const [currentState, setCurrentState] = useState<string>("idle");
   const [servoAngle, setServoAngle] = useState(115);
   const [stepSpeed, setStepSpeed] = useState(20);
@@ -71,18 +73,18 @@ export function SuePanel({
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10">
-          <Flower2 className="h-5 w-5 text-emerald-400" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+          <Flower2 className="h-5 w-5 text-primary" />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Sue Servo Control</h3>
-          <p className="text-xs text-muted-foreground">Single Servo + LED State Machine</p>
+          <h3 className="text-sm font-semibold text-foreground">{t("Petals and light")}</h3>
+          <p className="text-xs text-muted-foreground">{t("One servo opens every petal")}</p>
         </div>
       </div>
 
       {/* State Presets */}
       <div className="space-y-3">
-        <span className="text-sm font-medium text-foreground">State Presets</span>
+        <span className="text-sm font-medium text-foreground">{t("State Presets")}</span>
         <div className="grid grid-cols-3 gap-2">
           {SUE_STATE_PRESETS.map((preset) => {
             const Icon = stateIcons[preset.id] || Flower2;
@@ -98,7 +100,7 @@ export function SuePanel({
                 className={cn(
                   "flex flex-col items-center justify-center rounded-lg border p-3 transition-colors",
                   isActive
-                    ? "border-emerald-500 bg-emerald-500/10"
+                    ? "border-primary bg-primary/10"
                     : "border-border bg-card/50 hover:border-border/80 hover:bg-muted/50",
                   disabled && "cursor-not-allowed opacity-50"
                 )}
@@ -106,16 +108,16 @@ export function SuePanel({
                 <Icon
                   className={cn(
                     "h-5 w-5",
-                    isActive ? "text-emerald-400" : "text-muted-foreground"
+                    isActive ? "text-primary" : "text-muted-foreground"
                   )}
                 />
                 <span
                   className={cn(
                     "mt-1.5 text-xs font-medium",
-                    isActive ? "text-emerald-400" : "text-foreground"
+                    isActive ? "text-primary" : "text-foreground"
                   )}
                 >
-                  {preset.name}
+                  {t(preset.name)}
                 </span>
               </motion.button>
             );
@@ -125,12 +127,12 @@ export function SuePanel({
 
       {/* Fine Control */}
       <div className="rounded-xl border border-border bg-card/50 p-4 space-y-4">
-        <span className="text-sm font-medium text-foreground">Fine Control</span>
+        <span className="text-sm font-medium text-foreground">{t("Fine Control")}</span>
 
         {/* Servo Angle */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">Servo Angle</span>
+            <span className="text-xs text-muted-foreground">{t("Servo Angle")}</span>
             <span className="font-mono text-xs text-muted-foreground">{servoAngle}deg</span>
           </div>
           <input
@@ -143,15 +145,15 @@ export function SuePanel({
             className="w-full"
           />
           <div className="flex justify-between text-[10px] text-muted-foreground">
-            <span>Closed (50)</span>
-            <span>Open (130)</span>
+            <span>{t("Closed (50)")}</span>
+            <span>{t("Open (130)")}</span>
           </div>
         </div>
 
         {/* Step Speed */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">Step Speed</span>
+            <span className="text-xs text-muted-foreground">{t("Step Speed")}</span>
             <span className="font-mono text-xs text-muted-foreground">{stepSpeed}ms/deg</span>
           </div>
           <input
@@ -167,11 +169,11 @@ export function SuePanel({
 
         {/* LED Control */}
         <div className="space-y-2">
-          <span className="text-xs text-muted-foreground">LED Control</span>
+          <span className="text-xs text-muted-foreground">{t("LED Control")}</span>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-red-400">Red LED</span>
+                <span className="text-[10px] text-destructive">{t("Red LED")}</span>
                 <span className="font-mono text-[10px] text-muted-foreground">{ledR}</span>
               </div>
               <input
@@ -186,7 +188,7 @@ export function SuePanel({
             </div>
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-green-400">Green LED</span>
+                <span className="text-[10px] text-primary">{t("Green LED")}</span>
                 <span className="font-mono text-[10px] text-muted-foreground">{ledG}</span>
               </div>
               <input
@@ -224,7 +226,7 @@ export function SuePanel({
         )}
       >
         <Square className="h-4 w-4" />
-        Emergency Stop
+        {t("Emergency Stop")}
       </button>
     </div>
   );

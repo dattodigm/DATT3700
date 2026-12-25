@@ -24,37 +24,52 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
-  --radius: 0.75rem;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --color-bloom: var(--bloom);
+  --color-alert: var(--alert);
+  --color-soothe: var(--soothe);
+  --color-rest: var(--rest);
+  /* Leaf corners: one long, one short, on everything from cards to keys. */
+  --radius-xl: 28px 6px;
+  --radius-lg: 14px 4px;
+  --radius-md: 10px 3px;
+  --font-display: var(--font-federo), var(--font-xiaowei), "Songti SC", serif;
+  --font-sans: var(--font-body), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), monospace;
 }
 
 :root {
-  /* Dark monitoring theme - Inspired by Vercel/iOS */
-  --background: 0 0% 4%;
-  --foreground: 0 0% 95%;
-  --card: 0 0% 7%;
-  --card-foreground: 0 0% 95%;
-  --popover: 0 0% 9%;
-  --popover-foreground: 0 0% 95%;
-  --primary: 142 76% 45%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 0 0% 14%;
-  --secondary-foreground: 0 0% 90%;
-  --muted: 0 0% 12%;
-  --muted-foreground: 0 0% 55%;
-  --accent: 200 100% 50%;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 0 72% 51%;
-  --destructive-foreground: 0 0% 100%;
-  --success: 142 76% 45%;
-  --success-foreground: 0 0% 100%;
-  --warning: 38 92% 50%;
-  --warning-foreground: 0 0% 100%;
-  --border: 0 0% 16%;
-  --input: 0 0% 14%;
-  --ring: 142 76% 45%;
-  --radius: 0.75rem;
+  /* Sunlit paper, forest ink, leaf green and brass, matching the 3D glasshouse */
+  --background: 44 52% 87%;
+  --foreground: 158 42% 15%;
+  --card: 45 78% 95%;
+  --card-foreground: 158 42% 15%;
+  --popover: 45 78% 95%;
+  --popover-foreground: 158 42% 15%;
+  --primary: 135 36% 29%;
+  --primary-foreground: 45 78% 95%;
+  --secondary: 48 42% 83%;
+  --secondary-foreground: 158 42% 15%;
+  --muted: 46 48% 88%;
+  --muted-foreground: 140 13% 33%;
+  --accent: 31 82% 36%;
+  --accent-foreground: 45 78% 95%;
+  --destructive: 9 62% 42%;
+  --destructive-foreground: 45 78% 96%;
+  --success: 120 40% 38%;
+  --success-foreground: 45 78% 95%;
+  --warning: 36 88% 50%;
+  --warning-foreground: 158 42% 15%;
+  --border: 43 38% 71%;
+  --input: 48 90% 98%;
+  --ring: 31 82% 36%;
+  --radius: 14px 4px;
+
+  --bloom: #f0a51f;
+  --alert: #c8432b;
+  --soothe: #3c8a5f;
+  --rest: #56739f;
+  --brass: #a9792b;
+  --forest: #14332a;
 }
 
 * {
@@ -169,7 +184,7 @@ input[type="range"]::-webkit-slider-thumb:active {
     hsl(var(--card))
   );
   border: 1px solid hsl(var(--border));
-  border-radius: var(--radius);
+  border-radius: 24px 6px;
   position: relative;
   touch-action: none;
   user-select: none;
@@ -226,3 +241,31 @@ input[type="range"]::-webkit-slider-thumb:active {
   background: hsl(var(--accent));
   box-shadow: 0 0 8px hsl(var(--accent) / 0.6);
 }
+
+/* Shared by the garden page and the console */
+.font-display, h1, h2 { font-family: var(--font-display); font-weight: 400; }
+
+.site-header { position: relative; z-index: 30; display: flex; flex: none; align-items: center; gap: 14px; height: 58px; padding: 0 clamp(14px, 3vw, 40px); background: hsl(var(--card)); color: hsl(var(--foreground)); border-bottom: 1px solid var(--brass); }
+.site-header-fixed { position: fixed; inset: 0 0 auto; background: hsl(var(--card) / 0.98); }
+.site-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-family: var(--font-display); font-size: 20px; white-space: nowrap; }
+.site-name svg { flex: none; width: 34px; height: 34px; color: #dd8a14; }
+.site-status { font-size: 14px; color: hsl(var(--muted-foreground)); padding-left: 14px; border-left: 1px solid hsl(var(--border)); }
+.site-header nav { display: flex; align-items: center; gap: clamp(2px, 0.8vw, 10px); margin-left: auto; font-size: 16px; font-weight: 500; }
+.site-header nav a, .site-header nav button { padding: 7px 11px; border-radius: 10px 3px; white-space: nowrap; cursor: pointer; }
+.site-header nav a:hover, .site-header nav button:hover { background: hsl(var(--secondary)); }
+.site-header nav a[aria-current] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+@media (max-width: 1100px) { .site-status { display: none; } }
+@media (max-width: 640px) {
+  .site-name span, .site-repo { display: none; }
+  .site-header nav { font-size: 15px; }
+}
+
+/* The glasshouse tiles, very faint, behind the console */
+.console { background: hsl(var(--background)) radial-gradient(120% 70% at 80% 0%, #fff3cf 0%, transparent 60%); }
+.console h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.12rem; letter-spacing: 0; }
+.console .text-xs { font-size: 0.82rem; }
+.console section, .console aside { font-variant-numeric: lining-nums tabular-nums; }
+.console button { cursor: pointer; }
+
+body { font-variant-numeric: lining-nums; }
+.tabular-nums { font-variant-numeric: lining-nums tabular-nums; }

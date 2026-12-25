@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { CONSOLE_ZH } from "@/lib/content/console";
 import type { Lang } from "@/lib/content/home";
 
 type Text = Record<Lang, string>;
@@ -40,3 +41,9 @@ export function LangProvider({ children }: { children: ReactNode }) {
 }
 
 export const useLang = () => useContext(LangContext);
+
+/** For the console, whose English strings double as keys. */
+export function useT() {
+  const { lang } = useLang();
+  return useCallback((s: string) => (lang === "zh" ? (CONSOLE_ZH[s] ?? s) : s), [lang]);
+}

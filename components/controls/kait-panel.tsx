@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/lang";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Zap, Play, Square } from "lucide-react";
@@ -22,6 +23,7 @@ export function KaitPanel({
   onStop,
   disabled = false,
 }: KaitPanelProps) {
+  const t = useT();
   const [motorSpeed, setMotorSpeed] = useState(0);
   const [activePreset, setActivePreset] = useState<number | null>(null);
 
@@ -50,19 +52,19 @@ export function KaitPanel({
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10">
-          <Zap className="h-5 w-5 text-amber-400" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10">
+          <Zap className="h-5 w-5 text-accent" />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Kait Motor Control</h3>
-          <p className="text-xs text-muted-foreground">DC Motor with Motion Presets</p>
+          <h3 className="text-sm font-semibold text-foreground">{t("Rotating motor")}</h3>
+          <p className="text-xs text-muted-foreground">{t("One DC motor with six motions")}</p>
         </div>
       </div>
 
       {/* Motor Speed Slider */}
       <div className="rounded-xl border border-border bg-card/50 p-4">
         <MotorSlider
-          label="Motor Speed"
+          label={t("Motor Speed")}
           value={motorSpeed}
           onChange={handleMotorChange}
           disabled={disabled || activePreset !== null}
@@ -72,9 +74,9 @@ export function KaitPanel({
       {/* Motion Presets */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-foreground">Motion Presets</span>
+          <span className="text-sm font-medium text-foreground">{t("Motion Presets")}</span>
           <span className="text-xs text-muted-foreground">
-            {activePreset ? `Running preset ${activePreset}...` : "Select a preset"}
+            {activePreset ? `${t("Running preset")} ${activePreset}` : t("Select a preset")}
           </span>
         </div>
 
@@ -89,23 +91,23 @@ export function KaitPanel({
               className={cn(
                 "relative flex flex-col items-start rounded-lg border p-3 text-left transition-colors",
                 activePreset === preset.id
-                  ? "border-amber-500 bg-amber-500/10"
+                  ? "border-accent bg-accent/10"
                   : "border-border bg-card/50 hover:border-border/80 hover:bg-muted/50",
                 (disabled || activePreset !== null) && "cursor-not-allowed opacity-50"
               )}
             >
               <div className="flex items-center gap-2">
                 {activePreset === preset.id ? (
-                  <div className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
+                  <div className="h-2 w-2 animate-pulse rounded-full bg-accent" />
                 ) : (
                   <Play className="h-3 w-3 text-muted-foreground" />
                 )}
                 <span className="text-sm font-medium text-foreground">
-                  {preset.name}
+                  {t(preset.name)}
                 </span>
               </div>
               <span className="mt-1 text-xs text-muted-foreground">
-                {preset.description}
+                {t(preset.description)}
               </span>
               <span className="mt-1 text-[10px] text-muted-foreground/70">
                 ~{preset.duration / 1000}s
@@ -125,7 +127,7 @@ export function KaitPanel({
         )}
       >
         <Square className="h-4 w-4" />
-        Emergency Stop
+        {t("Emergency Stop")}
       </button>
     </div>
   );

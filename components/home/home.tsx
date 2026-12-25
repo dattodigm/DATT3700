@@ -7,7 +7,8 @@ import { view } from "@/components/twin/view";
 import { clips, credits, LINKS, specimens, system, timeline, timelineIntro, ui, visitors } from "@/lib/content/home";
 import { getSim } from "@/lib/garden/sim";
 import { Dock } from "./dock";
-import { LangProvider, useLang } from "./lang";
+import { useLang } from "@/components/lang";
+import { SiteHeader } from "@/components/site-header";
 import { Clip, MediaDialog, Photo, type Overlay } from "./media";
 import { EmotionPool, SpecimenReadout } from "./readouts";
 import { useStoryScroll } from "./use-story-scroll";
@@ -47,8 +48,8 @@ function hasWebgl() {
   }
 }
 
-function Story() {
-  const { t, lang, setLang } = useLang();
+export function Home() {
+  const { t } = useLang();
   const { active, covered } = useStoryScroll();
   const [scene, setScene] = useState<"wait" | "loading" | "ready" | "none">("wait");
   const [explore, setExplore] = useState(false);
@@ -114,16 +115,7 @@ function Story() {
         {(scene === "wait" || scene === "loading") && <p className="stage-loading">{t(ui.loading)}</p>}
       </div>
 
-      <header className="top">
-        <a href="#top" className="top-name">The Garden&rsquo;s Response</a>
-        <nav>
-          <Link href="/console">{t({ zh: "控制台", en: "Console" })}</Link>
-          <a href={LINKS.repo}>GitHub</a>
-          <button onClick={() => setLang(lang === "zh" ? "en" : "zh")} lang={lang === "zh" ? "en" : "zh-CN"}>
-            {lang === "zh" ? "English" : "中文"}
-          </button>
-        </nav>
-      </header>
+      <SiteHeader fixed />
 
       {explore && (
         <button className="btn explore-exit" onClick={() => setExplore(false)}>{t(ui.exitExplore)}</button>
@@ -248,10 +240,3 @@ function Story() {
   );
 }
 
-export function Home() {
-  return (
-    <LangProvider>
-      <Story />
-    </LangProvider>
-  );
-}

@@ -4,50 +4,8 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { getSim } from "@/lib/garden/sim";
+import { BRASS } from "./materials";
 import { reached, view } from "./view";
-
-const MOOD: Record<string, string> = { BLOOM: "#f0a52e", ALERT: "#e0202c", SOOTHE: "#3f9d7a", REST: "#4a49a8" };
-
-/** Gallery wall washed in projected teal and violet. The light shifts with the flowers' mood. */
-function Wall() {
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        uniforms: { uTime: { value: 0 }, uMood: { value: new THREE.Color(MOOD.REST) }, uAmt: { value: 0.2 } },
-        vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-        fragmentShader: `
-          varying vec2 vUv; uniform float uTime; uniform vec3 uMood; uniform float uAmt;
-          float n(vec2 p){ return sin(p.x*1.7+uTime*.13)*sin(p.y*2.3-uTime*.09)*.5+.5; }
-          void main(){
-            vec2 p = vUv;
-            vec3 teal = vec3(.012,.085,.13), violet = vec3(.055,.02,.15), ink = vec3(.002,.003,.008);
-            float m = smoothstep(.3,.66,p.x + .06*sin(p.y*5.+uTime*.1));
-            vec3 c = mix(teal, violet, m);
-            c *= .55 + .6*n(p*5.);
-            float pool = exp(-pow((p.x-.56)*6.,2.) - pow((p.y-.46)*4.2,2.));
-            c += uMood * pool * uAmt * .5;
-            c = mix(c, ink, smoothstep(.72,.9,p.x));
-            c *= smoothstep(1.,.45,p.y) * smoothstep(.15,.46,p.y);
-            gl_FragColor = vec4(c, 1.);
-            #include <colorspace_fragment>
-          }`,
-      }),
-    [],
-  );
-  const target = useMemo(() => new THREE.Color(), []);
-  useFrame(({ clock }, dt) => {
-    const s = getSim().reactor.current;
-    mat.uniforms.uTime.value = clock.elapsedTime;
-    mat.uniforms.uMood.value.lerp(target.set(MOOD[s]), Math.min(1, dt * 1.8));
-    const amt = s === "REST" ? 0.25 : 0.5;
-    mat.uniforms.uAmt.value += (amt - mat.uniforms.uAmt.value) * Math.min(1, dt * 2);
-  });
-  return (
-    <mesh position={[0, 4, -6]} material={mat}>
-      <planeGeometry args={[30, 13]} />
-    </mesh>
-  );
-}
 
 /** Projection screen playing the exhibition film. */
 function Screen({ playing }: { playing: boolean }) {
@@ -69,7 +27,8 @@ function Screen({ playing }: { playing: boolean }) {
     return t;
   }, []);
   const mat = useRef<THREE.MeshBasicMaterial>(null);
-  const level = useRef(0.16);
+  const cloth = useRef<THREE.Group>(null);
+  const level = useRef(0);
   useEffect(() => {
     if (playing) void video.play().catch(() => {});
     else video.pause();
@@ -81,10 +40,14 @@ function Screen({ playing }: { playing: boolean }) {
   }, [video, tex]);
   useFrame((_, dt) => {
     if (!mat.current) return;
-    // A dim ambience behind the garden; full brightness when the page turns to it.
-    const on = Math.max(view.from === "visitors" ? 1 - view.mix : 0, view.to === "visitors" ? view.mix || Number(view.from === view.to) : 0, view.explore ? 0.8 : 0);
-    level.current += (0.16 + on * 0.84 - level.current) * Math.min(1, dt * 3);
-    mat.current.color.setScalar(level.current);
+    // Rolled up under its rail until the page turns to it.
+    const on = Math.max(view.from === "visitors" ? 1 - view.mix : 0, view.to === "visitors" ? view.mix || Number(view.from === view.to) : 0, view.explore ? 1 : 0);
+    const down = THREE.MathUtils.smoothstep(on, 0.15, 0.75);
+    level.current += (down - level.current) * (window.__gardenManual ? 1 : Math.min(1, dt * 3.2));
+    if (cloth.current) {
+      cloth.current.scale.y = Math.max(0.001, level.current);
+      cloth.current.parent!.visible = level.current > 0.004;
+    }
     const live = video.readyState >= 2;
     const want = live ? tex : still;
     if (mat.current.map !== want) {
@@ -93,12 +56,25 @@ function Screen({ playing }: { playing: boolean }) {
     }
   });
   return (
-    <group position={[-5.2, 3.0, -3.8]} rotation={[0, 0.46, 0]}>
-      <mesh>
-        <planeGeometry args={[5.4, 3.04]} />
-        <meshBasicMaterial ref={mat} map={still} toneMapped={false} />
+    <group position={[-5.2, 4.62, -3.5]} rotation={[0, 0.46, 0]}>
+      <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
+        <cylinderGeometry args={[0.075, 0.075, 5.9, 16]} />
+        <meshStandardMaterial {...BRASS} />
       </mesh>
-      <pointLight position={[0.8, 0, 1.6]} color="#7fc4e6" intensity={3} distance={6} />
+      <group ref={cloth}>
+        <mesh position={[0, -1.62, 0]}>
+          <planeGeometry args={[5.64, 3.24]} />
+          <meshStandardMaterial color="#fbf4e2" roughness={0.9} />
+        </mesh>
+        <mesh position={[0, -1.6, 0.012]}>
+          <planeGeometry args={[5.4, 3.04]} />
+          <meshBasicMaterial ref={mat} map={still} toneMapped={false} />
+        </mesh>
+        <mesh position={[0, -3.26, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.035, 0.035, 5.7, 12]} />
+          <meshStandardMaterial color="#8a5a2e" roughness={0.6} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -146,13 +122,8 @@ function Phone() {
 export function Room({ filmPlaying }: { filmPlaying: boolean }) {
   return (
     <>
-      <Wall />
       <Screen playing={filmPlaying} />
       <Phone />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]} receiveShadow>
-        <planeGeometry args={[40, 40]} />
-        <meshStandardMaterial color="#0c0c12" roughness={0.75} />
-      </mesh>
     </>
   );
 }
@@ -166,7 +137,7 @@ const NODE_AT: Record<string, THREE.Vector3> = {
   F7OWER_kait: new THREE.Vector3(1.8, 0.35, 0.6),
   F7OWER_00: new THREE.Vector3(0.38, 1.65, -0.35),
 };
-const PACKET_COLOR: Record<string, string> = { BLOOM: "#ffb53c", ALERT: "#ff3b45", SOOTHE: "#5fe0ae", REST: "#8e9bff" };
+const PACKET_COLOR: Record<string, string> = { BLOOM: "#f2a21b", ALERT: "#d8402c", SOOTHE: "#3f9a6d", REST: "#5a78b8" };
 const MAX_PACKETS = 28;
 
 export function Internals() {
@@ -179,7 +150,7 @@ export function Internals() {
       new THREE.QuadraticBezierCurve3(a, a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, lift, 0.35)), b);
     curves.camera = mk(PHONE, HOST, 0.5);
     for (const [k, v] of Object.entries(NODE_AT)) curves[k] = mk(HOST, v, 0.25);
-    const mat = new THREE.LineBasicMaterial({ color: "#7f8dff", transparent: true, opacity: 0.55 });
+    const mat = new THREE.LineBasicMaterial({ color: "#b06a1c", transparent: true, opacity: 0.55 });
     const lines = Object.values(curves).map((c) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(28)), mat));
     return { curves, lines };
   }, []);
@@ -205,10 +176,10 @@ export function Internals() {
       live.current.length = 0;
       return;
     }
-    (lines[0].material as THREE.LineBasicMaterial).opacity = show * 0.55;
+    (lines[0].material as THREE.LineBasicMaterial).opacity = show * 0.8;
     if (getSim().face && clock.elapsedTime > nextFrame.current) {
       nextFrame.current = clock.elapsedTime + 0.35;
-      live.current.push({ path: "camera", t: 0, color: "#bfe9ff", speed: 1.1 });
+      live.current.push({ path: "camera", t: 0, color: "#2f7f93", speed: 1.1 });
     }
     const o = new THREE.Object3D();
     const c = new THREE.Color();
@@ -218,7 +189,7 @@ export function Internals() {
       if (p) {
         curves[p.path].getPoint(p.t, o.position);
         o.scale.setScalar(p.path === "camera" ? 0.028 : 0.045);
-        im.setColorAt(i, c.set(p.color).multiplyScalar(1.8));
+        im.setColorAt(i, c.set(p.color).multiplyScalar(1.15));
       } else o.scale.setScalar(0);
       o.updateMatrix();
       im.setMatrixAt(i, o.matrix);

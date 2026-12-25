@@ -16,11 +16,11 @@ export interface OscMessage {
 
 /** Names, types and port come from python_host/ui/device_registry.json. IPs are made up. */
 export const DEVICES: Device[] = [
-  { name: "face_track_1", label: "Sentivora Bloom · pan/tilt", node_type: "face_track", ip: "192.168.4.10", port: 8888, source: "mdns", emotion_enabled: true },
-  { name: "eye_anime_1", label: "Sentivora Bloom · eyes", node_type: "eye_anime", ip: "192.168.4.11", port: 8888, source: "mdns", emotion_enabled: true },
+  { name: "face_track_1", label: "Sentivora Bloom", node_type: "face_track", ip: "192.168.4.10", port: 8888, source: "mdns", emotion_enabled: true },
+  { name: "eye_anime_1", label: "Sentivora eyes", node_type: "eye_anime", ip: "192.168.4.11", port: 8888, source: "mdns", emotion_enabled: true },
   { name: "sue_1", label: "Luminroot Veil", node_type: "sue", ip: "192.168.4.12", port: 8888, source: "mdns", emotion_enabled: true },
   { name: "F7OWER_kait", label: "Velcryn Lure", node_type: "kait", ip: "192.168.4.13", port: 8888, source: "gateway_client", emotion_enabled: true },
-  { name: "F7OWER_00", label: "Sylvie Gateway", node_type: "sylvie", ip: "192.168.4.1", port: 8888, source: "gateway_self", emotion_enabled: true },
+  { name: "F7OWER_00", label: "Pom-poms & gateway", node_type: "sylvie", ip: "192.168.4.1", port: 8888, source: "gateway_self", emotion_enabled: true },
 ];
 
 const KAIT_POOLS: Record<Exclude<FlowerState, "REST">, [string, OscArg[]][]> = {
