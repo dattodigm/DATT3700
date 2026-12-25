@@ -23,7 +23,7 @@
 
 - Showcase 页面：[YES!! Year End Showcase - The Garden's Response](https://dmgallery.apps01.yorku.ca/yes-year-end-showcase/)
 - 主仓库：[dattodigm/DATT3700](https://github.com/dattodigm/DATT3700)
-- 调试控制面板在线演示：https://esp32garden.saikoro.me/
+- 调试控制面板在线演示：https://esp32garden.saikoro.me/（展示版，使用模拟数据，不连接硬件）
   - 分支源码：[v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338)
 - GC9D01/TFT_eSPI 显示驱动仓库：[Arduino_GC9D01_Driver_TFT_eSPI_Lvgl](https://github.com/dattodigm/Arduino_GC9D01_Driver_TFT_eSPI_Lvgl)
 - RGB565 眼睛动画预览/转换工具：[EyeSeed](https://github.com/dattodigm/EyeSeed)
@@ -177,6 +177,7 @@ flowchart LR
 
     classDef poolNode fill:#bbdefb,stroke:#1976d2,stroke-width:2px,color:#000
 ```
+
 ```mermaid
 ---
 config:
@@ -185,22 +186,27 @@ config:
 ---
 stateDiagram-v2
     direction LR
-    
+
     [*] --> REST : Initial State
 
-    REST --> BLOOM : Score > 1.8 (High Enter Threshold)
-    BLOOM --> REST : Score < 1.0 (Low Exit Threshold) \n AND Min Hold > 1.5s
-    
-    REST --> SOOTHE : Sad/Neutral Accumulation
-    SOOTHE --> REST : No Face Timeout > 2.5s \n (Slow Recovery)
-    
-    REST --> ALERT : Angry/Fear Accumulation
-    ALERT --> REST : Score < 1.0 \n AND Min Hold > 1.2s
+    REST --> BLOOM : Score >= 1.30 (1.8 x 0.72)
+    REST --> ALERT : Score >= 1.30 (1.8 x 0.72)
+    REST --> SOOTHE : Score >= 1.8
+
+    SOOTHE --> BLOOM : Score >= 1.30
+    SOOTHE --> ALERT : Score >= 1.30
+    BLOOM --> SOOTHE : Score < 1.0, face still visible
+    ALERT --> SOOTHE : Score < 1.0, face still visible
+
+    BLOOM --> REST : Face gone (score < 1.0, or 2.5s timeout)
+    ALERT --> REST : Face gone (score < 1.0, or 2.5s timeout)
+    SOOTHE --> REST : Face gone (score < 1.0, or 2.5s timeout)
 
     note right of BLOOM
-        Biological Inertia (Hysteresis):
-        Hard to trigger (needs 1.8),
-        but takes longer to calm down (drops below 1.0).
+        Hysteresis: enter high, exit low.
+        A new state must also persist before switching
+        (BLOOM 600ms, ALERT 375ms, SOOTHE 1725ms, REST 900ms).
+        BLOOM / ALERT skip this wait when confidence >= 0.5.
     end note
 ```
 
@@ -211,24 +217,23 @@ config:
   look: neo
 ---
 flowchart TB
-    Input["Camera Frame (Human Face)"] --> ViT["ViT Emotion Classifier<br>(Outputs Vector & Confidence)"]
-    
-    ViT --> CheckSpike{"Confidence > 0.9?<br>Sudden Extreme Expression?"}
-    
-    CheckSpike -- "YES (Startle Reflex)" --> Shock["⚡ Shock Term Amplifier<br>(Applies Multiplier / Reward Shaping)"]
-    Shock --> FastTrack["Bypass Accumulation Phase"]
-    FastTrack --> StateTransition["Instant State Transition<br>(BLOOM / ALERT)"]
-    
-    CheckSpike -- "NO (Normal Interaction)" --> Integrator["Leaky Integrator<br>(Gradual Score Pooling)"]
-    Integrator --> ThresholdCheck{"Score > 1.8?"}
-    ThresholdCheck -- "Passed" --> StateTransition
-    ThresholdCheck -- "Not Passed" --> Maintain["Maintain Current State"]
-    
-    StateTransition --> OSC["OSC Command Dispatch<br>(Map to Flower Pre-recorded Sequences)"]
+    Input["Camera Frame (Human Face)"] --> ViT["ViT / DeepFace<br>(Emotion & Confidence)"]
+    ViT --> Decay["Decay all scores (x 0.88)"]
+    Decay --> CheckSpike{"BLOOM / ALERT emotion<br>and confidence > 0.35?"}
+
+    CheckSpike -- "YES (Startle Reflex)" --> Shock["⚡ Shock Term<br>gain x (1 + 2.2 x (confidence - 0.35))"]
+    CheckSpike -- "NO" --> Normal["Normal gain"]
+    Shock --> Pool["Emotion Energy Pool"]
+    Normal --> Pool
+
+    Pool --> ThresholdCheck{"Score over enter threshold?<br>(BLOOM / ALERT 1.30, SOOTHE 1.8)"}
+    ThresholdCheck -- "Passed" --> Hold["Hold time<br>(skipped for BLOOM / ALERT at confidence >= 0.5)"]
+    ThresholdCheck -- "Not Passed" --> Maintain["Keep current state,<br>or relax to SOOTHE / REST"]
+
+    Hold --> OSC["OSC Command Dispatch<br>(1.2s cooldown per node)"]
     Maintain --> OSC
 
     style Shock fill:#ffecb3,stroke:#ffb300,stroke-width:2px,color:#000
-    style FastTrack stroke:#ffb300,stroke-width:2px,stroke-dasharray: 5 5
 ```
 
 ### ESP32 固件节点
@@ -502,7 +507,7 @@ flowchart TB
 - ESP32 固件整合：WiFi AP/STA、mDNS、OSC 命令、串口回退调试、物理安全限位、节点发现与信息查询。
 - Web 调试面板的 UI/UX：按节点类型渲染不同控制器，包括人脸追踪舵机、Sylvie 双电机、Sue 花朵开合/眼睛控制、Kait 动作模式、Raw OSC Console、动作录制与回放。
 - GC9D01 显示驱动移植、Uncanny Eyes / Animated_Eye 示例逆向、RGB565 二进制转换工具，以及与人脸追踪眼动的整合。
-- Sue 节点屏幕撕裂与内存问题修复：从全屏绘制改为 Canvas，再在全屏 Canvas 内存溢出后改为精灵图局部重绘，最终解决画面撕裂和内存限制问题。
+- Sue 节点屏幕撕裂与内存问题修复：从全屏绘制改为 Canvas，再在全屏 Canvas 内存溢出后改为精灵图局部重绘，最终解决画面撕裂和内存限制问题。局部画布为 136×144，约为 240×240 全屏缓冲的三分之一。
 
 ---
 

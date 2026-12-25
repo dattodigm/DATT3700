@@ -1,6 +1,6 @@
 # The Garden's Response - Portfolio Case Study
 
-Chinese version: [PORTFOLIO_ZH.md](./PORTFOLIO_ZH.md)
+Chinese version: [PORTFOLIO_ZH.md](./PORTFOLIO_ZH.md) | [Repository README](../README.md)
 
 ## Overview
 
@@ -14,7 +14,7 @@ The work combines a Python-based perception host, emotion AI, OSC networking, an
 
 - Showcase listing: [The Garden's Response on YES!! Year End Showcase](https://dmgallery.apps01.yorku.ca/yes-year-end-showcase/)
 - Main repository: [dattodigm/DATT3700](https://github.com/dattodigm/DATT3700)
-- Next-generation portfolio dashboard branch: [v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338)
+- Dashboard live demo: https://esp32garden.saikoro.me/ (portfolio version with mock data, not connected to hardware; source in [v0/kaminodice-06183338](https://github.com/dattodigm/DATT3700/tree/v0/kaminodice-06183338))
 - GC9D01/TFT_eSPI display driver fork: [Arduino_GC9D01_Driver_TFT_eSPI_Lvgl](https://github.com/dattodigm/Arduino_GC9D01_Driver_TFT_eSPI_Lvgl)
 - RGB565 eye preview/conversion tool: [EyeSeed](https://github.com/dattodigm/EyeSeed)
 - ViT implementation reference: [yst002/EmotionDetector_deployment](https://github.com/yst002/EmotionDetector_deployment)
