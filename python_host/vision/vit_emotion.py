@@ -12,14 +12,16 @@ logger = logging.getLogger(__name__)
 class ViTEmotionDetector:
     """Real-time emotion detector backed by ViTForImageClassification."""
 
+    # Alphabetical, the order in which the weights were trained. The demo app they come from
+    # (yst002/EmotionDetector_deployment) lists the last three differently, and so did this file.
     EMOTION_CLASSES = [
         "angry",
         "disgust",
         "fear",
         "happy",
+        "neutral",
         "sad",
         "surprise",
-        "neutral",
     ]
 
     def __init__(self, repo_id="yst007/vit-emotion"):
