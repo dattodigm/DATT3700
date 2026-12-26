@@ -118,3 +118,108 @@ export function drawEye(
   g.restore();
 }
 
+
+/** White-painted boards, as on the plinths in the show. */
+export function boardTexture(): THREE.CanvasTexture {
+  const S = 512;
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d")!;
+  const r = rng(61);
+  g.fillStyle = "#f3f3ef";
+  g.fillRect(0, 0, S, S);
+  for (let b = 0; b < 4; b++) {
+    const y = b * 128;
+    g.fillStyle = `rgba(120,124,116,${0.015 + r() * 0.03})`;
+    g.fillRect(0, y, S, 128);
+    for (let i = 0; i < 22; i++) {
+      const yy = y + r() * 128;
+      g.strokeStyle = `rgba(96,100,92,${0.02 + r() * 0.05})`;
+      g.lineWidth = 0.8 + r() * 2;
+      g.beginPath();
+      g.moveTo(r() * S * 0.4, yy);
+      g.bezierCurveTo(S * 0.4, yy + (r() - 0.5) * 12, S * 0.7, yy + (r() - 0.5) * 12, S * (0.6 + r() * 0.4), yy);
+      g.stroke();
+    }
+    g.fillStyle = "rgba(40,44,40,0.22)";
+    g.fillRect(0, y, S, 2);
+    g.fillStyle = "rgba(255,255,255,0.7)";
+    g.fillRect(0, y + 2, S, 2);
+  }
+  const t = canvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/** Exhibition label, set like the printed cards in the show. */
+export function placardTexture(title: string, meta: string, body: string): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 768;
+  c.height = 460;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#fdfdfb";
+  g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = "#14171433";
+  g.lineWidth = 3;
+  g.strokeRect(1.5, 1.5, c.width - 3, c.height - 3);
+  g.fillStyle = "#141714";
+  const font = "Verdana, 'DejaVu Sans', sans-serif";
+  g.font = `bold 22px ${font}`;
+  g.fillText("The Garden's Response \u00a9 2026", 40, 62);
+  g.font = `italic bold 46px ${font}`;
+  g.fillText(title, 40, 122);
+  const wrap = (text: string, y: number, lh: number) => {
+    let line = "";
+    for (const w of text.split(" ")) {
+      if (g.measureText(line + w).width > c.width - 80) {
+        g.fillText(line, 40, y);
+        y += lh;
+        line = "";
+      }
+      line += w + " ";
+    }
+    g.fillText(line, 40, y);
+    return y + lh;
+  };
+  g.font = `17px ${font}`;
+  const y = meta ? wrap(meta, 162, 24) : 150;
+  g.font = `23px ${font}`;
+  if (body) wrap(body, y + 22, 34);
+  return canvasTexture(c);
+}
+
+/** Curly preserved moss, painted dark to light so clumps have depth. Alpha is the cut-out. */
+export function mossTexture(): THREE.CanvasTexture {
+  const S = 256;
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d")!;
+  const r = rng(12);
+  g.lineCap = "round";
+  const N = 170;
+  for (let i = 0; i < N; i++) {
+    const q = i / N;
+    let a = r() * Math.PI * 2;
+    const rad = Math.sqrt(r()) * S * 0.36;
+    let x = S / 2 + Math.cos(a) * rad;
+    let y = S * 0.56 + Math.sin(a) * rad * 0.82;
+    a = r() * Math.PI * 2;
+    const turn = (r() > 0.5 ? 1 : -1) * (0.35 + r() * 0.6);
+    const l = Math.round(70 + q * 170);
+    g.strokeStyle = `rgb(${l},${l},${Math.round(l * 0.82)})`;
+    g.lineWidth = 2.6 + r() * 2.6;
+    g.beginPath();
+    g.moveTo(x, y);
+    for (let k = 0; k < 9; k++) {
+      a += turn * (0.5 + r());
+      x += Math.cos(a) * 7;
+      y += Math.sin(a) * 7;
+      g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}

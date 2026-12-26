@@ -1,10 +1,10 @@
 "use client";
 
 import { useT } from "@/components/lang";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { Sparkles, Square, Palette } from "lucide-react";
-import { clamp, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { MotorSlider } from "./motor-slider";
 import { XYPad } from "./xy-pad";
 import { SYLVIE_PRESETS } from "@/lib/types";
@@ -21,7 +21,10 @@ interface SylviePanelProps {
   disabled?: boolean;
 }
 
-const clampMotor = (v: number) => clamp(v, -255, 255);
+/** On the pad a motor axis within 20 of 255 counts as zero; past that the motor runs flat out, as on the installation's dashboard. */
+const DEAD_BAND = 20;
+const drive = (axis: number) => (Math.abs(axis) <= DEAD_BAND ? 0 : Math.sign(axis) * 255);
+const word = (speed: number) => (speed > 0 ? "FWD" : speed < 0 ? "REV" : "STOP");
 
 export function SylviePanel({
   deviceName,
@@ -42,6 +45,8 @@ export function SylviePanel({
   const [activePreset, setActivePreset] = useState<number>(3); // Default: Rest
   const [isAutoMode, setIsAutoMode] = useState(false);
   const [controlMode, setControlMode] = useState<"sliders" | "pad">("pad");
+  const [pad, setPad] = useState({ x: 0, y: 0 });
+  const padSent = useRef({ m1: 0, m2: 0 });
 
   const handleMotor1Change = useCallback(
     (speed: number) => {
@@ -61,17 +66,26 @@ export function SylviePanel({
     [onMotor2Change]
   );
 
-  // XY Pad controls both motors at once (differential drive)
+  // The pad holds both motors at once: across is motor 1, up and down is motor 2.
   const handleXYChange = useCallback(
     (x: number, y: number) => {
-      // Map XY to differential drive: Y = forward/back, X = turn
-      const leftSpeed = clampMotor(Math.round(y + x * 0.5));
-      const rightSpeed = clampMotor(Math.round(y - x * 0.5));
-      handleMotor1Change(leftSpeed);
-      handleMotor2Change(rightSpeed);
+      setPad({ x, y });
+      const m1 = drive(x);
+      const m2 = drive(y);
+      if (m1 !== padSent.current.m1) handleMotor1Change(m1);
+      if (m2 !== padSent.current.m2) handleMotor2Change(m2);
+      padSent.current = { m1, m2 };
     },
     [handleMotor1Change, handleMotor2Change]
   );
+
+  // A motor left running winds the flower past its end, so letting go always stops both.
+  const handlePadRelease = useCallback(() => {
+    setPad({ x: 0, y: 0 });
+    padSent.current = { m1: 0, m2: 0 };
+    handleMotor1Change(0);
+    handleMotor2Change(0);
+  }, [handleMotor1Change, handleMotor2Change]);
 
   const handlePresetSelect = (preset: number) => {
     setActivePreset(preset);
@@ -87,6 +101,8 @@ export function SylviePanel({
   const handleStop = () => {
     setMotor1Speed(0);
     setMotor2Speed(0);
+    setPad({ x: 0, y: 0 });
+    padSent.current = { m1: 0, m2: 0 };
     setActivePreset(3);
     onStop();
   };
@@ -151,14 +167,21 @@ export function SylviePanel({
           <div className="flex flex-col items-center">
             <XYPad
               label={t("Drive Control")}
-              x={clampMotor(motor1Speed - motor2Speed)}
-              y={Math.round((motor1Speed + motor2Speed) / 2)}
+              x={pad.x}
+              y={pad.y}
               onChange={handleXYChange}
-              xLabel={t("Turn")}
-              yLabel={t("Speed")}
+              onRelease={handlePadRelease}
+              xLabel="M1"
+              yLabel="M2"
+              readout={`M1 ${t(word(motor1Speed))} · M2 ${t(word(motor2Speed))}`}
+              deadZone={DEAD_BAND / 255}
+              throttleMs={40}
               size={180}
               disabled={disabled || isAutoMode}
             />
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {t("Across is motor 1, up and down is motor 2. Past the grey band a motor runs at full power. Let go and both stop.")}
+            </p>
           </div>
         ) : (
           <div className="space-y-4">

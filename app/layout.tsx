@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Instrument_Serif, JetBrains_Mono, Noto_Sans_SC } from "next/font/google";
+import { Archivo, Federo, JetBrains_Mono, Noto_Serif_SC } from "next/font/google";
 import { LangProvider } from "@/components/lang";
 import "./globals.css";
 
-// One grotesque for text and, at its widest and heaviest, for poster headings.
-const body = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-body", display: "swap" });
-// Specimen names are set like binomials on a botanical plate.
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
+// Text and controls.
+const body = Archivo({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+// The site name and every heading.
+const display = Federo({ subsets: ["latin"], weight: "400", variable: "--font-federo", display: "swap" });
 // Chinese headings. Split into many small files by the browser's needs, so never preloaded.
-const displayZh = Noto_Sans_SC({ weight: "900", variable: "--font-hei", display: "swap", preload: false });
+const displayZh = Noto_Serif_SC({ weight: "600", variable: "--font-song", display: "swap", preload: false });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f1f2ec",
+  themeColor: "#e2e3de",
 };
 
 export default function RootLayout({
@@ -29,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${body.variable} ${serif.variable} ${displayZh.variable} ${mono.variable}`}>
+    <html lang="en" className={`${body.variable} ${display.variable} ${displayZh.variable} ${mono.variable}`}>
       <body
         className="font-sans antialiased"
       >

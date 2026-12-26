@@ -6,7 +6,7 @@ import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { petalBump } from "./textures";
-import { THEMES, view, type SpecId } from "./view";
+import { INK, view, type PoseId, type SpecId } from "./view";
 
 export type Lang = "zh" | "en";
 export type Words = Record<Lang, string>;
@@ -18,30 +18,35 @@ const phys = (p: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysical
 
 /** One small set of materials, so every specimen is built from the same stock. */
 export const M = {
-  chrome: std({ color: "#eef2f4", metalness: 1, roughness: 0.1 }),
-  steel: std({ color: "#a9b2b9", metalness: 1, roughness: 0.34 }),
-  gun: std({ color: "#23282e", metalness: 0.95, roughness: 0.38 }),
-  black: std({ color: "#0b0d0f", metalness: 0.1, roughness: 0.55 }),
-  pcb: phys({ color: "#0d2a1c", roughness: 0.5, clearcoat: 1, clearcoatRoughness: 0.25 }),
-  gold: std({ color: "#e2bd62", metalness: 1, roughness: 0.25 }),
-  copper: std({ color: "#d98a52", metalness: 1, roughness: 0.3 }),
-  /** Hobby servos come in clear blue cases. */
-  servo: phys({ color: "#122393", roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.08, transparent: true, opacity: 0.84 }),
-  paper: std({ color: "#f1f2ec", roughness: 0.8 }),
+  chrome: std({ color: "#eef1f2", metalness: 1, roughness: 0.12 }),
+  steel: std({ color: "#aab1b5", metalness: 1, roughness: 0.36 }),
+  gun: std({ color: "#272b2e", metalness: 0.95, roughness: 0.4 }),
+  black: std({ color: "#0c0d0e", metalness: 0.1, roughness: 0.55 }),
+  pcb: phys({ color: "#10251a", roughness: 0.5, clearcoat: 1, clearcoatRoughness: 0.25 }),
+  gold: std({ color: "#dcb866", metalness: 1, roughness: 0.28 }),
+  copper: std({ color: "#c98a5a", metalness: 1, roughness: 0.32 }),
+  /** Anodised violet, for the curls at the heart of the Velcryn Lure. */
+  violet: std({ color: "#6a4a9c", metalness: 0.9, roughness: 0.3 }),
+  /** Smoked servo case: the gear train shows through. */
+  servo: phys({ color: "#15181b", roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.1, transparent: true, opacity: 0.8 }),
+  paper: std({ color: "#f4f4f0", roughness: 0.8 }),
   glass: phys({ color: "#ffffff", roughness: 0.03, transparent: true, opacity: 0.12, envMapIntensity: 0.35, depthWrite: false }),
-  led: std({ color: "#101010", emissive: "#c6f432", emissiveIntensity: 2.4 }),
+  led: std({ color: "#101010", emissive: "#ff5338", emissiveIntensity: 2.2 }),
+  /** The bead of light that stands for a message on a wire. */
+  pulse: std({ color: "#101010", emissive: "#ffb03a", emissiveIntensity: 3 }),
   wire: {
-    lime: std({ color: "#b4ec2c", roughness: 0.45 }),
-    white: std({ color: "#eef0ea", roughness: 0.45 }),
-    blue: std({ color: "#2346f0", roughness: 0.45 }),
-    orange: std({ color: "#ff5a1f", roughness: 0.45 }),
-    black: std({ color: "#101214", roughness: 0.5 }),
+    green: std({ color: "#3f7a45", roughness: 0.5 }),
+    white: std({ color: "#eeeeea", roughness: 0.5 }),
+    yellow: std({ color: "#d9a62e", roughness: 0.5 }),
+    red: std({ color: "#c2402c", roughness: 0.5 }),
+    black: std({ color: "#111315", roughness: 0.55 }),
   },
 };
 export type WireColour = keyof typeof M.wire;
 
-/** Lines drawn on the floor take the colour the backdrop asks for. */
-export const lineMaterial = new THREE.LineBasicMaterial({ color: THEMES.sky.line, transparent: true, opacity: 0.5 });
+/** Drafting lines and contact shadows on the floor. They fade when the plinths rise. */
+export const lineMaterial = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.3 });
+export const blobMaterial = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.5, toneMapped: false });
 
 /** Cast resin with a pearl skin: light passes through and the surface shifts colour with the angle. */
 export function pearl(glow?: string) {
@@ -231,7 +236,7 @@ export function gearGeometry(radius: number, teeth: number, depth: number, bore 
     s.holes.push(h);
   };
   hole(0, 0, bore);
-  if (radius > 0.1) for (let i = 0; i < 6; i++) hole(Math.cos((i / 6) * Math.PI * 2) * radius * 0.55, Math.sin((i / 6) * Math.PI * 2) * radius * 0.55, radius * 0.17);
+  if (radius > 0.1 && bore < radius * 0.3) for (let i = 0; i < 6; i++) hole(Math.cos((i / 6) * Math.PI * 2) * radius * 0.55, Math.sin((i / 6) * Math.PI * 2) * radius * 0.55, radius * 0.17);
   const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: depth * 0.12, bevelThickness: depth * 0.12, bevelSegments: 2, curveSegments: 20 });
   g.translate(0, 0, -depth / 2);
   g.rotateX(Math.PI / 2);
@@ -283,7 +288,7 @@ export function Wire({ pts, colour = "black", radius = 0.0075, phase = 0 }: { pt
   return (
     <>
       <mesh geometry={geo} material={M.wire[colour]} castShadow />
-      <mesh ref={bead} visible={false} material={M.led}>
+      <mesh ref={bead} visible={false} material={M.pulse}>
         <sphereGeometry args={[radius * 3.2, 10, 8]} />
       </mesh>
     </>
@@ -291,7 +296,6 @@ export function Wire({ pts, colour = "black", radius = 0.0075, phase = 0 }: { pt
 }
 
 let floorGeo: THREE.BufferGeometry | null = null;
-let shadowTex: THREE.Texture | null = null;
 
 /** A drafting circle under each specimen, with a soft shadow. */
 export function Turntable({ radius = 0.78 }: { radius?: number }) {
@@ -316,24 +320,23 @@ export function Turntable({ radius = 0.78 }: { radius?: number }) {
     g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
     return g;
   })());
-  const tex = (shadowTex ??= (() => {
+  if (!blobMaterial.map) {
     const c = document.createElement("canvas");
     c.width = c.height = 128;
     const g = c.getContext("2d")!;
     const grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-    grad.addColorStop(0, "rgba(0,0,0,0.55)");
-    grad.addColorStop(0.5, "rgba(0,0,0,0.2)");
-    grad.addColorStop(1, "rgba(0,0,0,0)");
+    grad.addColorStop(0, "rgba(20,23,20,0.5)");
+    grad.addColorStop(0.5, "rgba(20,23,20,0.16)");
+    grad.addColorStop(1, "rgba(20,23,20,0)");
     g.fillStyle = grad;
     g.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(c);
-  })());
+    blobMaterial.map = new THREE.CanvasTexture(c);
+  }
   return (
     <>
-      <lineSegments geometry={geo} material={lineMaterial} scale={radius} position={[0, 0.002, 0]} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]} scale={radius * 2.6}>
+      <lineSegments geometry={geo} material={lineMaterial} scale={radius} position={[0, 0.004, 0]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]} scale={radius * 2.5} material={blobMaterial}>
         <planeGeometry />
-        <meshBasicMaterial map={tex} transparent depthWrite={false} opacity={0.75} toneMapped={false} />
       </mesh>
     </>
   );
@@ -360,6 +363,72 @@ export function Hub({ scale = 1 }: { scale?: number }) {
         <torusGeometry args={[0.522, 0.008, 8, 80]} />
       </mesh>
       <mesh geometry={bolts} material={M.chrome} />
+    </group>
+  );
+}
+
+/** A side note pinned to the model, shown only while one pose leads. */
+export function Note({ at, when, tag, name, side = "r" }: { at: V3; when: PoseId[]; tag: string; name: Words; side?: "l" | "r" }) {
+  const lang = useContext(LangCtx);
+  const label = useRef<HTMLDivElement>(null);
+  const o = useRef(0);
+  useFrame((_, dt) => {
+    const want = !view.explore && when.includes(view.lead) && view.dress > 0.9 ? 1 : 0;
+    o.current += (want - o.current) * Math.min(1, dt * 5);
+    if (!label.current) return;
+    label.current.style.opacity = String(o.current);
+    label.current.style.visibility = o.current > 0.01 ? "visible" : "hidden";
+  });
+  return (
+    <Html position={at} zIndexRange={[18, 8]} style={{ pointerEvents: "none" }}>
+      <div ref={label} className="callout" data-side={side} style={{ opacity: 0, visibility: "hidden" }}>
+        <b>{tag}</b>
+        <span>{name[lang]}</span>
+      </div>
+    </Html>
+  );
+}
+
+const Y = new THREE.Vector3(0, 1, 0);
+const span = new THREE.Vector3();
+
+/** Stretches a unit cylinder (height 1 along Y, centred) from a to b. For push rods and links that move every frame. */
+export function between(mesh: THREE.Object3D | null, a: THREE.Vector3, b: THREE.Vector3, radius: number) {
+  if (!mesh) return;
+  span.copy(b).sub(a);
+  const len = span.length();
+  mesh.position.copy(a).addScaledVector(span, 0.5);
+  mesh.quaternion.setFromUnitVectors(Y, span.divideScalar(len || 1));
+  mesh.scale.set(radius, len, radius);
+}
+
+let rodGeo: THREE.BufferGeometry | null = null;
+export const rod = () => (rodGeo ??= new THREE.CylinderGeometry(1, 1, 1, 10));
+
+/** Small geared DC motor: can, brush cap, gearbox and output shaft along +Z. */
+export function GearMotor(props: GroupProps) {
+  return (
+    <group {...props}>
+      <mesh position={[0, 0, -0.075]} rotation={[Math.PI / 2, 0, 0]} material={M.steel} castShadow>
+        <cylinderGeometry args={[0.034, 0.034, 0.1, 24]} />
+      </mesh>
+      <mesh position={[0, 0, -0.131]} rotation={[Math.PI / 2, 0, 0]} material={M.black}>
+        <cylinderGeometry args={[0.03, 0.034, 0.014, 24]} />
+      </mesh>
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * 0.016, 0, -0.146]} material={M.copper}>
+          <boxGeometry args={[0.008, 0.02, 0.02]} />
+        </mesh>
+      ))}
+      <RoundedBox args={[0.076, 0.064, 0.044]} radius={0.006} position={[0, 0, -0.003]} material={M.gold} castShadow />
+      {[[-0.028, -0.022], [0.028, -0.022], [-0.028, 0.022], [0.028, 0.022]].map(([x, y]) => (
+        <mesh key={`${x}${y}`} position={[x, y, 0.02]} rotation={[Math.PI / 2, 0, 0]} material={M.gun}>
+          <cylinderGeometry args={[0.005, 0.005, 0.006, 8]} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0, 0.036]} rotation={[Math.PI / 2, 0, 0]} material={M.chrome}>
+        <cylinderGeometry args={[0.008, 0.008, 0.04, 10]} />
+      </mesh>
     </group>
   );
 }

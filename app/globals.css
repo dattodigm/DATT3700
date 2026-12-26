@@ -28,52 +28,57 @@
   --color-alert: var(--alert);
   --color-soothe: var(--soothe);
   --color-rest: var(--rest);
-  --color-lime: var(--lime);
-  --radius-xl: 3px;
-  --radius-lg: 2px;
-  --radius-md: 2px;
-  --radius-sm: 1px;
-  --font-display: var(--font-body), var(--font-hei), "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-serif: var(--font-serif), "Songti SC", serif;
+  --color-leaf: var(--leaf);
+  --color-sun: var(--sun);
+  --radius-xl: 12px;
+  --radius-lg: 10px;
+  --radius-md: 8px;
+  --radius-sm: 5px;
+  --font-display: var(--font-federo), var(--font-song), "Songti SC", "Noto Serif CJK SC", serif;
   --font-sans: var(--font-body), "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Zen Hei", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), "PingFang SC", monospace;
 }
 
 :root {
-  /* Drafting paper and ink, with one acid green and one cobalt, as on a printed plate. */
-  --background: 70 19% 94%;
-  --foreground: 140 11% 5%;
-  --card: 60 29% 97%;
-  --card-foreground: 140 11% 5%;
-  --popover: 60 29% 97%;
-  --popover-foreground: 140 11% 5%;
-  --primary: 140 11% 5%;
-  --primary-foreground: 74 89% 58%;
-  --secondary: 83 14% 89%;
-  --secondary-foreground: 140 11% 5%;
-  --muted: 75 14% 91%;
-  --muted-foreground: 137 4% 34%;
-  --accent: 232 76% 50%;
+  /* One quiet ground. Ink for text, and two accents taken from the mark: leaf green and sun. */
+  --background: 72 8% 88%;
+  --foreground: 120 7% 8%;
+  --card: 60 20% 96%;
+  --card-foreground: 120 7% 8%;
+  --popover: 60 20% 96%;
+  --popover-foreground: 120 7% 8%;
+  --primary: 120 7% 8%;
+  --primary-foreground: 60 20% 96%;
+  --secondary: 80 7% 82%;
+  --secondary-foreground: 120 7% 8%;
+  --muted: 72 6% 84%;
+  --muted-foreground: 130 3% 36%;
+  --accent: 126 32% 36%;
   --accent-foreground: 0 0% 100%;
-  --destructive: 12 85% 44%;
+  --destructive: 8 62% 50%;
   --destructive-foreground: 0 0% 100%;
-  --success: 132 54% 32%;
+  --success: 126 32% 36%;
   --success-foreground: 0 0% 100%;
-  --warning: 40 100% 50%;
-  --warning-foreground: 140 11% 5%;
-  --border: 93 8% 74%;
-  --input: 60 29% 99%;
-  --ring: 232 76% 50%;
-  --radius: 2px;
+  --warning: 35 83% 47%;
+  --warning-foreground: 120 7% 8%;
+  --border: 80 5% 78%;
+  --input: 60 20% 98%;
+  --ring: 126 32% 36%;
+  --radius: 8px;
 
-  --ink: #0c0f0d;
-  --paper: #f1f2ec;
-  --lime: #c6f432;
-  --cobalt: #1f38e0;
-  --bloom: #ffb81f;
-  --alert: #ff5a1f;
-  --soothe: #7ed321;
-  --rest: #6f7cff;
+  /* Keep --ground equal to GROUND in components/twin/view.ts: the page and the 3D scene share it. */
+  --ground: #e2e3de;
+  --ink: #141714;
+  --ink-2: #565c57;
+  --paper: #f7f7f3;
+  --line: #14171424;
+  --leaf: #3f7a45;
+  --leaf-deep: #2c5e33;
+  --sun: #dd8a14;
+  --bloom: #dd8a14;
+  --alert: #c9412b;
+  --soothe: #3f7a45;
+  --rest: #7b8794;
 }
 
 * {
@@ -110,13 +115,8 @@ body {
 
 /* Glass morphism card effect */
 .glass-card {
-  background: linear-gradient(
-    145deg,
-    hsl(var(--card) / 0.9),
-    hsl(var(--card) / 0.7)
-  );
-  backdrop-filter: blur(12px);
-  border: 1px solid hsl(var(--border) / 0.5);
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border) / 0.7);
 }
 
 /* Glow effects for active states */
@@ -182,13 +182,9 @@ input[type="range"]::-webkit-slider-thumb:active {
 
 /* iOS-style 2D pad */
 .control-pad {
-  background: linear-gradient(
-    180deg,
-    hsl(var(--muted) / 0.8),
-    hsl(var(--card))
-  );
+  background: hsl(var(--input));
   border: 1px solid hsl(var(--border));
-  border-radius: 2px;
+  border-radius: 10px;
   position: relative;
   touch-action: none;
   user-select: none;
@@ -201,6 +197,13 @@ input[type="range"]::-webkit-slider-thumb:active {
     linear-gradient(hsl(var(--border) / 0.3) 1px, transparent 1px),
     linear-gradient(90deg, hsl(var(--border) / 0.3) 1px, transparent 1px);
   background-size: 20% 20%;
+  pointer-events: none;
+}
+
+/* The band around zero in which a motor axis counts as stopped. */
+.control-pad-dead {
+  position: absolute;
+  background: hsl(var(--foreground) / 0.06);
   pointer-events: none;
 }
 
@@ -247,24 +250,25 @@ input[type="range"]::-webkit-slider-thumb:active {
 }
 
 /* Shared by the garden page and the console */
-.font-display, h1, h2 { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; letter-spacing: -0.015em; }
+.font-display, h1, h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
 
-.site-header { --on: var(--ink); position: relative; z-index: 30; display: flex; flex: none; align-items: center; gap: 14px; height: 56px; padding: 0 clamp(14px, 3vw, 40px); background: var(--paper); color: var(--on); border-bottom: 1px solid var(--on); font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; }
-.site-header-fixed { position: fixed; inset: 0 0 auto; }
-.site-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 700; white-space: nowrap; }
-.site-name svg { flex: none; width: 26px; height: 26px; }
-.site-status { color: hsl(var(--muted-foreground)); padding-left: 14px; border-left: 1px solid hsl(var(--border)); text-transform: none; letter-spacing: 0; }
-.site-header nav { display: flex; align-items: stretch; align-self: stretch; margin-left: auto; font-weight: 500; }
-.site-header nav a, .site-header nav button { display: flex; align-items: center; padding: 0 clamp(8px, 1.2vw, 18px); white-space: nowrap; cursor: pointer; text-transform: inherit; letter-spacing: inherit; border-left: 1px solid color-mix(in srgb, var(--on) 22%, transparent); }
-.site-header nav a:hover, .site-header nav button:hover { background: var(--lime); color: var(--ink); }
-.site-header nav a[aria-current] { background: var(--lime); color: var(--ink); }
+.site-header { position: relative; z-index: 30; display: flex; flex: none; align-items: center; gap: 14px; height: 58px; padding: 0 clamp(14px, 3vw, 40px); background: var(--ground); color: var(--ink); border-bottom: 1px solid var(--line); }
+.site-header-fixed { position: fixed; inset: 0 0 auto; background: color-mix(in srgb, var(--ground) 86%, transparent); backdrop-filter: blur(12px); }
+.site-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-family: var(--font-display); font-size: 20px; white-space: nowrap; }
+.site-name svg { flex: none; width: 34px; height: 34px; color: var(--sun); --leaf-mark: var(--leaf); }
+.site-status { font-size: 14px; color: var(--ink-2); padding-left: 14px; border-left: 1px solid var(--line); }
+.site-header nav { display: flex; align-items: center; gap: clamp(2px, 0.8vw, 10px); margin-left: auto; font-size: 15.5px; font-weight: 500; }
+.site-header nav a, .site-header nav button { padding: 7px 12px; border-radius: 999px; white-space: nowrap; cursor: pointer; transition: background 0.18s, color 0.18s; }
+.site-header nav a:hover, .site-header nav button:hover { background: #14171412; }
+.site-header nav a[aria-current] { background: var(--ink); color: var(--paper); }
 @media (max-width: 1100px) { .site-status { display: none; } }
 @media (max-width: 640px) {
   .site-name span, .site-repo { display: none; }
+  .site-header nav { font-size: 15px; }
 }
 
-.console { background: var(--paper) linear-gradient(#0c0f0d0d 1px, transparent 1px) 0 0 / 100% 32px; }
-.console h3 { font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.console { background: var(--ground); }
+.console h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.12rem; letter-spacing: 0; }
 .console .text-xs { font-size: 0.82rem; }
 .console section, .console aside { font-variant-numeric: lining-nums tabular-nums; }
 .console button { cursor: pointer; }

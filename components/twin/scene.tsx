@@ -7,9 +7,9 @@ import { Bloom, EffectComposer, ToneMapping } from "@react-three/postprocessing"
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import { getSim } from "@/lib/garden/sim";
-import { LangCtx, lineMaterial, type Lang } from "./kit";
-import { LuminrootVeil, SentivoraBloom, VelcrynLure } from "./specimens";
-import { LAST_STAGE, PLACES, POSES, SPEC_IDS, THEMES, view, type Pose, type PoseId } from "./view";
+import { blobMaterial, LangCtx, lineMaterial, type Lang } from "./kit";
+import { LuminrootVeil, SentivoraBloom, setMossDensity, VelcrynLure } from "./specimens";
+import { GROUND, LAST_STAGE, PLACES, POSES, risen, SPEC_IDS, view, type Pose, type PoseId } from "./view";
 
 declare global {
   interface Window {
@@ -18,7 +18,7 @@ declare global {
     /** With __gardenManual, lets springs swing instead of settling at once. */
     __gardenLive?: boolean;
     __gardenStep?: (seconds: number, frames?: number) => void;
-    __garden?: { view: typeof view; sim: ReturnType<typeof getSim> };
+    __garden?: { view: typeof view; sim: ReturnType<typeof getSim>; poses: typeof POSES };
   }
 }
 
@@ -32,7 +32,7 @@ function ManualClock() {
   useEffect(() => {
     if (!window.__gardenManual) return;
     let t = 0;
-    window.__garden = { view, sim: getSim() };
+    window.__garden = { view, sim: getSim(), poses: POSES };
     window.__gardenStep = (seconds, frames = 1) => {
       // Logic can be stepped without paying for a render each time.
       const sim = getSim();
@@ -69,13 +69,20 @@ function CameraRig({ still }: { still: boolean }) {
     const loose = (1 - view.grow / LAST_STAGE) * 0.85;
     for (const id of SPEC_IDS) {
       const of = (p: Pose) => (p.focus === id ? (p.explode ?? 0) : 0);
-      const away = (p: Pose) => (p.focus && p.focus !== id ? 1 : 0);
+      const away = (p: Pose) => ((p.focus && p.focus !== id) || p.away?.includes(id) ? 1 : 0);
       const apart = view.explore ? (view.exploreApart ? 1 : 0) : Math.max(loose, THREE.MathUtils.lerp(of(A), of(B), m));
       view.apart[id] += (apart - view.apart[id]) * slow;
       view.aside[id] += ((view.explore ? 0 : THREE.MathUtils.lerp(away(A), away(B), m)) - view.aside[id]) * k;
     }
     const lead = m > 0.5 ? B : A;
     view.named = view.explore ? null : lead.explode ? (lead.focus ?? null) : null;
+    view.lead = m > 0.5 ? view.to : view.from;
+    // Plinths and moss belong to the garden views. In the timeline they arrive with the stage that built them.
+    const dress = view.explore ? 1 : THREE.MathUtils.lerp(A.dress ?? 0, B.dress ?? 0, m) * THREE.MathUtils.smoothstep(view.grow, 6.2, 7);
+    view.dress += (dress - view.dress) * slow;
+    const rise = risen();
+    lineMaterial.opacity = 0.3 * (1 - rise);
+    blobMaterial.opacity = 0.5 * (1 - rise);
 
     // The console shows the scene in a landscape frame of its own.
     const wide = size.width >= 900 || view.to === "console";
@@ -91,14 +98,17 @@ function CameraRig({ still }: { still: boolean }) {
     }
     if (view.explore) return;
 
-    const from = (p: Pose, v: [number, number, number], out: THREE.Vector3) => (p.focus ? out.set(...PLACES[p.focus]).add(tmp.set(...v)) : out.set(...v));
-    from(A, A.pos, s.a).lerp(from(B, B.pos, s.b), m);
+    const from = (p: Pose, key: "pos" | "target", out: THREE.Vector3) => {
+      if (p.focus) return out.set(...PLACES[p.focus]).add(tmp.set(...p[key]));
+      return p.bare ? out.set(...p.bare[key]).lerp(tmp.set(...p[key]), rise) : out.set(...p[key]);
+    };
+    from(A, "pos", s.a).lerp(from(B, "pos", s.b), m);
     if (!still) {
       s.a.x += view.px * 0.3 + Math.sin(clock.elapsedTime * 0.16) * 0.12;
       s.a.y += view.py * 0.12;
     }
     s.pos.lerp(s.a, k);
-    from(A, A.target, s.a).lerp(from(B, B.target, s.b), m);
+    from(A, "target", s.a).lerp(from(B, "target", s.b), m);
     s.tgt.lerp(s.a, k);
     cam.position.copy(s.pos);
     cam.lookAt(s.tgt);
@@ -106,37 +116,20 @@ function CameraRig({ still }: { still: boolean }) {
   return null;
 }
 
-/** A studio sweep that changes colour from plate to plate. */
-function Backdrop() {
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        depthWrite: false,
-        toneMapped: false,
-        uniforms: { top: { value: new THREE.Color(THEMES.sky.top) }, bottom: { value: new THREE.Color(THEMES.sky.bottom) } },
-        vertexShader: "varying vec3 d; void main() { d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-        fragmentShader:
-          "uniform vec3 top; uniform vec3 bottom; varying vec3 d; void main() { float h = smoothstep(-0.12, 0.3, normalize(d).y); vec3 c = mix(bottom, top, h); float floorGlow = exp(-pow((normalize(d).y + 0.1) * 5.0, 2.0)); c += (bottom - c) * floorGlow * 0.6; gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}",
-      }),
-    [],
-  );
-  const tmp = useMemo(() => ({ a: new THREE.Color(), b: new THREE.Color() }), []);
-  const { camera } = useThree();
-  const ref = useRef<THREE.Mesh>(null);
-  useFrame(() => {
-    const A = THEMES[POSES[view.from].theme];
-    const B = THEMES[view.explore ? "mist" : POSES[view.to].theme];
-    const m = view.explore ? 1 : THREE.MathUtils.smootherstep(view.mix, 0, 1);
-    mat.uniforms.top.value.copy(tmp.a.set(A.top)).lerp(tmp.b.set(B.top), m);
-    mat.uniforms.bottom.value.copy(tmp.a.set(A.bottom)).lerp(tmp.b.set(B.bottom), m);
-    lineMaterial.color.copy(tmp.a.set(A.line)).lerp(tmp.b.set(B.line), m);
-    ref.current?.position.copy(camera.position);
-  });
+/** One flat ground. The floor only hides what is below it and catches shadows, so there is no horizon. */
+function Ground() {
   return (
-    <mesh ref={ref} material={mat} renderOrder={-10} frustumCulled={false}>
-      <sphereGeometry args={[40, 32, 16]} />
-    </mesh>
+    <>
+      <color attach="background" args={[GROUND]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.006, 0]} renderOrder={-5}>
+        <planeGeometry args={[90, 90]} />
+        <meshBasicMaterial colorWrite={false} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]} receiveShadow>
+        <planeGeometry args={[60, 60]} />
+        <shadowMaterial transparent opacity={0.15} />
+      </mesh>
+    </>
   );
 }
 
@@ -144,38 +137,39 @@ function Lights({ shadows }: { shadows: number }) {
   const key = useRef<THREE.DirectionalLight>(null);
   useEffect(() => {
     if (!key.current) return;
-    key.current.target.position.set(0, 1.3, 0);
+    key.current.target.position.set(0, 1.6, 0);
     key.current.target.updateMatrixWorld();
   }, []);
   return (
     <>
-      <hemisphereLight args={["#dfeaff", "#8a9a7a", 0.5]} />
+      <hemisphereLight args={["#ffffff", "#b7baae", 0.62]} />
       <directionalLight
         ref={key}
-        position={[-4.5, 7.5, 5.5]}
-        intensity={2.2}
-        color="#fff6e6"
+        position={[-4.5, 9, 6]}
+        intensity={2.1}
+        color="#fff8ee"
         castShadow
         shadow-mapSize={[shadows, shadows]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
-        shadow-camera-left={-4.2}
-        shadow-camera-right={4.2}
-        shadow-camera-top={4.6}
-        shadow-camera-bottom={-2}
-        shadow-camera-far={22}
+        shadow-radius={5}
+        shadow-camera-left={-5.5}
+        shadow-camera-right={6.5}
+        shadow-camera-top={6}
+        shadow-camera-bottom={-5}
+        shadow-camera-far={28}
       />
-      <directionalLight position={[5, 3, -6]} intensity={1.3} color="#bfe0ff" />
-      {/* What the chrome reflects: a soft box overhead, open sky on one side, foliage on the other. */}
+      <directionalLight position={[5, 3.5, -6]} intensity={0.9} color="#eef3ff" />
+      {/* What the chrome reflects: a white studio with one soft box overhead and strip lights in front. */}
       <Environment resolution={256} frames={1}>
-        <color attach="background" args={["#8fa3b3"]} />
-        <Lightformer form="rect" position={[0, 6, 1]} rotation={[Math.PI / 2, 0, 0]} scale={[9, 7, 1]} intensity={3.2} color="#ffffff" />
-        <Lightformer form="rect" position={[-7, 2.5, 2]} rotation={[0, Math.PI / 2, 0]} scale={[8, 6, 1]} intensity={1.6} color="#3f86ff" />
-        <Lightformer form="rect" position={[7, 2, 1]} rotation={[0, -Math.PI / 2, 0]} scale={[6, 5, 1]} intensity={1.3} color="#c6f432" />
+        <color attach="background" args={["#b4b7b1"]} />
+        <Lightformer form="rect" position={[0, 6, 1]} rotation={[Math.PI / 2, 0, 0]} scale={[9, 7, 1]} intensity={3.1} color="#ffffff" />
+        <Lightformer form="rect" position={[-7, 2.5, 2]} rotation={[0, Math.PI / 2, 0]} scale={[8, 6, 1]} intensity={1.3} color="#f2f5f7" />
+        <Lightformer form="rect" position={[7, 2, 1]} rotation={[0, -Math.PI / 2, 0]} scale={[6, 5, 1]} intensity={1.0} color="#e9efe2" />
         <Lightformer form="rect" position={[2, 3, 8]} scale={[1.2, 7, 1]} intensity={4} color="#ffffff" />
-        <Lightformer form="rect" position={[-3, 3, 8]} scale={[0.6, 7, 1]} intensity={3} color="#fff1d0" />
-        <Lightformer form="circle" position={[3, 5, -6]} scale={3} intensity={5} color="#ffe9b0" />
-        <Lightformer form="rect" position={[0, -3, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[14, 14, 1]} intensity={0.5} color="#e8ece4" />
+        <Lightformer form="rect" position={[-3, 3, 8]} scale={[0.6, 7, 1]} intensity={3} color="#fff6e6" />
+        <Lightformer form="circle" position={[3, 5, -6]} scale={3} intensity={4} color="#fff1d2" />
+        <Lightformer form="rect" position={[0, -3, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[14, 14, 1]} intensity={0.6} color="#d9dbd4" />
       </Environment>
     </>
   );
@@ -211,6 +205,7 @@ export default function TwinScene({ pose = "hero", explore = false, lang = "zh",
   const [low] = useState(() => window.matchMedia("(pointer: coarse), (max-width: 760px)").matches);
   const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [manual] = useState(() => !!window.__gardenManual);
+  useState(() => setMossDensity(low ? 0.55 : 1));
   // Slower machines trade sharpness, then bloom, for smooth motion.
   const [quality, setQuality] = useState(2);
   useEffect(() => {
@@ -218,7 +213,7 @@ export default function TwinScene({ pose = "hero", explore = false, lang = "zh",
   }, [explore]);
   return (
     <Canvas
-      shadows="percentage"
+      shadows="soft"
       frameloop={manual ? "never" : paused ? "never" : "always"}
       dpr={quality < 2 ? 1 : low ? [1, 1.5] : [1, 1.75]}
       camera={{ fov: 34, near: 0.1, far: 80, position: POSES[pose].pos }}
@@ -232,7 +227,7 @@ export default function TwinScene({ pose = "hero", explore = false, lang = "zh",
       <SimTick />
       <ManualClock />
       <CameraRig still={still} />
-      <Backdrop />
+      <Ground />
       <Lights shadows={low ? 1024 : 2048} />
       <LangCtx value={lang}>
         <Suspense fallback={null}>
@@ -242,7 +237,7 @@ export default function TwinScene({ pose = "hero", explore = false, lang = "zh",
           <Ready onReady={onReady} />
         </Suspense>
       </LangCtx>
-      {explore && <OrbitControls target={[0, 1.4, 0]} minDistance={2.2} maxDistance={12} minPolarAngle={0.35} maxPolarAngle={1.55} enablePan={false} enableDamping />}
+      {explore && <OrbitControls target={[0, 2.3, 0]} minDistance={3} maxDistance={16} minPolarAngle={0.35} maxPolarAngle={1.55} enablePan={false} enableDamping />}
       {hotspots.map((h) => (
         <Html key={h.id} position={h.at} center zIndexRange={[20, 10]}>
           <button className="twin-tag" onClick={() => onHotspot?.(h.id)}>

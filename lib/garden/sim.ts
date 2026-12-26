@@ -1,8 +1,8 @@
-import { EmotionReactor, HUMAN_EMOTIONS, type FlowerState, type HumanEmotion } from "./reactor";
+import { EmotionReactor, HUMAN_EMOTIONS, REACTOR_STEP_MS, type ActiveState, type FlowerState, type HumanEmotion } from "./reactor";
 import { EyeNode, FaceTrackNode, KaitNode, SueNode, SylvieNode, type OscArg, type VirtualNode } from "./nodes";
 import type { Device } from "../types";
 
-export type NodeId = "face_track_1" | "eye_anime_1" | "sue_1" | "F7OWER_kait" | "F7OWER_00";
+export type NodeId = "face_track_1" | "eye_anime_1" | "sue_1" | "F7OWER_kait" | "F7OWER_00" | "F7OWER_01";
 
 export interface OscMessage {
   id: number;
@@ -20,7 +20,8 @@ export const DEVICES: Device[] = [
   { name: "eye_anime_1", label: "Sentivora eyes", node_type: "eye_anime", ip: "192.168.4.11", port: 8888, source: "mdns", emotion_enabled: true },
   { name: "sue_1", label: "Luminroot Veil", node_type: "sue", ip: "192.168.4.12", port: 8888, source: "mdns", emotion_enabled: true },
   { name: "F7OWER_kait", label: "Velcryn Lure", node_type: "kait", ip: "192.168.4.13", port: 8888, source: "gateway_client", emotion_enabled: true },
-  { name: "F7OWER_00", label: "Pom-poms & gateway", node_type: "sylvie", ip: "192.168.4.1", port: 8888, source: "gateway_self", emotion_enabled: true },
+  { name: "F7OWER_00", label: "Sentivora petals A · gateway", node_type: "sylvie", ip: "192.168.4.1", port: 8888, source: "gateway_self", emotion_enabled: true },
+  { name: "F7OWER_01", label: "Sentivora petals B", node_type: "sylvie", ip: "192.168.4.2", port: 8888, source: "gateway_client", emotion_enabled: true },
 ];
 
 const KAIT_POOLS: Record<Exclude<FlowerState, "REST">, [string, OscArg[]][]> = {
@@ -53,7 +54,8 @@ export class GardenSim {
     eye_anime_1: new EyeNode(),
     sue_1: new SueNode(),
     F7OWER_kait: new KaitNode(),
-    F7OWER_00: new SylvieNode(),
+    F7OWER_00: new SylvieNode([0.82, 0.48]),
+    F7OWER_01: new SylvieNode([0.66, 0.9]),
   };
   readonly emotionTargets = new Set<string>(DEVICES.map((d) => d.name));
   log: OscMessage[] = [];
@@ -64,6 +66,11 @@ export class GardenSim {
   /** Expression scores as a classifier would report them. They sum to 1. */
   scores: Record<HumanEmotion, number> = GardenSim.neutralScores();
   inputSource: "pointer" | "webcam" = "pointer";
+
+  /** Counts reactor steps, so readouts can tick with them. */
+  steps = 0;
+  /** The last minute of pool levels, newest last. */
+  history: { at: number; scores: Record<ActiveState, number>; state: FlowerState; seen: HumanEmotion | null }[] = [];
 
   private heldEmotion: HumanEmotion | null = null;
   private heldUntil = 0;
@@ -89,7 +96,7 @@ export class GardenSim {
   }
 
   /** The visitor pulls a face for a few seconds, then relaxes. */
-  express(emotion: HumanEmotion, ms = 4500) {
+  express(emotion: HumanEmotion, ms = 6000) {
     this.heldEmotion = emotion;
     this.heldUntil = this.now + ms;
     this.lastPointer = this.now;
@@ -128,6 +135,17 @@ export class GardenSim {
     return handled;
   }
 
+  /** Hands a node to manual control: mood commands stop reaching it, as with the dashboard's override. */
+  hold(target: NodeId) {
+    this.emotionTargets.delete(target);
+  }
+
+  /** Gives a node back to the mood; the next step sends it the current state again. */
+  release(target: NodeId) {
+    this.emotionTargets.add(target);
+    this.lastSent.delete(target);
+  }
+
   get dominant(): [HumanEmotion, number] {
     return HUMAN_EMOTIONS.map((e) => [e, this.scores[e]] as [HumanEmotion, number]).reduce((a, b) => (b[1] > a[1] ? b : a));
   }
@@ -137,13 +155,20 @@ export class GardenSim {
     this.now += dt * 1000;
     if (this.inputSource === "pointer") this.simulateVisitor(dt);
 
+    // The pool moves in steps, as on the host: once per dashboard poll.
     if (this.now >= this.nextReactor) {
-      this.nextReactor = this.now + 100;
+      this.nextReactor = this.now + REACTOR_STEP_MS;
       const [emotion, confidence] = this.dominant;
       this.reactor.update(this.now, this.face ? { emotion, confidence } : null);
+      this.steps++;
+      this.history.push({ at: this.now, scores: { ...this.reactor.scores }, state: this.reactor.current, seen: this.face ? emotion : null });
+      if (this.history.length > 100) this.history.shift();
       this.dispatch();
     }
-    if (this.face) this.nodes.eye_anime_1.look(this.face.x * 2 - 1, this.face.y * 2 - 1);
+    if (this.face) {
+      this.nodes.eye_anime_1.look(this.face.x * 2 - 1, this.face.y * 2 - 1);
+      this.nodes.sue_1.look(this.face.x * 2 - 1, this.face.y * 2 - 1);
+    }
     for (const n of Object.values(this.nodes)) n.tick(dt, this.now);
   }
 
@@ -185,6 +210,7 @@ export class GardenSim {
       case "F7OWER_kait":
         return s === "REST" ? [["/stop", []]] : [KAIT_POOLS[s][Math.floor(Math.random() * 3)]];
       case "F7OWER_00":
+      case "F7OWER_01":
         return [["/preset", [{ BLOOM: 1, ALERT: 2, SOOTHE: 4, REST: 3 }[s]]]];
       case "eye_anime_1":
         return [["/mode", [{ BLOOM: 1, ALERT: 1, SOOTHE: 0, REST: 2 }[s]]]];
