@@ -33,9 +33,9 @@ const chain = (boxes: BoxData[]) =>
     </Fragment>
   ));
 
-function Fig({ fig, title, note, wide, children }: { fig: string; title: string; note?: string; wide?: boolean; children: ReactNode }) {
+function Fig({ fig, title, note, children }: { fig: string; title: string; note?: string; children: ReactNode }) {
   return (
-    <figure className="fig" data-wide={wide || undefined}>
+    <figure className="fig">
       <header>
         <span>{fig}</span>
         <h3>{title}</h3>
@@ -53,164 +53,176 @@ const Loop = () => (
 );
 
 /**
- * The design chapter: four figures redrawn from the flowcharts of the design phase,
- * then the three turns and the vocabulary that came with them. Drawn in HTML so the
- * boxes reflow on a phone and the text stays text.
+ * Four figures redrawn from the flowcharts of the design phase, and the vocabulary that
+ * came with them. Each sits at its own stage of the timeline. Drawn in HTML so the boxes
+ * reflow on a phone and the text stays text.
  */
-export function DesignSheet() {
+export function Legend() {
   const { t } = useLang();
-  const d = design;
   return (
-    <div className="sheet">
-      <header className="sheet-head">
-        <p className="kicker">{t(d.kicker)}</p>
-        <h2>{t(d.title)}</h2>
-        <p>{t(d.intro)}</p>
-        <p className="dg-legend">
-          <i className="dg-box" data-kind="ghost" aria-hidden />
-          {t(d.ghost)}
+    <p className="dg-legend">
+      <i className="dg-box" data-kind="ghost" aria-hidden />
+      {t(design.ghost)}
+    </p>
+  );
+}
+
+/** Fig. 1: the loop of the first sketch. */
+export function FigLoop() {
+  const { t } = useLang();
+  const d = design.loop;
+  return (
+    <Fig fig={t(d.fig)} title={t(d.title)} note={t(d.caption)}>
+      <div className="dg">
+        <div className="dg-row">{chain(d.steps)}</div>
+        <p className="dg-back">
+          <span>
+            <Loop />
+            {t(d.back)}
+          </span>
         </p>
-      </header>
+      </div>
+    </Fig>
+  );
+}
 
-      <div className="figs">
-        <Fig fig={t(d.loop.fig)} title={t(d.loop.title)} note={t(d.loop.caption)}>
-          <div className="dg">
-            <div className="dg-row">{chain(d.loop.steps)}</div>
-            <p className="dg-back">
-              <span>
-                <Loop />
-                {t(d.loop.back)}
-              </span>
-            </p>
+/** Fig. 2: the leaky pool as it was drawn in March. */
+export function FigEnergy() {
+  const { t } = useLang();
+  const d = design.energy;
+  return (
+    <Fig fig={t(d.fig)} title={t(d.title)} note={t(d.caption)}>
+      <div className="dg dg-energy">
+        <Box b={d.input} />
+        <To />
+        <Box b={d.add} />
+        <To />
+        <Box b={d.pool} className="dg-pool" />
+        <To className="dg-out" />
+        <Box b={d.out} className="dg-outbox" />
+        <To className="dg-leak-to" />
+        <Box b={d.leak} className="dg-leak" />
+      </div>
+    </Fig>
+  );
+}
+
+/** Fig. 3: fast and slow brain, with the branches that were never built dashed. */
+export function FigDraft() {
+  const { t } = useLang();
+  const d = design.draft;
+  return (
+    <Fig fig={t(d.fig)} title={t(d.title)} note={t(d.caption)}>
+      <div className="dg dg-col">
+        <div className="dg-pair">
+          <div className="dg-group" data-kind="ghost">
+            <header>{t(d.slow)}</header>
+            <div className="dg-col">{chain(d.slowBoxes)}</div>
           </div>
-        </Fig>
-
-        <Fig fig={t(d.energy.fig)} title={t(d.energy.title)} note={t(d.energy.caption)}>
-          <div className="dg dg-energy">
-            <Box b={d.energy.input} />
-            <To />
-            <Box b={d.energy.add} />
-            <To />
-            <Box b={d.energy.pool} className="dg-pool" />
-            <To className="dg-out" />
-            <Box b={d.energy.out} className="dg-outbox" />
-            <To className="dg-leak-to" />
-            <Box b={d.energy.leak} className="dg-leak" />
-          </div>
-        </Fig>
-
-        <Fig fig={t(d.draft.fig)} title={t(d.draft.title)} note={t(d.draft.caption)}>
-          <div className="dg dg-col">
-            <div className="dg-pair">
-              <div className="dg-group" data-kind="ghost">
-                <header>{t(d.draft.slow)}</header>
-                <div className="dg-col">{chain(d.draft.slowBoxes)}</div>
-              </div>
-              <div className="dg-group">
-                <header>{t(d.draft.fast)}</header>
-                <div className="dg-col">
-                  {chain(d.draft.fastBoxes)}
-                  <To />
-                  <div className="dg-split">
-                    {d.draft.fastSide.map((b, i) => (
-                      <Box b={b} key={i} />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <i className="dg-join" aria-hidden />
-            {chain([d.draft.arbiter, d.draft.lan, d.draft.nodes])}
-          </div>
-        </Fig>
-
-        <Fig fig={t(d.built.fig)} title={t(d.built.title)}>
-          <div className="dg dg-col">
-            <div className="dg-row dg-keep">
-              <Box b={d.built.visitor} />
+          <div className="dg-group">
+            <header>{t(d.fast)}</header>
+            <div className="dg-col">
+              {chain(d.fastBoxes)}
               <To />
-              <Box b={d.built.camera} />
-            </div>
-            <To />
-            <div className="dg-group">
-              <header>{t(d.built.host)}</header>
-              {d.built.lanes.map((lane, i) => (
-                <div className="dg-lane" key={i}>
-                  <span>{t(lane.name)}</span>
-                  <div className="dg-row">
-                    {lane.boxes.map((b, k) => (
-                      <Fragment key={k}>
-                        {k > 0 && <To />}
-                        <Box b={b} wide={lane.boxes.length === 1} />
-                      </Fragment>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              <To />
-              <Box b={d.built.arbiter} wide />
-            </div>
-            <To label={t(d.built.wire)} />
-            <div className="dg-group">
-              <header>{t(d.built.nodesTitle)}</header>
-              <div className="dg-nodes">
-                {d.built.nodes.map((b, i) => (
+              <div className="dg-split">
+                {d.fastSide.map((b, i) => (
                   <Box b={b} key={i} />
                 ))}
-                {d.built.species.map(([name, n]) => (
-                  <em key={name} style={{ gridColumn: `span ${n}` }}>{name}</em>
+              </div>
+            </div>
+          </div>
+        </div>
+        <i className="dg-join" aria-hidden />
+        {chain([d.arbiter, d.lan, d.nodes])}
+      </div>
+    </Fig>
+  );
+}
+
+/** Fig. 4: what ran at the show, drawn from the code. */
+export function FigBuilt() {
+  const { t } = useLang();
+  const d = design.built;
+  return (
+    <Fig fig={t(d.fig)} title={t(d.title)}>
+      <div className="dg dg-col">
+        <div className="dg-row dg-keep">
+          <Box b={d.visitor} />
+          <To />
+          <Box b={d.camera} />
+        </div>
+        <To />
+        <div className="dg-group">
+          <header>{t(d.host)}</header>
+          {d.lanes.map((lane, i) => (
+            <div className="dg-lane" key={i}>
+              <span>{t(lane.name)}</span>
+              <div className="dg-row">
+                {lane.boxes.map((b, k) => (
+                  <Fragment key={k}>
+                    {k > 0 && <To />}
+                    <Box b={b} wide={lane.boxes.length === 1} />
+                  </Fragment>
                 ))}
               </div>
             </div>
-            <p className="dg-back dg-back-plain">
-              <span>
-                <Loop />
-                {t(d.built.loop)}
-              </span>
-            </p>
-          </div>
-        </Fig>
-      </div>
-
-      <section className="turns">
-        <h3>{t(d.turns.title)}</h3>
-        <ol>
-          {d.turns.list.map((x, i) => (
-            <li key={i} data-kept={i === d.turns.list.length - 1 || undefined}>
-              <b>{i + 1}</b>
-              <strong>{t(x.name)}</strong>
-              <p>{t(x.text)}</p>
-            </li>
           ))}
-        </ol>
-      </section>
-
-      <section className="ideas">
-        <h3>{t(d.ideas.title)}</h3>
-        <p>{t(d.ideas.intro)}</p>
-        <table>
-          <thead>
-            <tr>
-              {t({ zh: d.ideas.head.zh.join("|"), en: d.ideas.head.en.join("|") }).split("|").map((h) => (
-                <th key={h} scope="col">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {d.ideas.rows.map((r, i) => (
-              <tr key={i}>
-                <th scope="row">{t(r.name)}</th>
-                <td>{t(r.quote)}</td>
-                <td>{t(r.built)}</td>
-              </tr>
+          <To />
+          <Box b={d.arbiter} wide />
+        </div>
+        <To label={t(d.wire)} />
+        <div className="dg-group">
+          <header>{t(d.nodesTitle)}</header>
+          <div className="dg-nodes">
+            {d.nodes.map((b, i) => (
+              <Box b={b} key={i} />
             ))}
-          </tbody>
-        </table>
-        <aside>
-          <h4>{t(d.ideas.after.title)}</h4>
-          <p>{t(d.ideas.after.body)}</p>
-        </aside>
-      </section>
+            {d.species.map(([name, n]) => (
+              <em key={name} style={{ gridColumn: `span ${n}` }}>{name}</em>
+            ))}
+          </div>
+        </div>
+        <p className="dg-back dg-back-plain">
+          <span>
+            <Loop />
+            {t(d.loop)}
+          </span>
+        </p>
+      </div>
+    </Fig>
+  );
+}
+
+/** The cybernetics of the design notes against what was built, and the readings made afterwards. */
+export function Ideas() {
+  const { t, lang } = useLang();
+  const d = design.ideas;
+  return (
+    <div className="ideas">
+      <h2>{t(d.title)}</h2>
+      <p>{t(d.intro)}</p>
+      <table>
+        <thead>
+          <tr>
+            {d.head[lang].map((h) => (
+              <th key={h} scope="col">{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {d.rows.map((r, i) => (
+            <tr key={i}>
+              <th scope="row">{t(r.name)}</th>
+              <td data-h={d.head[lang][1]}>{t(r.quote)}</td>
+              <td data-h={d.head[lang][2]}>{t(r.built)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <aside>
+        <h4>{t(d.after.title)}</h4>
+        <p>{t(d.after.body)}</p>
+      </aside>
     </div>
   );
 }

@@ -317,8 +317,8 @@ export class KaitNode implements VirtualNode {
 }
 
 /**
- * sylvie_main.ino: two DC motors and two RGB LEDs. Each motor opens and closes one
- * Sentivora flower through a gear train: forward opens, reverse closes.
+ * sylvie_main.ino: two DC motors and two RGB LEDs. At the show each motor opened and closed
+ * two Sentivora flowers, paired crosswise, through gears: forward opens, reverse closes.
  */
 export class SylvieNode implements VirtualNode {
   /** Full travel at full duty. The first sketch ran a motor for three seconds to open or close a flower. */
@@ -329,7 +329,7 @@ export class SylvieNode implements VirtualNode {
     [0, 0, 0],
   ];
   preset = 3;
-  /** How far each flower stands open, 0..1. */
+  /** How far each motor's pair of flowers stands open, 0..1. */
   open: [number, number];
   private nextTwitch = 0;
   private nextBlink = 0;

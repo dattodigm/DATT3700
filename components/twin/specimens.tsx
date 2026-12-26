@@ -6,12 +6,12 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { getSim } from "@/lib/garden/sim";
 import { petalGeometry, ribbonTube } from "./geometry";
-import { MossCap, Plinth } from "./dress";
-import { between, Board, GearMotor, gearGeometry, Hub, M, Neck, Part, pearl, rod, Servo, SpecCtx, tint, Turntable, V, Wire, type WireColour } from "./kit";
+import { Crate, MossCap, Plinth } from "./dress";
+import { between, GearMotor, gearGeometry, Hub, M, Neck, Part, pearl, rod, Servo, SpecCtx, tint, Turntable, V, Wire, type WireColour, type Words } from "./kit";
 import { breeze, Spring } from "./motion";
 import { drawEye, rng } from "./textures";
 import { drawLotusEye } from "@/lib/garden/lotus-eye";
-import { BOXES, PLACES, POSES, reached, risen, view, type Pose, type SpecId } from "./view";
+import { ARRIVES, lifted, PLACES, POSES, reached, view, type Pose, type SpecId } from "./view";
 
 const deg = THREE.MathUtils.degToRad;
 type V3 = [number, number, number];
@@ -20,33 +20,50 @@ type V3 = [number, number, number];
 let mossDensity = 1;
 export const setMossDensity = (d: number) => void (mossDensity = d);
 
-/** Places a specimen, grows it in the timeline, moves it aside while another one is on show and lifts it onto its plinth. */
-function Specimen({ id, stage, radius, children }: { id: SpecId; stage: number; radius: number; children: ReactNode }) {
+/**
+ * Places a specimen, grows it in the timeline, moves it aside while another one is on show
+ * and lifts it onto its plinth. Its boards live in the box underneath: `boards` says how
+ * many, and what the drawing calls them when the box is cut open.
+ */
+function Specimen({ id, radius, boards, children }: { id: SpecId; radius: number; boards: { count: number; tag: string; name: Words; side?: "l" | "r" }; children: ReactNode }) {
   const g = useRef<THREE.Group>(null);
+  const grow = useRef<THREE.Group>(null);
   const lift = useRef<THREE.Group>(null);
   const dir = useRef(id === "luminroot" ? -1 : 1);
   useFrame(() => {
-    if (!g.current || !lift.current) return;
+    if (!g.current || !grow.current || !lift.current) return;
     const focus: Pose = view.mix > 0.5 ? POSES[view.to] : POSES[view.from];
     if (focus.focus && focus.focus !== id) dir.current = PLACES[id][0] < PLACES[focus.focus][0] ? -1 : 1;
     const a = view.aside[id];
     g.current.position.x = PLACES[id][0] + dir.current * 11 * a * a;
     g.current.visible = a < 0.98;
-    g.current.scale.setScalar(Math.max(0.001, reached(stage)));
-    lift.current.position.y = BOXES[id].h * risen();
+    grow.current.scale.setScalar(Math.max(0.001, reached(ARRIVES[id])));
+    lift.current.position.y = lifted(id);
   });
   return (
     <SpecCtx value={id}>
       <group ref={g} position={PLACES[id]}>
-        <Turntable radius={radius} />
-        <Plinth id={id} />
-        <group ref={lift}>
-          {children}
-          <MossCap id={id} density={mossDensity} />
+        {/* The drafting circle is on the floor before anything is built. */}
+        <Turntable radius={radius} part="lines" />
+        <group ref={grow}>
+          <Turntable radius={radius} part="shadow" />
+          <Plinth id={id} />
+          <Crate id={id} {...boards} />
+          <group ref={lift}>
+            {children}
+            <MossCap id={id} density={mossDensity} />
+          </group>
         </group>
       </group>
     </SpecCtx>
   );
+}
+
+/** Something that joins the timeline at a later stage than the specimen it belongs to. */
+function Arrives({ stage, children }: { stage: number; children: ReactNode }) {
+  const g = useRef<THREE.Group>(null);
+  useFrame(() => g.current?.scale.setScalar(Math.max(0.001, reached(stage))));
+  return <group ref={g}>{children}</group>;
 }
 
 /* ---------------------------------------------------------------- Sentivora Bloom */
@@ -83,17 +100,25 @@ interface Bloom {
   eye: boolean;
   /** Petal colour from base to tip. */
   paint: [number, string][];
-  wire: WireColour;
-  /** The Sylvie board and motor channel that opens and closes this flower. */
-  drive: ["F7OWER_00" | "F7OWER_01", 0 | 1];
+  /** Which of the two DC motors opens and closes this flower. */
+  drive: 0 | 1;
 }
 
-/** flower1..flower4 of the face tracking node. The last one is the one taken apart. */
+/**
+ * flower1..flower4 of the face tracking node. The last one is the one taken apart, and the first to be built.
+ * Two DC motors work the four of them, two flowers each, paired crosswise: upper left with lower right, upper right with lower left.
+ */
 const BLOOMS: Bloom[] = [
-  { id: 0, at: [-0.62, 2.3, -0.3], scale: 0.8, eye: false, wire: "white", drive: ["F7OWER_00", 0], paint: [[0, "#ffffff"], [0.35, "#cfe0ff"], [0.75, "#3f6cf5"], [1, "#1a2fb0"]] },
-  { id: 1, at: [0.66, 2.08, -0.36], scale: 0.84, eye: false, wire: "yellow", drive: ["F7OWER_00", 1], paint: [[0, "#ffffff"], [0.3, "#fff1c4"], [0.7, "#ffb640"], [1, "#e0661a"]] },
-  { id: 2, at: [-0.36, 1.42, 0.2], scale: 0.94, eye: true, wire: "red", drive: ["F7OWER_01", 0], paint: [[0, "#ffd9cf"], [0.18, "#ff5a3c"], [0.6, "#e01f2d"], [1, "#8e0c22"]] },
-  { id: 3, at: [0.46, 1.26, 0.32], scale: 1, eye: true, wire: "green", drive: ["F7OWER_01", 1], paint: [[0, "#ffffff"], [0.55, "#fff3f4"], [0.82, "#ffc3d2"], [1, "#f0668f"]] },
+  { id: 0, at: [-0.62, 2.3, -0.3], scale: 0.8, eye: false, drive: 0, paint: [[0, "#ffffff"], [0.35, "#cfe0ff"], [0.75, "#3f6cf5"], [1, "#1a2fb0"]] },
+  { id: 1, at: [0.66, 2.08, -0.36], scale: 0.84, eye: false, drive: 1, paint: [[0, "#ffffff"], [0.3, "#fff1c4"], [0.7, "#ffb640"], [1, "#e0661a"]] },
+  { id: 2, at: [-0.36, 1.42, 0.2], scale: 0.94, eye: true, drive: 1, paint: [[0, "#ffd9cf"], [0.18, "#ff5a3c"], [0.6, "#e01f2d"], [1, "#8e0c22"]] },
+  { id: 3, at: [0.46, 1.26, 0.32], scale: 1, eye: true, drive: 0, paint: [[0, "#ffffff"], [0.55, "#fff3f4"], [0.82, "#ffc3d2"], [1, "#f0668f"]] },
+];
+
+/** Where the two motors stand on the foot, and the colour of the lines they pull. */
+const DRIVES: { at: V3; line: WireColour }[] = [
+  { at: [-0.15, 0.14, 0.3], line: "yellow" },
+  { at: [0.15, 0.14, 0.3], line: "green" },
 ];
 
 let bladeGeo: THREE.BufferGeometry | null = null;
@@ -109,18 +134,20 @@ const boltRing = () =>
     }),
   )!);
 
-/** The gear pair behind every Sentivora flower: a small pinion on the motor turns the ring that works the petals. */
+/** The gear pair behind every Sentivora flower: a small pinion turns the ring that works the petals. */
 const RING = { r: 0.126, teeth: 34 };
 const PINION = { r: 0.034, teeth: 9 };
-const MOTOR_AT = -Math.PI / 3;
+const PINION_AT = -Math.PI / 3;
 let ringGeo: THREE.BufferGeometry | null = null;
 let pinionGeo: THREE.BufferGeometry | null = null;
+let driveGeo: THREE.BufferGeometry | null = null;
 
 function SentivoraHead({ bloom, eyeTex }: { bloom: Bloom; eyeTex: THREE.Texture }) {
   const head = useRef<THREE.Group>(null);
   const pitch = useRef<THREE.Group>(null);
   const ring = useRef<THREE.Mesh>(null);
   const pinion = useRef<THREE.Mesh>(null);
+  const screen = useRef<THREE.MeshBasicMaterial>(null);
   const petals = useRef<(THREE.Group | null)[]>([]);
   // Only the last bloom comes apart, so the cluster stays readable.
   const x = bloom.id === 3 ? 1 : 0;
@@ -159,10 +186,11 @@ function SentivoraHead({ bloom, eyeTex }: { bloom: Bloom; eyeTex: THREE.Texture 
     const tilt = THREE.MathUtils.lerp(parts.pitch.step((n.tilt[bloom.id] - 130) * 0.9 - 10, dt), -4, still);
     head.current.rotation.y = deg(yaw);
     pitch.current.rotation.x = deg(tilt);
-    // The DC motor of a Sylvie board opens and closes the flower through the gear pair.
-    const open = THREE.MathUtils.lerp(sim.nodes[bloom.drive[0]].open[bloom.drive[1]], 0.9, still);
+    // One of the two DC motors opens and closes this flower, and its partner, through gears.
+    const open = THREE.MathUtils.lerp(sim.nodes.F7OWER_00.open[bloom.drive], 0.9, still);
     if (ring.current) ring.current.rotation.y = open * 1.9;
     if (pinion.current) pinion.current.rotation.y = -open * 1.9 * (RING.teeth / PINION.teeth);
+    screen.current?.color.setScalar(view.eyes);
     const shiver = sim.reactor.current === "ALERT" ? 0.02 : 0;
     parts.list.forEach((p, i) => {
       const g = petals.current[i];
@@ -175,8 +203,8 @@ function SentivoraHead({ bloom, eyeTex }: { bloom: Bloom; eyeTex: THREE.Texture 
     });
   });
 
-  const mx = Math.cos(MOTOR_AT) * (RING.r + PINION.r - 0.012);
-  const my = Math.sin(MOTOR_AT) * (RING.r + PINION.r - 0.012);
+  const mx = Math.cos(PINION_AT) * (RING.r + PINION.r - 0.012);
+  const my = Math.sin(PINION_AT) * (RING.r + PINION.r - 0.012);
   return (
     <group position={bloom.at}>
       <Part off={[0.06 * x, -0.62 * x, 0]} order={5} name={x ? { zh: "水平舵机", en: "Pan servo" } : undefined} tag="05" pin={[0.12, -0.36, -0.2]}>
@@ -218,11 +246,14 @@ function SentivoraHead({ bloom, eyeTex }: { bloom: Bloom; eyeTex: THREE.Texture 
                 <mesh ref={ring} geometry={(ringGeo ??= gearGeometry(RING.r, RING.teeth, 0.018, 0.074))} material={M.gold} castShadow />
               </group>
             </Part>
-            <Part off={[0.07 * x, -0.1 * x, 0.24 * x]} order={2.4} name={x ? { zh: "直流电机 · 齿轮开合", en: "DC motor · gears open the petals" } : undefined} tag="03" pin={[mx + 0.05, my - 0.02, -0.06]}>
-              <GearMotor position={[mx, my, -0.03]} />
+            {/* Pinion: the end of the line that comes up from a motor at the foot */}
+            <Part off={[0.07 * x, -0.1 * x, 0.24 * x]} order={2.4}>
               <group position={[mx, my, 0.014]} rotation={[Math.PI / 2, 0, 0]}>
                 <mesh ref={pinion} geometry={(pinionGeo ??= gearGeometry(PINION.r, PINION.teeth, 0.022, 0.008))} material={M.steel} castShadow />
               </group>
+              <mesh position={[mx, my, -0.03]} rotation={[Math.PI / 2, 0, 0]} material={M.gun}>
+                <cylinderGeometry args={[0.012, 0.016, 0.07, 12]} />
+              </mesh>
             </Part>
             <Part off={[0, 0, 0.52 * x]} order={1} name={x ? { zh: "树脂花瓣", en: "Resin petals" } : undefined} tag="02" pin={[0.24, 0.42, 0.05]}>
               <group position={[0, 0, 0.055]}>
@@ -251,7 +282,7 @@ function SentivoraHead({ bloom, eyeTex }: { bloom: Bloom; eyeTex: THREE.Texture 
                 <Part off={[0, 0, 1.24 * x]} order={0.3} name={x ? { zh: "圆形屏幕", en: "Round display" } : undefined} tag="01" pin={[0.1, 0.04, 0.13]}>
                   <mesh position={[0, 0, 0.127]}>
                     <circleGeometry args={[0.106, 56]} />
-                    <meshBasicMaterial map={eyeTex} toneMapped={false} />
+                    <meshBasicMaterial ref={screen} map={eyeTex} toneMapped={false} />
                   </mesh>
                   <mesh position={[0, 0, 0.12]} rotation={[Math.PI / 2, 0, 0]} material={M.pcb}>
                     <cylinderGeometry args={[0.108, 0.108, 0.01, 40]} />
@@ -274,7 +305,7 @@ function SentivoraHead({ bloom, eyeTex }: { bloom: Bloom; eyeTex: THREE.Texture 
   );
 }
 
-/** Fibre stamens with lit tips, in place of pollen. They take the colour of the Sylvie board's LED when it is on. */
+/** Fibre stamens with lit tips, in place of pollen. They take the colour of the motor board's LED when it is on. */
 function Stamens({ seed, drive }: { seed: number; drive: Bloom["drive"] }) {
   const { stalks, tips, mat } = useMemo(() => {
     const r = rng(seed + 400);
@@ -294,7 +325,7 @@ function Stamens({ seed, drive }: { seed: number; drive: Bloom["drive"] }) {
   }, [seed]);
   const tmp = useMemo(() => new THREE.Color(), []);
   useFrame((_, dt) => {
-    const [r, g, b] = getSim().nodes[drive[0]].led[drive[1]];
+    const [r, g, b] = getSim().nodes.F7OWER_00.led[drive];
     const on = r + g + b > 0;
     tmp.setRGB(on ? r / 255 : 1, on ? g / 255 : 0.82, on ? b / 255 : 0.29);
     mat.emissive.lerp(tmp, Math.min(1, dt * 8));
@@ -328,7 +359,7 @@ function Tracker() {
     tmp.p.set(sim.face.x * 2 - 1, 1 - sim.face.y * 2, 0.5).unproject(camera);
     tmp.d.copy(tmp.p).sub(camera.position).normalize();
     tmp.p.copy(camera.position).addScaledVector(tmp.d, Math.min(3.4, camera.position.z * 0.5));
-    const up = BOXES.sentivora.h * risen();
+    const up = lifted("sentivora");
     for (const b of BLOOMS) {
       const dx = tmp.p.x - b.at[0] - PLACES.sentivora[0];
       const dy = tmp.p.y - b.at[1] - up;
@@ -341,6 +372,32 @@ function Tracker() {
   return null;
 }
 
+/** The two geared DC motors at the foot of the cluster. Each one opens and closes two flowers. */
+function PetalDrive() {
+  const gears = useRef<(THREE.Mesh | null)[]>([]);
+  useFrame(() => {
+    const open = getSim().nodes.F7OWER_00.open;
+    gears.current.forEach((g, i) => {
+      if (g) g.rotation.y = open[i] * 11 * (i ? -1 : 1);
+    });
+  });
+  return (
+    <Part off={[0.46, -0.02, 0.8]} order={5.5} name={{ zh: "直流电机 ×2 · 各带两朵花，交叉成对", en: "2 DC motors · two flowers each, crosswise" }} tag="03" pin={[0.23, 0.3, 0.3]}>
+      {DRIVES.map((d, i) => (
+        <group key={i} position={d.at}>
+          <mesh position={[0, 0.012, 0]} material={M.gun}>
+            <cylinderGeometry args={[0.05, 0.056, 0.03, 24]} />
+          </mesh>
+          <group position={[0, 0.2, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={1.2}>
+            <GearMotor />
+          </group>
+          <mesh ref={(el) => void (gears.current[i] = el)} geometry={(driveGeo ??= gearGeometry(0.058, 14, 0.02, 0.01))} position={[0, 0.262, 0]} material={M.gold} castShadow />
+        </group>
+      ))}
+    </Part>
+  );
+}
+
 export function SentivoraBloom() {
   const eyeTex = useEyeTexture();
   const necks = useMemo(
@@ -348,27 +405,30 @@ export function SentivoraBloom() {
       BLOOMS.map((b) => {
         const pts = [V(b.at[0] * 0.42, 0.13, b.at[2] * 0.4 - 0.1), V(b.at[0] * 0.5, b.at[1] * 0.42, b.at[2] - 0.62), V(b.at[0], b.at[1] - 0.78, b.at[2] - 0.34), V(b.at[0], b.at[1] - 0.47, b.at[2] - 0.2)];
         const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5);
-        // A cable winds loosely up each arm from the board.
-        const wire = [V(0.08 - b.id * 0.05, 0.2, 0.36), ...Array.from({ length: 9 }, (_, i) => curve.getPointAt(0.06 + i * 0.115).add(V(Math.cos(i * 2.2 + b.id) * 0.045, 0, Math.sin(i * 2.2 + b.id) * 0.045))), V(b.at[0] + 0.1, b.at[1] - 0.42, b.at[2] - 0.14)];
+        // The line from this flower's motor winds loosely up the arm to the gears behind the petals.
+        const d = DRIVES[b.drive].at;
+        const line = [V(d[0], d[1] + 0.275, d[2]), V(d[0] * 0.5 + pts[0].x * 0.5, 0.36, d[2] * 0.45 + pts[0].z * 0.55), ...Array.from({ length: 8 }, (_, i) => curve.getPointAt(0.17 + i * 0.116).add(V(Math.cos(i * 2.2 + b.id) * 0.045, 0, Math.sin(i * 2.2 + b.id) * 0.045))), V(b.at[0] + 0.1, b.at[1] - 0.42, b.at[2] - 0.14)];
         const slack = [V(b.at[0] - 0.24, b.at[1] - 0.1, b.at[2] - 0.26), V(b.at[0] - 0.3, b.at[1] - 0.4, b.at[2] - 0.3), V(b.at[0] - 0.14, b.at[1] - 0.62, b.at[2] - 0.34), V(b.at[0] - 0.02, b.at[1] - 0.56, b.at[2] - 0.3)];
-        return { pts, wire, slack };
+        return { pts, line, slack };
       }),
     [],
   );
   return (
-    <Specimen id="sentivora" stage={1} radius={1.02}>
+    <Specimen id="sentivora" radius={1.02} boards={{ count: 3, tag: "06", name: { zh: "ESP32 · 藏在木箱底座里", en: "ESP32 · hidden in the box base" } }}>
       <Tracker />
       <Hub />
-      <Part at={[0, 0.3, 0.37]} off={[0.5, -0.02, 1.0]} order={6} name={{ zh: "ESP32 · 舵机与电机各有节点", en: "ESP32 · servo and motor nodes" }} tag="06" pin={[0.14, 0.05, 0]}>
-        <Board rotation={[-0.5, 0, Math.PI / 2]} scale={0.8} />
-      </Part>
+      {/* The pair of motors belongs to the base that carries all four flowers. */}
+      <Arrives stage={2}>
+        <PetalDrive />
+      </Arrives>
       {BLOOMS.map((b, i) => (
-        <group key={b.id}>
+        // The story starts with one flower that follows you. The other three come with the eight-servo base.
+        <Arrives key={b.id} stage={b.id === 3 ? 1 : 2}>
           <Neck pts={necks[i].pts} />
-          <Wire pts={necks[i].wire} colour={b.wire} phase={i * 0.23} />
+          <Wire pts={necks[i].line} colour={DRIVES[b.drive].line} phase={i * 0.23} />
           <Wire pts={necks[i].slack} colour="black" radius={0.006} phase={i * 0.4 + 0.5} />
           <SentivoraHead bloom={b} eyeTex={eyeTex} />
-        </group>
+        </Arrives>
       ))}
     </Specimen>
   );
@@ -398,10 +458,11 @@ const LOTUS_RIG = {
   tab: 0.07,
   hinge: { r: 0.15, y: 1.34 },
   lug: 0.105,
-  eye: [0, 1.74, 0.02] as V3,
+  /** The round display lies on the soil at the foot of the flower, not in its heart. */
+  eye: [-0.15, 0.235, 0.21] as V3,
 };
 
-/** The round GC9A01 in the heart of the lotus. Only the patch around the eye is redrawn, as in the firmware. */
+/** The lotus's round GC9A01. Only the patch around the eye is redrawn, as in the firmware. */
 function useLotusEye() {
   const tex = useMemo(() => {
     const c = document.createElement("canvas");
@@ -447,9 +508,11 @@ export function LuminrootVeil() {
       list: [...whorl(5, false), ...whorl(5, true)],
       mat: pearl("#5a78ff"),
       screen: new THREE.MeshBasicMaterial({ map: eyeTex, toneMapped: false }),
+      bud: new THREE.MeshStandardMaterial({ color: "#eef3ff", roughness: 0.5, emissive: "#8fb4ff", emissiveIntensity: 0.3 }),
+      // Both leads go down through the soil to the board in the box.
       wires: [
-        [V(-0.2, 0.3, 0.2), V(0.02, 0.2, 0.3), V(0.3, 0.26, 0.12), V(0.34, 0.4, -0.1), V(0.3, 0.5, -0.16)],
-        [V(-0.3, 0.3, 0.16), V(-0.2, 0.5, -0.02), V(-0.06, 0.8, -0.05), V(-0.035, 1.1, -0.03), V(-0.03, 1.5, -0.03), V(-0.02, 1.7, -0.04)],
+        [V(0.215, 0.41, -0.2), V(0.27, 0.32, -0.22), V(0.25, 0.24, -0.16), V(0.17, 0.18, -0.12)],
+        [V(-0.21, 0.225, 0.11), V(-0.25, 0.255, 0.04), V(-0.17, 0.19, -0.03)],
       ],
       servo: new Spring(28, 3.2, 1),
       a: new THREE.Vector3(),
@@ -485,14 +548,16 @@ export function LuminrootVeil() {
     // "Glows softly in darkness", and goes dark when it seals shut.
     const glow = sum * (0.85 + Math.sin(t * 1.1) * 0.15);
     parts.mat.emissiveIntensity = 0.03 + glow * 0.14;
+    parts.bud.emissiveIntensity = 0.2 + glow * 1.3;
     if (lamp.current) lamp.current.intensity = glow * 0.8;
+    parts.screen.color.setScalar(view.eyes);
   });
 
   const R = LOTUS_RIG;
   const rodLength = R.runner - R.pivot.y;
   return (
-    <Specimen id="luminroot" stage={4} radius={0.92}>
-      <Hub scale={0.84} />
+    <Specimen id="luminroot" radius={0.92} boards={{ count: 1, tag: "05", side: "l", name: { zh: "ESP32 · 藏在木箱底座里", en: "ESP32 · hidden in the box base" } }}>
+      <Hub scale={0.95} soil />
       {/* A slim fixed stem carries the flower; everything that moves runs beside it */}
       <mesh position={[0, 0.66, 0]} material={M.chrome} castShadow>
         <cylinderGeometry args={[0.018, 0.022, 1.08, 20]} />
@@ -507,11 +572,8 @@ export function LuminrootVeil() {
           </mesh>
         </group>
       ))}
-      <Part at={[-0.25, 0.32, 0.18]} off={[-0.28, -0.06, 0.95]} order={6} name={{ zh: "ESP32 · 舵机和屏幕共用", en: "ESP32 · servo and display" }} tag="05" side="l" pin={[-0.14, 0.05, 0]}>
-        <Board rotation={[-0.45, 0.5, Math.PI / 2]} scale={0.74} />
-      </Part>
       <Wire pts={parts.wires[0]} colour="yellow" phase={0.1} />
-      <Wire pts={parts.wires[1]} colour="white" phase={0.6} />
+      <Wire pts={parts.wires[1]} colour="white" radius={0.006} phase={0.6} />
       <Part off={[0.62, -0.02, 0.3]} order={5} name={{ zh: "舵机 · 竖直安装", en: "Servo · mounted upright" }} tag="04" pin={[0.36, 0.52, -0.1]}>
         {/* A spine behind the servo, tied to the stem by two arms */}
         <mesh position={[R.servo[0], 0.43, -0.262]} material={M.chrome} castShadow>
@@ -585,11 +647,19 @@ export function LuminrootVeil() {
         </mesh>
         <mesh geometry={boltRing()} position={[0, 1.39, 0]} rotation={[Math.PI / 2, 0, 0]} scale={1.95} material={M.gun} />
       </Part>
-      <Part off={[0, 1.02, 0.55]} order={2} name={{ zh: "圆形屏幕 · GC9A01，只重画眼睛那一块", en: "Round display · GC9A01, only the eye is redrawn" }} tag="02" pin={[0.13, 1.76, 0.06]}>
-        <mesh position={[0, 1.46, 0]} material={M.gun}>
-          <cylinderGeometry args={[0.02, 0.03, 0.52, 16]} />
+      {/* The heart of the flower: a bud that glows while the petals are open */}
+      <Part off={[0, 1.0, 0]} order={2}>
+        <mesh position={[0, 1.36, 0]} material={M.gun}>
+          <cylinderGeometry args={[0.014, 0.022, 0.2, 14]} />
         </mesh>
-        <group position={R.eye} rotation={[-0.62, 0, 0]}>
+        <mesh position={[0, 1.49, 0]} scale={[1, 1.25, 1]} material={parts.bud}>
+          <sphereGeometry args={[0.05, 24, 16]} />
+        </mesh>
+        <pointLight ref={lamp} position={[0, 1.62, 0]} color="#9fc4ff" distance={2.2} />
+      </Part>
+      {/* The eye is not in the flower: it lies on the soil at its foot and looks up at the visitor. */}
+      <Part off={[-0.52, 0.05, 0.62]} order={5} name={{ zh: "圆形屏幕 · 在花脚下的土壤上", en: "Round display · on the soil at its foot" }} tag="02" side="l" pin={[R.eye[0] - 0.09, R.eye[1] + 0.02, R.eye[2] + 0.02]}>
+        <group position={R.eye} rotation={[-1.02, -0.3, 0]} scale={0.94}>
           <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.016]} material={M.gun} castShadow>
             <cylinderGeometry args={[0.118, 0.106, 0.034, 40]} />
           </mesh>
@@ -599,7 +669,6 @@ export function LuminrootVeil() {
           <mesh position={[0, 0, 0.004]} material={parts.screen}>
             <circleGeometry args={[0.105, 48]} />
           </mesh>
-          <pointLight ref={lamp} position={[0, 0, 0.3]} color="#9fc4ff" distance={2.2} />
         </group>
       </Part>
       <Part off={[0, 1.5, 0]} order={0} name={{ zh: "花瓣 · 花尖泛蓝", en: "Petals · tipped in blue" }} tag="01" pin={[0.55, 1.75, 0.3]}>
@@ -676,9 +745,10 @@ export function VelcrynLure() {
       mat: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.04, iridescence: 0.5, iridescenceIOR: 1.8 }),
       gear: gearGeometry(0.24, 36, 0.03),
       pinion: gearGeometry(0.075, 11, 0.034, 0.02),
+      // The motor's two leads drop through the foot to the board in the box.
       wires: [
-        [V(0.1, 0.24, 0.34), V(0.26, 0.3, 0.2), V(0.24, 0.4, 0.04), V(0.13, 0.48, 0.02)],
-        [V(-0.08, 0.24, 0.34), V(-0.24, 0.32, 0.18), V(-0.2, 0.44, 0.02), V(-0.11, 0.5, -0.02)],
+        [V(0.12, 0.48, 0.012), V(0.2, 0.42, 0.07), V(0.21, 0.27, 0.11), V(0.15, 0.13, 0.13)],
+        [V(-0.12, 0.48, 0.012), V(-0.2, 0.42, 0.07), V(-0.21, 0.27, 0.11), V(-0.15, 0.13, 0.13)],
       ],
     };
   }, []);
@@ -703,11 +773,8 @@ export function VelcrynLure() {
   });
 
   return (
-    <Specimen id="velcryn" stage={2} radius={0.98}>
+    <Specimen id="velcryn" radius={0.98} boards={{ count: 1, tag: "04", side: "l", name: { zh: "ESP32 · 藏在木箱底座里", en: "ESP32 · hidden in the box base" } }}>
       <Hub scale={0.9} />
-      <Part at={[0, 0.3, 0.38]} off={[-0.35, -0.04, 1.0]} order={6} name={{ zh: "ESP32 · /motion /motor", en: "ESP32 · /motion /motor" }} tag="04" side="l" pin={[-0.14, 0.05, 0]}>
-        <Board rotation={[-0.5, 0, Math.PI / 2]} scale={0.74} />
-      </Part>
       <Wire pts={made.wires[0]} colour="red" phase={0.2} />
       <Wire pts={made.wires[1]} colour="black" phase={0.7} />
       <Part order={5} name={{ zh: "直流电机 · 六种动作", en: "DC motor · six motions" }} tag="03" pin={[0.14, 0.34, 0.06]}>

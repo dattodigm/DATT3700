@@ -9,7 +9,8 @@ import * as THREE from "three";
 import { getSim } from "@/lib/garden/sim";
 import { blobMaterial, LangCtx, lineMaterial, type Lang } from "./kit";
 import { LuminrootVeil, SentivoraBloom, setMossDensity, VelcrynLure } from "./specimens";
-import { GROUND, LAST_STAGE, PLACES, POSES, risen, SPEC_IDS, view, type Pose, type PoseId } from "./view";
+import { Screen } from "./screen";
+import { ARRIVES, GROUND, LAST_STAGE, PLACES, POSES, risen, SPEC_IDS, view, type Pose, type PoseId } from "./view";
 
 declare global {
   interface Window {
@@ -64,22 +65,33 @@ function CameraRig({ still }: { still: boolean }) {
     const slow = snap ? 1 : 1 - Math.exp(-dt * 2.6);
     s.ready = true;
     view.grow += ((view.explore ? LAST_STAGE : view.stage) - view.grow) * (snap ? 1 : 1 - Math.exp(-dt * 2.4));
-    view.signal += ((view.explore ? 0 : THREE.MathUtils.lerp(A.signal ?? 0, B.signal ?? 0, m)) - view.signal) * k;
-    // In the timeline everything starts in pieces and comes together stage by stage.
-    const loose = (1 - view.grow / LAST_STAGE) * 0.85;
+    const step = THREE.MathUtils.smoothstep;
+    // Inside the timeline the garden is still being built, whichever view of it is showing.
+    const building = view.story && !view.explore ? 1 : 0;
+    // From "fix the foundation" until the plinths close over them, the boxes stand open and messages run on the cables.
+    // Only a stage that stops there opens them: winding the whole garden back or forward passes straight through.
+    const wired = view.stage > 2.5 && view.stage < 6.5 ? building * step(view.grow, 2.25, 3) * (1 - step(view.grow, 6.1, 6.9)) : 0;
+    view.signal += ((view.explore ? 0 : Math.max(wired, THREE.MathUtils.lerp(A.signal ?? 0, B.signal ?? 0, m))) - view.signal) * k;
     for (const id of SPEC_IDS) {
       const of = (p: Pose) => (p.focus === id ? (p.explode ?? 0) : 0);
       const away = (p: Pose) => ((p.focus && p.focus !== id) || p.away?.includes(id) ? 1 : 0);
-      const apart = view.explore ? (view.exploreApart ? 1 : 0) : Math.max(loose, THREE.MathUtils.lerp(of(A), of(B), m));
+      const taken = THREE.MathUtils.lerp(of(A), of(B), m);
+      // In the timeline a specimen arrives in pieces and comes together as its stage is reached.
+      const loose = building * 0.85 * (1 - step(view.grow, ARRIVES[id] - 0.75, ARRIVES[id]));
+      const apart = view.explore ? (view.exploreApart ? 1 : 0) : Math.max(loose, taken);
       view.apart[id] += (apart - view.apart[id]) * slow;
       view.aside[id] += ((view.explore ? 0 : THREE.MathUtils.lerp(away(A), away(B), m)) - view.aside[id]) * k;
+      view.open[id] += ((view.explore ? 0 : Math.max(wired, taken)) - view.open[id]) * slow;
     }
     const lead = m > 0.5 ? B : A;
     view.named = view.explore ? null : lead.explode ? (lead.focus ?? null) : null;
     view.lead = m > 0.5 ? view.to : view.from;
     // Plinths and moss belong to the garden views. In the timeline they arrive with the stage that built them.
-    const dress = view.explore ? 1 : THREE.MathUtils.lerp(A.dress ?? 0, B.dress ?? 0, m) * THREE.MathUtils.smoothstep(view.grow, 6.2, 7);
+    const dress = view.explore ? 1 : THREE.MathUtils.lerp(A.dress ?? 0, B.dress ?? 0, m) * step(view.grow, 6.2, 7);
     view.dress += (dress - view.dress) * slow;
+    view.screen += ((view.explore ? 1 : THREE.MathUtils.lerp(A.screen ?? 0, B.screen ?? 0, m)) - view.screen) * k;
+    // The round displays stay dark in the timeline until the stage where the flowers open their eyes.
+    view.eyes += (Math.max(1 - building, step(view.grow, 5.5, 6), THREE.MathUtils.lerp(A.eyes ?? 0, B.eyes ?? 0, m)) - view.eyes) * k;
     const rise = risen();
     lineMaterial.opacity = 0.3 * (1 - rise);
     blobMaterial.opacity = 0.5 * (1 - rise);
@@ -99,6 +111,7 @@ function CameraRig({ still }: { still: boolean }) {
     if (view.explore) return;
 
     const from = (p: Pose, key: "pos" | "target", out: THREE.Vector3) => {
+      if (!wide && p.narrow) return out.set(...p.narrow[key]);
       if (p.focus) return out.set(...PLACES[p.focus]).add(tmp.set(...p[key]));
       return p.bare ? out.set(...p.bare[key]).lerp(tmp.set(...p[key]), rise) : out.set(...p[key]);
     };
@@ -191,6 +204,10 @@ export interface TwinSceneProps {
   /** Stop rendering, for example when the canvas is off screen. */
   paused?: boolean;
   onReady?: () => void;
+  /** The projection screen was clicked. */
+  onScreen?: () => void;
+  /** Words on the tag under the screen. */
+  screenLabel?: string;
 }
 
 function Ready({ onReady }: { onReady?: () => void }) {
@@ -201,7 +218,7 @@ function Ready({ onReady }: { onReady?: () => void }) {
   return null;
 }
 
-export default function TwinScene({ pose = "hero", explore = false, lang = "zh", hotspots = [], onHotspot, paused = false, onReady }: TwinSceneProps) {
+export default function TwinScene({ pose = "hero", explore = false, lang = "zh", hotspots = [], onHotspot, paused = false, onReady, onScreen, screenLabel }: TwinSceneProps) {
   const [low] = useState(() => window.matchMedia("(pointer: coarse), (max-width: 760px)").matches);
   const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [manual] = useState(() => !!window.__gardenManual);
@@ -234,6 +251,7 @@ export default function TwinScene({ pose = "hero", explore = false, lang = "zh",
           <SentivoraBloom />
           <LuminrootVeil />
           <VelcrynLure />
+          <Screen paused={paused} onOpen={onScreen} label={screenLabel} />
           <Ready onReady={onReady} />
         </Suspense>
       </LangCtx>

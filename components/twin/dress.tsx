@@ -5,9 +5,9 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mossClump, petalGeometry, tinyBlossom } from "./geometry";
-import { M, Note } from "./kit";
+import { Board, Lead, M, Note, Part, type Words } from "./kit";
 import { boardTexture, mossTexture, placardTexture, rng } from "./textures";
-import { BOXES, mossy, risen, type SpecId } from "./view";
+import { BOXES, CRATE_H, mossy, opened, risen, type SpecId } from "./view";
 
 /** Wording of the printed labels in the show. Velcryn's card is out of frame in every photograph, so only its name is quoted. */
 const PLACARDS: Record<SpecId, { title: string; meta: string; body: string }> = {
@@ -32,6 +32,69 @@ const MOSS: Record<SpecId, { spill: number; mound: number; clear: number }> = {
 };
 
 let boards: THREE.MeshStandardMaterial | null = null;
+const painted = () => (boards ??= new THREE.MeshStandardMaterial({ map: boardTexture(), roughness: 0.86 }));
+const ply = new THREE.MeshStandardMaterial({ color: "#cdb48f", roughness: 0.82 });
+
+const CRATES: Record<SpecId, { w: number; d: number }> = {
+  sentivora: { w: 1.26, d: 1.04 },
+  luminroot: { w: 1.02, d: 0.92 },
+  velcryn: { w: 1.06, d: 0.94 },
+};
+const WALL = 0.03;
+const LEADS = ["yellow", "white", "red"] as const;
+
+/**
+ * The top of the wooden box, drawn cut open. At the show every board and cable was out of
+ * sight in here. The drawing pulls the boards out on a tray so that they can be seen.
+ */
+export function Crate({ id, count, tag, name, side = "r" }: { id: SpecId; count: number; tag: string; name: Words; side?: "l" | "r" }) {
+  const c = CRATES[id];
+  const g = useRef<THREE.Group>(null);
+  const mat = painted();
+  useFrame(() => {
+    if (!g.current) return;
+    const k = opened(id);
+    g.current.position.y = CRATE_H * (k - 1);
+    g.current.visible = k > 0.002 && risen() < 0.985;
+  });
+  const inner = CRATE_H - WALL;
+  const tray = { w: c.w - 0.16, d: c.d - 0.2 };
+  const out: [number, number, number] = [0, 0, c.d * 0.72];
+  const slots = Array.from({ length: count }, (_, i) => (i - (count - 1) / 2) * 0.27);
+  return (
+    <group ref={g}>
+      <mesh position={[0, CRATE_H - WALL / 2, 0]} material={mat} castShadow receiveShadow>
+        <boxGeometry args={[c.w, WALL, c.d]} />
+      </mesh>
+      <mesh position={[0, inner / 2, -c.d / 2 + WALL / 2]} material={mat}>
+        <boxGeometry args={[c.w, inner, WALL]} />
+      </mesh>
+      {[-1, 1].map((x) => (
+        <mesh key={x} position={[x * (c.w / 2 - WALL / 2), inner / 2, 0]} material={mat} castShadow>
+          <boxGeometry args={[WALL, inner, c.d]} />
+        </mesh>
+      ))}
+      <Part drawer off={out} name={name} tag={tag} side={side} pin={[(side === "r" ? 1 : -1) * (tray.w / 2 - 0.02), 0.07, 0.1]}>
+        <mesh position={[0, 0.016, 0]} material={ply} castShadow receiveShadow>
+          <boxGeometry args={[tray.w, 0.014, tray.d]} />
+        </mesh>
+        <mesh position={[0, 0.036, tray.d / 2]} material={ply} castShadow>
+          <boxGeometry args={[tray.w, 0.054, 0.014]} />
+        </mesh>
+        {slots.map((x) => (
+          <Board key={x} position={[x, 0.075, 0.03]} rotation={[-Math.PI / 2 + 0.24, 0, 0]} scale={0.66} />
+        ))}
+      </Part>
+      {slots.map((x, i) => (
+        <Lead key={x} from={[x * 0.12, inner, -0.04]} to={[x, 0.1, -0.14]} travel={out} colour={LEADS[i % 3]} phase={i * 0.31} />
+      ))}
+      {/* Says what the white block is: without this it reads as a table. */}
+      <Part name={{ zh: "木箱底座 · 这里切开来画", en: "Box base · drawn cut open" }} tag="" side={side === "r" ? "l" : "r"} pin={[(side === "r" ? -1 : 1) * (c.w / 2), CRATE_H * 0.6, c.d / 2]}>
+        {null}
+      </Part>
+    </group>
+  );
+}
 
 /** The painted box under a specimen. It rises out of the floor, which hides whatever is still below it. */
 export function Plinth({ id }: { id: SpecId }) {
@@ -44,10 +107,9 @@ export function Plinth({ id }: { id: SpecId }) {
     const uv = shell.getAttribute("uv");
     const n = shell.getAttribute("normal");
     for (let k = 0; k < p.count; k++) uv.setXY(k, (Math.abs(n.getX(k)) > 0.7 ? p.getZ(k) : p.getX(k)) / 2.4 + 0.5, (Math.abs(n.getY(k)) > 0.7 ? p.getZ(k) : p.getY(k)) / 1.9);
-    boards ??= new THREE.MeshStandardMaterial({ map: boardTexture(), roughness: 0.86 });
     const P = PLACARDS[id];
     const small = id === "velcryn";
-    return { shell, mat: boards, card: placardTexture(P.title, P.meta, P.body), cardSize: (small ? [0.4, 0.24] : [0.52, 0.31]) as [number, number] };
+    return { shell, mat: painted(), card: placardTexture(P.title, P.meta, P.body), cardSize: (small ? [0.4, 0.24] : [0.52, 0.31]) as [number, number] };
   }, [b, id]);
   useEffect(() => () => void (shell.dispose(), card.dispose()), [shell, card]);
   useFrame(() => {
@@ -80,7 +142,7 @@ export function Plinth({ id }: { id: SpecId }) {
             <sphereGeometry args={[0.03, 24, 16]} />
             <meshPhysicalMaterial color="#0b1016" roughness={0.04} clearcoat={1} metalness={0.3} />
           </mesh>
-          <Note at={[0.07, 0, 0.02]} when={["pool"]} tag="CAM" name={{ zh: "摄像头 · 藏在木箱里", en: "Camera · inside the box" }} />
+          <Note at={[0.07, 0, 0.02]} when={["timeline"]} from={8} tag="CAM" name={{ zh: "摄像头 · 藏在木箱里", en: "Camera · inside the box" }} />
         </group>
       )}
     </group>

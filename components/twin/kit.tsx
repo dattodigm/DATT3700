@@ -8,6 +8,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { petalBump } from "./textures";
 import { INK, view, type PoseId, type SpecId } from "./view";
 
+const smoother = THREE.MathUtils.smootherstep;
+
 export type Lang = "zh" | "en";
 export type Words = Record<Lang, string>;
 export const LangCtx = createContext<Lang>("zh");
@@ -30,6 +32,8 @@ export const M = {
   /** Smoked servo case: the gear train shows through. */
   servo: phys({ color: "#15181b", roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.1, transparent: true, opacity: 0.8 }),
   paper: std({ color: "#f4f4f0", roughness: 0.8 }),
+  /** Potting soil at the foot of the lotus. */
+  soil: std({ color: "#2f241b", roughness: 1 }),
   glass: phys({ color: "#ffffff", roughness: 0.03, transparent: true, opacity: 0.12, envMapIntensity: 0.35, depthWrite: false }),
   led: std({ color: "#101010", emissive: "#ff5338", emissiveIntensity: 2.2 }),
   /** The bead of light that stands for a message on a wire. */
@@ -94,18 +98,21 @@ export function tint(geo: THREE.BufferGeometry, stops: [number, string][]) {
 type V3 = [number, number, number];
 const ZERO: V3 = [0, 0, 0];
 
+/** How far the drawer of boards has been pulled out of the box: it waits until the box is most of the way up. */
+export const pulled = (spec: SpecId) => smoother(view.open[spec], 0.4, 1);
+
 /**
  * A component of a specimen. It sits at `at` and travels by `off` as the specimen
  * is taken apart; parts with a higher `order` leave later. A named part gets a callout.
  */
-export function Part({ at = ZERO, off = ZERO, order = 0, name, tag, side = "r", pin = ZERO, children }: { at?: V3; off?: V3; order?: number; name?: Words; tag?: string; side?: "l" | "r"; pin?: V3; children: ReactNode }) {
+export function Part({ at = ZERO, off = ZERO, order = 0, name, tag, side = "r", pin = ZERO, drawer = false, children }: { at?: V3; off?: V3; order?: number; name?: Words; tag?: string; side?: "l" | "r"; pin?: V3; /** Travels with the box under the specimen instead: out when the box stands open. */ drawer?: boolean; children: ReactNode }) {
   const spec = useContext(SpecCtx);
   const lang = useContext(LangCtx);
   const g = useRef<THREE.Group>(null);
   const label = useRef<HTMLDivElement>(null);
   useFrame(() => {
     const e = view.apart[spec];
-    const k = THREE.MathUtils.smootherstep(e, order * 0.07, 1);
+    const k = drawer ? pulled(spec) : smoother(e, order * 0.07, 1);
     g.current?.position.set(at[0] + off[0] * k, at[1] + off[1] * k, at[2] + off[2] * k);
     if (label.current) {
       const o = view.named === spec ? THREE.MathUtils.smoothstep(e, 0.72, 0.96) : 0;
@@ -295,10 +302,48 @@ export function Wire({ pts, colour = "black", radius = 0.0075, phase = 0 }: { pt
   );
 }
 
+/**
+ * A cable from a fixed point to something on the drawer of boards. It hangs in two
+ * straight runs and follows the drawer as it is pulled out.
+ */
+export function Lead({ from, to, travel, colour = "black", radius = 0.006, phase = 0 }: { from: V3; to: V3; travel: V3; colour?: WireColour; radius?: number; phase?: number }) {
+  const spec = useContext(SpecCtx);
+  const runs = useRef<(THREE.Mesh | null)[]>([]);
+  const bead = useRef<THREE.Mesh>(null);
+  const p = useMemo(() => ({ a: new THREE.Vector3(...from), mid: new THREE.Vector3(), b: new THREE.Vector3() }), [from]);
+  useFrame(({ clock }) => {
+    const k = pulled(spec);
+    p.b.set(to[0] + travel[0] * k, to[1] + travel[1] * k, to[2] + travel[2] * k);
+    // The slack is taken up as the drawer comes out.
+    p.mid.copy(p.a).lerp(p.b, 0.45);
+    p.mid.y = Math.min(p.a.y, p.b.y) + (Math.max(p.a.y, p.b.y) - Math.min(p.a.y, p.b.y)) * 0.12 * k;
+    between(runs.current[0], p.a, p.mid, radius);
+    between(runs.current[1], p.mid, p.b, radius);
+    const b = bead.current;
+    if (!b) return;
+    b.visible = view.signal > 0.03;
+    if (!b.visible) return;
+    const t = (clock.elapsedTime * 0.6 + phase) % 1;
+    if (t < 0.5) b.position.copy(p.a).lerp(p.mid, t * 2);
+    else b.position.copy(p.mid).lerp(p.b, t * 2 - 1);
+    b.scale.setScalar(view.signal);
+  });
+  return (
+    <>
+      {[0, 1].map((i) => (
+        <mesh key={i} ref={(el) => void (runs.current[i] = el)} geometry={rod()} material={M.wire[colour]} />
+      ))}
+      <mesh ref={bead} visible={false} material={M.pulse}>
+        <sphereGeometry args={[radius * 3.2, 10, 8]} />
+      </mesh>
+    </>
+  );
+}
+
 let floorGeo: THREE.BufferGeometry | null = null;
 
-/** A drafting circle under each specimen, with a soft shadow. */
-export function Turntable({ radius = 0.78 }: { radius?: number }) {
+/** A drafting circle under each specimen, with a soft shadow. The circle is there before the flower is. */
+export function Turntable({ radius = 0.78, part }: { radius?: number; part: "lines" | "shadow" }) {
   const geo = (floorGeo ??= (() => {
     const p: number[] = [];
     const ring = (r: number, n = 96) => {
@@ -332,21 +377,19 @@ export function Turntable({ radius = 0.78 }: { radius?: number }) {
     g.fillRect(0, 0, 128, 128);
     blobMaterial.map = new THREE.CanvasTexture(c);
   }
+  if (part === "lines") return <lineSegments geometry={geo} material={lineMaterial} scale={radius} position={[0, 0.004, 0]} />;
   return (
-    <>
-      <lineSegments geometry={geo} material={lineMaterial} scale={radius} position={[0, 0.004, 0]} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]} scale={radius * 2.5} material={blobMaterial}>
-        <planeGeometry />
-      </mesh>
-    </>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]} scale={radius * 2.5} material={blobMaterial}>
+      <planeGeometry />
+    </mesh>
   );
 }
 
 const HUB = [[0, 0], [0.5, 0], [0.52, 0.02], [0.52, 0.06], [0.47, 0.1], [0.44, 0.1], [0.42, 0.14], [0, 0.14]].map(([x, y]) => new THREE.Vector2(x, y));
 let boltGeo: THREE.BufferGeometry | null = null;
 
-/** The foot every specimen stands on. */
-export function Hub({ scale = 1 }: { scale?: number }) {
+/** The foot every specimen stands on. The lotus has soil heaped on its foot. */
+export function Hub({ scale = 1, soil = false }: { scale?: number; soil?: boolean }) {
   const bolts = (boltGeo ??= mergeGeometries(
     Array.from({ length: 12 }, (_, i) => {
       const b = new THREE.CylinderGeometry(0.014, 0.014, 0.02, 6);
@@ -363,17 +406,22 @@ export function Hub({ scale = 1 }: { scale?: number }) {
         <torusGeometry args={[0.522, 0.008, 8, 80]} />
       </mesh>
       <mesh geometry={bolts} material={M.chrome} />
+      {soil && (
+        <mesh position={[0, 0.136, 0]} scale={[1, 0.14, 1]} material={M.soil} receiveShadow>
+          <sphereGeometry args={[0.425, 40, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        </mesh>
+      )}
     </group>
   );
 }
 
 /** A side note pinned to the model, shown only while one pose leads. */
-export function Note({ at, when, tag, name, side = "r" }: { at: V3; when: PoseId[]; tag: string; name: Words; side?: "l" | "r" }) {
+export function Note({ at, when, from = 0, tag, name, side = "r" }: { at: V3; when: PoseId[]; /** Waits for this stage of the timeline. */ from?: number; tag: string; name: Words; side?: "l" | "r" }) {
   const lang = useContext(LangCtx);
   const label = useRef<HTMLDivElement>(null);
   const o = useRef(0);
   useFrame((_, dt) => {
-    const want = !view.explore && when.includes(view.lead) && view.dress > 0.9 ? 1 : 0;
+    const want = !view.explore && when.includes(view.lead) && view.dress > 0.9 && view.grow > from - 0.3 ? 1 : 0;
     o.current += (want - o.current) * Math.min(1, dt * 5);
     if (!label.current) return;
     label.current.style.opacity = String(o.current);

@@ -24,13 +24,17 @@ export const ui = {
   together: { zh: "装回", en: "Reassemble" },
   specimen: { zh: "标本", en: "Specimen" },
   anatomy: { zh: "解剖", en: "Anatomy" },
-  anatomyNote: { zh: "模型是示意，造型做了夸张；零件和数字来自装置本身。", en: "The model is a stylised drawing. The parts and the numbers are the installation's own." },
+  anatomyNote: {
+    zh: "模型是示意，造型做了夸张；零件和数字来自装置本身。展览时电路板和线路都藏在木箱底座里，这里把底座切开来画。",
+    en: "The model is a stylised drawing. The parts and the numbers are the installation's own. At the show the boards and wiring were hidden in the wooden box base, which is drawn cut open here.",
+  },
   cue: { zh: "向下滚动", en: "Scroll down" },
-  cueNote: { zh: "拆开三朵花，再看它怎么读懂你的脸", en: "Take three flowers apart, then see how they read your face" },
+  cueNote: { zh: "下一站是展览现场：看陌生人怎么和花打交道", en: "Next, the show: strangers meeting the flowers" },
   chapters: { zh: "章节", en: "Chapters" },
   exitExplore: { zh: "返回介绍", en: "Back to the story" },
   console: { zh: "打开控制台", en: "Open the console" },
   film: { zh: "播放现场影片", en: "Play the film" },
+  toShow: { zh: "现场实拍 · 去看展览现场", en: "Filmed at the show · see it" },
   soundOn: { zh: "打开声音", en: "Turn sound on" },
   soundOff: { zh: "静音", en: "Mute" },
   close: { zh: "关闭", en: "Close" },
@@ -49,18 +53,21 @@ export const ui = {
   camPrivacy: { zh: "画面只在你的浏览器里分析，不会上传。", en: "Video is analysed in your browser and never uploaded." },
 } satisfies Record<string, T>;
 
-/** The rail on the right: one bud per chapter, in page order. Ids are element ids. */
-export const chapters: { id: string; label: T }[] = [
+/**
+ * The rail on the right: one bud per chapter, in page order. Ids are element ids.
+ * A `sub` stop is a part of the timeline, where one of its stages opens up to explain how something works.
+ */
+export const chapters: { id: string; label: T; sub?: boolean }[] = [
   { id: "top", label: { zh: "花园", en: "Garden" } },
+  { id: "show", label: { zh: "展览现场", en: "At the show" } },
   { id: "sentivora", label: { zh: "Sentivora Bloom", en: "Sentivora Bloom" } },
   { id: "luminroot", label: { zh: "Luminroot Veil", en: "Luminroot Veil" } },
   { id: "velcryn", label: { zh: "Velcryn Lure", en: "Velcryn Lure" } },
-  { id: "pool", label: { zh: "情绪积分池", en: "Emotion pool" } },
-  { id: "design", label: { zh: "设计稿与成品", en: "Design and build" } },
-  { id: "pads", label: { zh: "控制台", en: "Console" } },
-  { id: "screens", label: { zh: "两块圆屏", en: "Two round screens" } },
-  { id: "show", label: { zh: "展览现场", en: "At the show" } },
   { id: "story", label: { zh: "迭代经历", en: "How it grew" } },
+  { id: "pool", label: { zh: "情绪积分池", en: "Emotion pool" }, sub: true },
+  { id: "pads", label: { zh: "控制台", en: "Console" }, sub: true },
+  { id: "screens", label: { zh: "两块圆屏", en: "Two round screens" }, sub: true },
+  { id: "design", label: { zh: "成品架构", en: "As built" }, sub: true },
   { id: "credits", label: { zh: "致谢", en: "Credits" } },
 ];
 
@@ -95,18 +102,18 @@ export const specimens = [
       en: "A cluster-growing flower that tracks nearby movement. Some bear eye-like centers that watch intruders and they react as one curious, cautious, and eerily aware. When there is no one around they often enjoy resting.",
     },
     build: {
-      zh: "四朵树脂花，每朵底下是一对舵机，管左右和俯仰；花瓣的开合另由直流电机经齿轮传动。红花和粉花中央是圆形屏幕：没有人时播放 25 帧的眼睛动画，有人靠近就改为注视。",
-      en: "Four resin flowers. Under each sits a pair of servos for pan and tilt, while a DC motor opens and closes the petals through gears. The red and pink ones carry a round display: alone it plays a 25-frame eye animation, and when someone comes close it looks at them.",
+      zh: "四朵树脂花，每朵底下是一对舵机，管左右和俯仰。花瓣的开合另由两个直流电机经齿轮传动：每个电机带两朵花，交叉成对。红花和粉花中央是圆形屏幕：没有人时播放 25 帧的眼睛动画，有人靠近就改为注视。",
+      en: "Four resin flowers. Under each sits a pair of servos for pan and tilt. Two DC motors open and close the petals through gears, each working two flowers, paired crosswise. The red and pink ones carry a round display: alone it plays a 25-frame eye animation, and when someone comes close it looks at them.",
     },
     readout: "servo" as const,
     node: "face_track_1 · eye_anime_1 · F7OWER",
     parts: [
       { name: { zh: "圆形屏幕", en: "Round display" }, note: { zh: "GC9D01，160×160。没人时播放眼睛动画，有人靠近改为注视。", en: "GC9D01, 160×160. Plays the eye animation when alone and looks at whoever comes close." } },
       { name: { zh: "树脂花瓣", en: "Resin petals" }, note: { zh: "围着花心的一圈花瓣，跟着花头一起转。", en: "A ring of petals around the centre that turns with the head." } },
-      { name: { zh: "直流电机与齿轮", en: "DC motor and gears" }, note: { zh: "小齿轮带动花后的齿圈：正转张开，反转合拢。", en: "A pinion turns the ring gear behind the flower: forward opens it, reverse closes it." } },
+      { name: { zh: "直流电机与齿轮", en: "DC motors and gears" }, note: { zh: "一共两个电机，每个带两朵花，交叉成对。经齿轮传动：正转张开，反转合拢。", en: "Two motors in all, each working two flowers, paired crosswise. Through gears: forward opens, reverse closes." } },
       { name: { zh: "俯仰舵机", en: "Tilt servo" }, note: { zh: "让花抬头或低头。", en: "Lifts and lowers the head." } },
       { name: { zh: "水平舵机", en: "Pan servo" }, note: { zh: "让花左右转。四朵花共八个舵机。", en: "Turns the head left and right. Four flowers, eight servos." } },
-      { name: { zh: "ESP32", en: "ESP32" }, note: { zh: "八个舵机由一块板驱动，负责平滑、死区和限位；电机另有自己的节点。", en: "One board drives all eight servos and handles smoothing, deadband and limits. The motors have nodes of their own." } },
+      { name: { zh: "ESP32", en: "ESP32" }, note: { zh: "八个舵机由一块板驱动，负责平滑、死区和限位；屏幕和电机另有自己的节点。板子和线路都藏在木箱底座里。", en: "One board drives all eight servos and handles smoothing, deadband and limits; the displays and the motors have nodes of their own. Boards and wiring were hidden in the wooden box base." } },
     ],
   },
   {
@@ -124,10 +131,10 @@ export const specimens = [
     node: "sue_1",
     parts: [
       { name: { zh: "花瓣", en: "Petals" }, note: { zh: "浅色，花尖泛蓝。静止时张开，警觉时合上。", en: "Pale, tipped in blue. Open at rest, shut when alert." } },
-      { name: { zh: "圆形屏幕", en: "Round display" }, note: { zh: "GC9A01，240×240。花心的眼睛，只重画眼睛所在的那一块。", en: "GC9A01, 240×240. The eye at the heart of the flower; only the patch around it is redrawn." } },
+      { name: { zh: "圆形屏幕", en: "Round display" }, note: { zh: "GC9A01，240×240。这只眼睛不在花心，放在花脚下的土壤上；只重画眼睛所在的那一块。", en: "GC9A01, 240×240. The eye is not in the flower's heart: it lies on the soil at its foot. Only the patch around it is redrawn." } },
       { name: { zh: "竖直连杆", en: "Push rod" }, note: { zh: "上推开花，下拉合拢，再由短连杆分给每一片花瓣。", en: "Up opens, down shuts; short links pass the motion to every petal." } },
       { name: { zh: "舵机", en: "Servo" }, note: { zh: "竖直安装。每次只走一度，8 到 28 毫秒一步。", en: "Mounted upright. One degree at a time, 8 to 28 ms a step." } },
-      { name: { zh: "ESP32", en: "ESP32" }, note: { zh: "舵机和屏幕共用一块板。收到 /state 换步速，也收 /open 和 /speed。", en: "One board for servo and display. /state changes the pace; it also takes /open and /speed." } },
+      { name: { zh: "ESP32", en: "ESP32" }, note: { zh: "舵机和屏幕共用一块板，藏在木箱底座里。收到 /state 换步速，也收 /open 和 /speed。", en: "One board for servo and display, hidden in the box base. /state changes the pace; it also takes /open and /speed." } },
     ],
   },
   {
@@ -147,7 +154,7 @@ export const specimens = [
       { name: { zh: "红色触须", en: "Red tendrils" }, note: { zh: "一圈向内勾的触须，转得快时被甩开。", en: "A ring of hooked tendrils that fling outwards at speed." } },
       { name: { zh: "花心", en: "Core" }, note: { zh: "纠缠在一起的卷须。", en: "A tangle of curled strands." } },
       { name: { zh: "直流电机", en: "DC motor" }, note: { zh: "六种动作：轻摆、快转、颤动、加速、缓停、脉冲启动。", en: "Six motions: sway, spin, tremble, accelerate, brake and pulse." } },
-      { name: { zh: "ESP32", en: "ESP32" }, note: { zh: "收 /motion 和 /motor 指令，非阻塞地驱动电机。", en: "Takes /motion and /motor commands and drives the motor without blocking." } },
+      { name: { zh: "ESP32", en: "ESP32" }, note: { zh: "藏在木箱底座里。收 /motion 和 /motor 指令，非阻塞地驱动电机。", en: "Hidden in the box base. Takes /motion and /motor commands and drives the motor without blocking." } },
     ],
   },
 ];
@@ -283,9 +290,11 @@ export const design = {
   kicker: { zh: "设计稿与成品", en: "Design and build" },
   title: { zh: "三张设计稿，和最后跑起来的那一版", en: "Three sketches, and the version that ran" },
   intro: {
-    zh: "下面的图按我在设计阶段写的流程图重画，内容是当时的。没有做出来的部分用虚线标出。",
-    en: "The figures below are redrawn from the flowcharts I wrote during design, with their original content. Dashed boxes were never built.",
+    zh: "它们放在这条时间线上各自的位置，这是第一张。图都按我在设计阶段写的流程图重画，内容是当时的；没有做出来的部分用虚线标出。",
+    en: "They sit at their own places along this timeline, and this is the first. All are redrawn from the flowcharts I wrote during design, with their original content. Dashed boxes were never built.",
   },
+  marchTitle: { zh: "三月的两张设计稿", en: "Two sketches from March" },
+  builtTitle: { zh: "最后跑起来的那一版", en: "The version that ran" },
   ghost: { zh: "没有进入成品", en: "Not built" },
 
   loop: {
@@ -313,8 +322,8 @@ export const design = {
     leak: box("－ 持续泄漏", "− Continuous leak", [["人移开视线，能量消退", "Energy fades when the visitor looks away"]]),
     out: box("平滑的输出", "Smooth output", [["交给状态机", "To the state machine"]]),
     caption: {
-      zh: "设计稿里叫它有损积分器（Leaky Integrator）。成品里就是上一章那一行公式。",
-      en: "The sketch calls it a leaky integrator. In the build it is the one-line formula of the previous chapter.",
+      zh: "设计稿里叫它有损积分器（Leaky Integrator）。成品里就是紧接在后面的那一行公式。",
+      en: "The sketch calls it a leaky integrator. In the build it is the one-line formula that comes right after this.",
     },
   },
 
@@ -378,7 +387,7 @@ export const design = {
     nodesTitle: { zh: "ESP32 节点：主机只说做什么，怎么动由板子完成", en: "ESP32 nodes: the host says what, the boards work out how" },
     nodes: [
       box("转头", "Turn", [["四对舵机", "Four servo pairs"], ["Sentivora Bloom", "Sentivora Bloom"]]),
-      box("开合", "Open", [["电机加齿轮", "Motors and gears"], ["Sentivora Bloom", "Sentivora Bloom"]]),
+      box("开合", "Open", [["两个电机加齿轮", "Two motors and gears"], ["Sentivora Bloom", "Sentivora Bloom"]]),
       box("眼睛", "Eyes", [["跟着人看的圆屏", "Displays that follow you"], ["Sentivora Bloom", "Sentivora Bloom"]]),
       box("莲花", "Lotus", [["舵机连杆和圆屏", "Linkage and display"], ["Luminroot Veil", "Luminroot Veil"]]),
       box("旋转", "Spin", [["电机，六种动作", "Motor, six motions"], ["Velcryn Lure", "Velcryn Lure"]]),
@@ -386,24 +395,6 @@ export const design = {
     /** Which flower each node belongs to, and how many boxes its name spans. */
     species: [["Sentivora Bloom", 3], ["Luminroot Veil", 1], ["Velcryn Lure", 1]] as [string, number][],
     loop: { zh: "回路：花动了，观众看见，表情又变了。", en: "The loop: the flowers move, the visitor sees it, and their expression changes again." },
-  },
-
-  turns: {
-    title: { zh: "中间的三次取舍", en: "Three turns on the way" },
-    list: [
-      {
-        name: { zh: "世界模型", en: "World model" },
-        text: { zh: "想用摄像头画面和电机记录训练一个世界模型。干净数据太少，舵机还会互相碰撞，一个学期内闭不上训练回路。", en: "The plan was a world model trained on camera feeds and motor logs. Clean data was scarce and servos could collide, so the training loop could not be closed within a semester." },
-      },
-      {
-        name: { zh: "快慢脑", en: "Fast and slow brain" },
-        text: { zh: "人脸追踪做快速反应层，视觉语言模型做高层决策。在一台普通笔记本上持续跑视觉语言模型，延迟对实时装置来说不可接受。", en: "Face tracking as the fast reactive layer and a vision-language model for high-level decisions. Running that model continuously on an ordinary laptop was too slow for a real-time installation." },
-      },
-      {
-        name: { zh: "情绪积分池", en: "Emotion pool" },
-        text: { zh: "ViT 和 DeepFace 只提供表情线索，积分和衰减把它们攒成四个状态，再变成轻量的 OSC 指令。快慢分工留了下来，“大脑”换成了表情识别加积分池。", en: "ViT and DeepFace only supply expression cues; integration and decay pool them into four states sent as light OSC commands. The fast and slow split survived, with expression recognition and the pool as the brain." },
-      },
-    ],
   },
 
   ideas: {
@@ -456,7 +447,7 @@ export const pads = {
       node: "sue_1 · /eye/look",
       x: { zh: "左右", en: "Across" },
       y: { zh: "上下", en: "Up" },
-      hint: { zh: "拖动时，莲花花心的眼睛跟着看过去。", en: "The eye at the heart of the lotus looks where you drag." },
+      hint: { zh: "拖动时，莲花脚下那只眼睛跟着看过去。", en: "The eye at the foot of the lotus looks where you drag." },
       release: { zh: "松手：眼睛回正", en: "On release: the eye recentres" },
     },
     {
@@ -471,10 +462,10 @@ export const pads = {
     {
       id: "motor" as const,
       label: { zh: "直流电机", en: "DC motors" },
-      node: "F7OWER_01 · /motor1 + /motor2",
+      node: "F7OWER · /motor1 + /motor2",
       x: { zh: "电机 1", en: "Motor 1" },
       y: { zh: "电机 2", en: "Motor 2" },
-      hint: { zh: "展览现场那一版的映射：横向是电机 1，纵向是电机 2，一朵花一个电机。中心附近是死区，推出去才转。", en: "The mapping used at the show: across is motor 1, up is motor 2, one flower each. Around the centre is a dead zone; push out and it turns." },
+      hint: { zh: "展览现场那一版的映射：横向是电机 1，纵向是电机 2，一个电机带两朵花。中心附近是死区，推出去才转。", en: "The mapping used at the show: across is motor 1, up is motor 2, and each motor works two flowers. Around the centre is a dead zone; push out and it turns." },
       release: { zh: "松手：归零，电机停转", en: "On release: back to zero, motors stop" },
     },
   ],
@@ -625,15 +616,24 @@ export const timeline: Stage[] = [
     tries: [
       {
         name: { zh: "世界模型", en: "World model" },
-        text: { zh: "用视频和控制记录训练。算力和干净数据都不够，线会缠住，花会撞上桌面。", en: "Train on video and motor logs. There was too little compute and clean data, cables tangled and flowers hit the table." },
+        text: {
+          zh: "想用摄像头画面和电机记录训练一个世界模型。算力和干净数据都不够，线会缠住，舵机会互相碰撞，花会撞上桌面，一个学期内闭不上训练回路。",
+          en: "The plan was a world model trained on camera feeds and motor logs. There was too little compute and clean data, cables tangled, servos could collide and flowers hit the table, so the training loop could not be closed within a semester.",
+        },
       },
       {
         name: { zh: "快慢脑", en: "Fast and slow brain" },
-        text: { zh: "人脸追踪管反射，视觉语言模型管决策。一台笔记本跑不动。", en: "Face tracking for reflexes, a vision-language model for decisions. One laptop couldn't run it." },
+        text: {
+          zh: "人脸追踪做快速反应层，视觉语言模型做高层决策。在一台普通笔记本上持续跑视觉语言模型，延迟对实时装置来说不可接受。",
+          en: "Face tracking as the fast reactive layer and a vision-language model for high-level decisions. Running that model continuously on an ordinary laptop was too slow for a real-time installation.",
+        },
       },
       {
         name: { zh: "情绪积分池", en: "Emotion pool" },
-        text: { zh: "ViT 和 DeepFace 只提供表情线索，积累与衰减决定花的状态。八种性格收成四种情绪，它跑进了展厅。", en: "ViT and DeepFace only supply cues; accumulation and decay decide the state. Eight personalities became four moods, and this one made the show." },
+        text: {
+          zh: "ViT 和 DeepFace 只提供表情线索，积分和衰减把它们攒成四个状态，再变成轻量的 OSC 指令。八种性格收成四种情绪；快慢分工留了下来，“大脑”换成了表情识别加积分池。它跑进了展厅。",
+          en: "ViT and DeepFace only supply expression cues; integration and decay pool them into four states sent as light OSC commands. Eight personalities became four moods. The fast and slow split survived, with expression recognition and the pool as the brain, and this one made the show.",
+        },
       },
     ],
     links: [["d4e847d", `${GH}/commit/d4e847d`]],
@@ -684,7 +684,10 @@ export const timeline: Stage[] = [
 
 export const timelineIntro = {
   title: { zh: "它是怎么长成的", en: "How it grew" },
-  body: { zh: "往下滚动，旁边散开的零件会一步步装回去。画面是示意，内容整理自我各个时期写的 README。", en: "Scroll and the loose parts beside you come together step by step. The picture is illustrative; the story comes from the READMEs I wrote along the way." },
+  body: {
+    zh: "往下滚动，旁边的花园会一步一步长出来。走到关键的几步，当时的设计稿和原理会弹出来；看完它退到一旁，花园接着长。画面是示意，内容整理自我各个时期写的 README。",
+    en: "Scroll and the garden beside you grows step by step. At the key stages the sketches and the workings of that moment pop up; once read they step aside and the garden goes on growing. The picture is illustrative; the story comes from the READMEs I wrote along the way.",
+  },
 };
 
 export const credits = {

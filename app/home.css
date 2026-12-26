@@ -23,7 +23,7 @@
 .stage-fallback { position: absolute; right: 0; top: 0; width: 54%; height: 100%; object-fit: cover; }
 .stage-loading { position: absolute; left: 73%; top: 46%; translate: -50%; color: var(--ink-2); font-size: 14px; }
 .home main { position: relative; pointer-events: none; transition: opacity 0.35s; }
-.home main :is(.card, .hero-text, .sheet, .wall) { pointer-events: auto; }
+.home main :is(.card, .hero-text, .wall) { pointer-events: auto; }
 .home[data-explore] main { opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0s 0.35s; }
 .home .site-status { display: flex; align-items: baseline; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .home .site-status b { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--leaf-deep); }
@@ -37,6 +37,7 @@
 .explore-bar { position: fixed; z-index: 30; top: 74px; left: var(--gutter); display: flex; gap: 10px; }
 .home .twin-tag { padding: 6px 14px; border: 1px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font-family: var(--font-display); font-size: 17px; white-space: nowrap; transition: background 0.18s, color 0.18s; }
 .home .twin-tag:hover { background: var(--ink); color: var(--paper); }
+.home .screen-tag { padding: 5px 14px; font-family: var(--font-sans); font-size: 13.5px; font-weight: 600; }
 
 /* Segmented choice: temperaments, pad tabs */
 .seg { display: inline-flex; max-width: 100%; padding: 3px; border-radius: 999px; background: #1417140f; overflow-x: auto; scrollbar-width: none; }
@@ -66,6 +67,11 @@
 .rail-flower { fill: var(--sun); scale: 0; rotate: -50deg; transition: scale 0.5s cubic-bezier(0.3, 1.5, 0.5, 1), rotate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .rail li[data-now] .rail-flower { scale: 1; rotate: 0deg; }
 .rail a:hover .rail-bud { stroke: var(--ink); }
+.rail li[data-sub] a { height: 22px; }
+.rail li[data-sub] .rail-bud { r: 2px; }
+.rail li[data-sub][data-now] .rail-bud { r: 1.8px; }
+.rail li[data-sub] .rail-flower { transform: scale(0.72); }
+.rail li[data-sub] a span { font-size: 12px; }
 .rail a span { position: absolute; right: 100%; margin-right: 4px; padding: 3px 10px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 12.5px; line-height: 1.5; white-space: nowrap; opacity: 0; translate: 6px 0; pointer-events: none; transition: opacity 0.2s, translate 0.2s; }
 .rail li[data-now] a span { background: var(--sun); color: var(--ink); font-weight: 600; }
 .rail:has(a:focus-visible) a span { opacity: 1; translate: 0; }
@@ -106,6 +112,7 @@
 /* Cards */
 .card { position: relative; width: min(100%, 27rem); padding: 26px 28px 28px; border: 1px solid #14171414; border-radius: 12px; background: var(--paper); box-shadow: 0 24px 48px -32px #1417145c; }
 .card-wide { width: min(100%, 35rem); }
+.card-fig { width: min(100%, 41rem); }
 .card h2 { font-size: 1.9rem; line-height: 1.14; margin-bottom: 12px; text-wrap: balance; }
 .card h2.binomial { font-size: clamp(2.3rem, 3.3vw, 2.9rem); line-height: 1.02; margin-bottom: 14px; }
 .card h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
@@ -210,16 +217,16 @@
 .speeds-lane i { position: absolute; left: -7px; top: 11px; width: 14px; height: 14px; border: 2px solid var(--paper); border-radius: 50%; background: var(--leaf); will-change: transform; }
 .card .speeds-rule { margin: 0; font-size: 13px; font-variant-numeric: lining-nums tabular-nums; color: var(--ink-2); }
 
-/* Sheets that take the full width: the design chapter and the footage */
+/* The footage takes the full width */
 .cover { position: relative; padding: 6svh var(--gutter-r) 6svh var(--gutter); }
-.sheet { max-width: 1320px; margin: 0 auto; padding: clamp(24px, 4.6vw, 64px); border: 1px solid #14171414; border-radius: 14px; background: var(--paper); }
-.sheet-head { max-width: 46rem; margin-bottom: clamp(28px, 4vw, 52px); }
-.sheet-head h2 { margin-bottom: 14px; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.12; text-wrap: balance; }
-.sheet h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.2; text-wrap: balance; }
-.dg-legend { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 13.5px; color: var(--ink-2); }
+
+/* Figures redrawn from the design sketches, each in a card at its stage of the timeline */
+.dg-legend { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13.5px; color: var(--ink-2); }
 .dg-legend .dg-box { flex: none; width: 34px; height: 18px; padding: 0; }
-.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(36px, 4vw, 60px) clamp(28px, 4vw, 64px); align-items: start; }
-.fig > header { margin-bottom: 18px; padding-top: 12px; border-top: 1px solid var(--ink); }
+.fig { margin-top: 20px; }
+.kicker + .fig { margin-top: 4px; }
+.fig > header { margin-bottom: 16px; padding-top: 12px; border-top: 1px solid var(--ink); }
+.kicker + .fig > header { padding-top: 0; border-top: 0; }
 .fig > header span { display: block; margin-bottom: 4px; font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); }
 .fig figcaption { margin-top: 14px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
 
@@ -274,21 +281,12 @@
 .dg-energy .dg-leak-to::after { right: -2.5px; top: auto; bottom: 0.5px; rotate: 135deg; }
 .dg-energy .dg-leak { grid-column: 5; grid-row: 3; height: auto; }
 
-.turns, .ideas { margin-top: clamp(40px, 5vw, 72px); padding-top: 14px; border-top: 1px solid var(--ink); }
-.turns ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(20px, 3vw, 44px); margin-top: 18px; }
-.turns li { font-size: 14.5px; line-height: 1.6; }
-.turns b { display: grid; place-items: center; width: 26px; height: 26px; margin-bottom: 10px; border: 1px solid var(--ink); border-radius: 50%; font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
-.turns strong { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 650; }
-.turns li:not([data-kept]) strong { text-decoration: line-through; text-decoration-thickness: 1px; color: var(--ink-2); font-weight: 500; }
-.turns li[data-kept] b { border-color: var(--leaf-deep); background: var(--leaf-deep); color: #fff; }
-.turns p { color: var(--ink-2); }
-.ideas > p { max-width: 46rem; margin-top: 10px; font-size: 15px; color: var(--ink-2); }
-.ideas table { margin-top: 20px; }
-.ideas tbody th { width: 8em; }
-.ideas td:nth-child(2) { width: 46%; }
-.ideas aside { margin-top: 26px; padding: 16px 18px; border-radius: 10px; background: #1417140a; }
+.ideas > p { font-size: 15px; color: var(--ink-2); }
+.ideas tbody th { width: 6.6em; }
+.ideas td:nth-child(2) { width: 44%; }
+.ideas aside { margin-top: 22px; padding: 14px 16px; border-radius: 10px; background: #1417140a; }
 .ideas aside h4 { margin-bottom: 4px; font-size: 13.5px; font-weight: 650; color: var(--leaf-deep); }
-.ideas aside p { max-width: 58rem; font-size: 14.5px; line-height: 1.65; }
+.ideas aside p { font-size: 14.5px; line-height: 1.65; }
 
 /* Console pads */
 .pads { margin-top: 18px; }
@@ -349,10 +347,19 @@
 .clip figcaption { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; font-size: 15px; color: var(--paper); }
 .clip figcaption b { font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; color: #f7f7f38c; }
 
-/* Timeline */
-.story { padding: 34vh var(--gutter-r) 10vh var(--gutter); }
+/* Timeline: the spine of the second half. Every card keeps to the left and the garden grows on the right. */
+.story .beat { min-height: 0; align-items: flex-start; padding-block: 24svh; }
+.story .beat:first-child { padding-top: 42svh; }
+.story .beat:last-child { padding-bottom: 30svh; }
+.story .beat.pop { padding-block: 13svh; }
 .story-intro h2 { font-size: clamp(2rem, 3.2vw, 2.7rem); line-height: 1.08; margin-bottom: 10px; }
-.story > ol > li { padding: 24vh 0; }
+/* Where a stage turned on an idea, the idea pops up, and steps off to the side once read so the garden can go on growing. */
+.pop-slot { max-width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .pop-slot > .card { transform-origin: 12% 70%; transition: opacity 0.3s, transform 0.55s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .pop-slot[data-pop=""] > .card { opacity: 0; transform: translateY(54px) scale(0.88); transition: opacity 0.2s, transform 0.3s; }
+  .pop-slot[data-pop="gone"] > .card { opacity: 0; transform: translateX(-64%) rotate(-2deg) scale(0.9); transition: opacity 0.4s 0.06s, transform 0.5s cubic-bezier(0.55, 0, 0.8, 0.3); pointer-events: none; }
+}
 .tries { margin-top: 14px; border-top: 1px solid var(--rule); }
 .tries li { display: grid; grid-template-columns: 6.4em 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 14.5px; }
 .tries span { color: var(--ink-2); }
@@ -393,10 +400,6 @@
 .media-dialog figcaption span { margin-right: auto; }
 .media-dialog figcaption .btn { flex: none; min-height: 40px; }
 
-@media (max-width: 1100px) {
-  .figs { grid-template-columns: minmax(0, 1fr); }
-  .fig { max-width: 44rem; }
-}
 @media (max-width: 899px) {
   .home { --dock-space: 108px; --gutter-r: 22px; font-size: 16px; }
   .stage-fallback { width: 100%; height: 48svh; }
@@ -411,10 +414,16 @@
   .home .cue { margin-top: 20px; }
   .beat, .beat-low { align-items: flex-end; justify-content: center; padding-top: 58svh; min-height: 0; }
   .beat { padding-bottom: 34svh; }
-  .card, .card-wide { width: min(100%, 35rem); padding: 20px 20px 22px; }
-  .story > ol > li { padding: 48svh 0 0; }
-  .story { padding-bottom: 40svh; }
-  .story-intro, .story .card { margin-inline: auto; }
+  .card, .card-wide, .card-fig { width: min(100%, 35rem); padding: 20px 20px 22px; }
+  /* The garden grows in the gap above a stage; what the stage explains follows closely. */
+  .story .beat { justify-content: center; padding-block: 50svh 0; }
+  .story .beat:first-child { padding-top: 58svh; }
+  .story .beat:last-child { padding-bottom: 40svh; }
+  .story .beat.pop { padding-block: 30svh 0; }
+  .pop-slot { width: min(100%, 35rem); }
+  /* Nowhere to step aside to on a narrow screen: cards rise into place and scroll away. */
+  .pop-slot[data-pop="gone"] > .card { opacity: 1; transform: none; pointer-events: auto; }
+  .pop-slot > .pads-card { opacity: 1 !important; transform: none !important; }
   .end { align-items: center; padding-bottom: 130px; }
   .cover { padding-block: 3svh; }
   .clips { gap: 20px 12px; }
@@ -424,6 +433,8 @@
   .callout { font-size: 11px; }
   /* Numbered parts are named in the card; on a narrow screen the names would run off the edge. */
   .callout b:not(:empty) + span { display: none; }
+  /* A note without a number has no entry in the card to stand for it, and no room here: the card's own note says it. */
+  .callout:has(b:empty) { display: none; }
   .callout::before { width: 16px; }
   .rail { right: -4px; }
   .rail a { width: 30px; height: 26px; }
@@ -433,7 +444,6 @@
   .dock-state { min-width: 0; padding: 0 12px; }
   .dock-keys { flex: 1; }
   .home .dock-keys button { flex: 1; min-width: 46px; padding-inline: 2px; }
-  .turns ol { grid-template-columns: 1fr; }
   /* The pad's card waits at the bottom of the screen while the text above it scrolls away. */
   .pads-card { padding: 0; border: 0; background: none; box-shadow: none; }
   .pads-intro, .pads-panel { padding: 20px 20px 22px; border: 1px solid #14171414; border-radius: 12px; background: var(--paper); box-shadow: 0 24px 48px -32px #1417145c; }

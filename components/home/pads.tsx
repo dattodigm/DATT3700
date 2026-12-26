@@ -77,9 +77,9 @@ export function PadsDemo({ onPose }: { onPose: (pose: PoseId) => void }) {
         sim.release("face_track_1");
       }
       if (id === "motor") {
-        sim.send("F7OWER_01", "/motor1", [0, 255]);
-        sim.send("F7OWER_01", "/motor2", [0, 255]);
-        sim.release("F7OWER_01");
+        sim.send("F7OWER_00", "/motor1", [0, 255]);
+        sim.send("F7OWER_00", "/motor2", [0, 255]);
+        sim.release("F7OWER_00");
       }
     }
     held.current.clear();
@@ -121,8 +121,8 @@ export function PadsDemo({ onPose }: { onPose: (pose: PoseId) => void }) {
       setManual(true);
     }
     if (tab === "motor") {
-      sim.hold("F7OWER_01");
-      sim.send("F7OWER_01", "/auto", [0]);
+      sim.hold("F7OWER_00");
+      sim.send("F7OWER_00", "/auto", [0]);
       sent.current.m1 = sent.current.m2 = 0;
     }
   };
@@ -133,8 +133,8 @@ export function PadsDemo({ onPose }: { onPose: (pose: PoseId) => void }) {
     if (tab === "motor") {
       // Only a change of direction is worth a message.
       const { m1, m2 } = read.motor(p);
-      if (m1 !== sent.current.m1) sim.send("F7OWER_01", "/motor1", [m1, 255]);
-      if (m2 !== sent.current.m2) sim.send("F7OWER_01", "/motor2", [m2, 255]);
+      if (m1 !== sent.current.m1) sim.send("F7OWER_00", "/motor1", [m1, 255]);
+      if (m2 !== sent.current.m2) sim.send("F7OWER_00", "/motor2", [m2, 255]);
       sent.current.m1 = m1;
       sent.current.m2 = m2;
       return;

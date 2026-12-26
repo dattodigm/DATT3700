@@ -2,7 +2,7 @@ import { EmotionReactor, HUMAN_EMOTIONS, REACTOR_STEP_MS, type ActiveState, type
 import { EyeNode, FaceTrackNode, KaitNode, SueNode, SylvieNode, type OscArg, type VirtualNode } from "./nodes";
 import type { Device } from "../types";
 
-export type NodeId = "face_track_1" | "eye_anime_1" | "sue_1" | "F7OWER_kait" | "F7OWER_00" | "F7OWER_01";
+export type NodeId = "face_track_1" | "eye_anime_1" | "sue_1" | "F7OWER_kait" | "F7OWER_00";
 
 export interface OscMessage {
   id: number;
@@ -14,14 +14,17 @@ export interface OscMessage {
   handled: boolean;
 }
 
-/** Names, types and port come from python_host/ui/device_registry.json. IPs are made up. */
+/**
+ * Names, types and port come from python_host/ui/device_registry.json. IPs are made up.
+ * The registry also knows a second motor board, F7OWER_01. The show ran two DC motors in all,
+ * each working two Sentivora flowers, so the twin has the one board that drives them.
+ */
 export const DEVICES: Device[] = [
   { name: "face_track_1", label: "Sentivora Bloom", node_type: "face_track", ip: "192.168.4.10", port: 8888, source: "mdns", emotion_enabled: true },
   { name: "eye_anime_1", label: "Sentivora eyes", node_type: "eye_anime", ip: "192.168.4.11", port: 8888, source: "mdns", emotion_enabled: true },
   { name: "sue_1", label: "Luminroot Veil", node_type: "sue", ip: "192.168.4.12", port: 8888, source: "mdns", emotion_enabled: true },
   { name: "F7OWER_kait", label: "Velcryn Lure", node_type: "kait", ip: "192.168.4.13", port: 8888, source: "gateway_client", emotion_enabled: true },
-  { name: "F7OWER_00", label: "Sentivora petals A · gateway", node_type: "sylvie", ip: "192.168.4.1", port: 8888, source: "gateway_self", emotion_enabled: true },
-  { name: "F7OWER_01", label: "Sentivora petals B", node_type: "sylvie", ip: "192.168.4.2", port: 8888, source: "gateway_client", emotion_enabled: true },
+  { name: "F7OWER_00", label: "Sentivora petals · gateway", node_type: "sylvie", ip: "192.168.4.1", port: 8888, source: "gateway_self", emotion_enabled: true },
 ];
 
 const KAIT_POOLS: Record<Exclude<FlowerState, "REST">, [string, OscArg[]][]> = {
@@ -54,8 +57,7 @@ export class GardenSim {
     eye_anime_1: new EyeNode(),
     sue_1: new SueNode(),
     F7OWER_kait: new KaitNode(),
-    F7OWER_00: new SylvieNode([0.82, 0.48]),
-    F7OWER_01: new SylvieNode([0.66, 0.9]),
+    F7OWER_00: new SylvieNode([0.86, 0.6]),
   };
   readonly emotionTargets = new Set<string>(DEVICES.map((d) => d.name));
   log: OscMessage[] = [];
@@ -210,7 +212,6 @@ export class GardenSim {
       case "F7OWER_kait":
         return s === "REST" ? [["/stop", []]] : [KAIT_POOLS[s][Math.floor(Math.random() * 3)]];
       case "F7OWER_00":
-      case "F7OWER_01":
         return [["/preset", [{ BLOOM: 1, ALERT: 2, SOOTHE: 4, REST: 3 }[s]]]];
       case "eye_anime_1":
         return [["/mode", [{ BLOOM: 1, ALERT: 1, SOOTHE: 0, REST: 2 }[s]]]];

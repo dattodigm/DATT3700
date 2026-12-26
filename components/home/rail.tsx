@@ -8,15 +8,16 @@ const PETALS = [0, 60, 120, 180, 240, 300];
 /**
  * The table of contents as a flower stem down the right edge: one bud per chapter,
  * the stem fills as the page is read, and the chapter being read is in bloom.
- * How full the stem is comes from --rail, written by the scroll driver.
+ * How full the stem is comes from --rail, written by the scroll driver. The smaller
+ * buds are the stops inside the timeline; `reach` is the last stop that has been passed.
  */
-export function Rail({ current, hint, onGo }: { current: number; hint: boolean; onGo: (id: string) => void }) {
+export function Rail({ current, reach, hint, onGo }: { current: number; reach: number; hint: boolean; onGo: (id: string) => void }) {
   const { t } = useLang();
   return (
     <nav className="rail" aria-label={t(ui.chapters)} data-hint={hint || undefined}>
       <ol>
         {chapters.map((c, i) => (
-          <li key={c.id} data-past={i < current || undefined} data-now={i === current || undefined}>
+          <li key={c.id} data-sub={c.sub || undefined} data-past={(i <= reach && i !== current) || undefined} data-now={i === current || undefined}>
             <a
               href={`#${c.id}`}
               aria-current={i === current ? "step" : undefined}
@@ -45,7 +46,7 @@ export function Rail({ current, hint, onGo }: { current: number; hint: boolean; 
   );
 }
 
-/** Under the hero text: says the page continues, and takes the reader to the first flower. */
+/** Under the hero text: says the page continues, and takes the reader to the next chapter. */
 export function ScrollCue({ onGo }: { onGo: () => void }) {
   const { t } = useLang();
   return (
