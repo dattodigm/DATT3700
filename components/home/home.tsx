@@ -2,9 +2,9 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
-import { view } from "@/components/twin/view";
-import { clips, credits, LINKS, specimens, system, timeline, timelineIntro, ui, visitors } from "@/lib/content/home";
+import { Component, Fragment, useCallback, useEffect, useState, type ReactNode } from "react";
+import { POSES, view, type PoseId } from "@/components/twin/view";
+import { clips, credits, facts, LINKS, specimens, system, timeline, timelineIntro, ui, visitors } from "@/lib/content/home";
 import { getSim } from "@/lib/garden/sim";
 import { Dock } from "./dock";
 import { useLang } from "@/components/lang";
@@ -22,10 +22,26 @@ const SPECIMEN_PHOTO = {
 };
 
 const HOTSPOTS: { id: string; at: [number, number, number] }[] = [
-  { id: "sentivora", at: [0.4, 2.3, 0.7] },
-  { id: "luminroot", at: [-1.35, 2.95, 0.5] },
-  { id: "velcryn", at: [1.8, 1.75, 0.6] },
+  { id: "sentivora", at: [0.2, 2.75, -0.3] },
+  { id: "luminroot", at: [-1.85, 2.35, 0.3] },
+  { id: "velcryn", at: [1.8, 1.5, 0.55] },
 ];
+
+/** The caption in the corner of the frame, as on a printed plate. */
+const FIGS: Record<PoseId, string> = {
+  hero: "Fig. 00 / The Garden's Response",
+  sentivora: "Fig. 01 / Sentivora Bloom",
+  sentivoraX: "Fig. 01a / Sentivora Bloom, anatomy",
+  luminroot: "Fig. 02 / Luminroot Veil",
+  luminrootX: "Fig. 02a / Luminroot Veil, anatomy",
+  velcryn: "Fig. 03 / Velcryn Lure",
+  velcrynX: "Fig. 03a / Velcryn Lure, anatomy",
+  system: "Fig. 04 / Signal path",
+  visitors: "Fig. 05 / Showcase",
+  timeline: "Fig. 06 / Assembly",
+  end: "Fig. 07 / Credits",
+  console: "",
+};
 
 class SceneBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
   state = { failed: false };
@@ -49,10 +65,14 @@ function hasWebgl() {
 }
 
 export function Home() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { active, covered } = useStoryScroll();
   const [scene, setScene] = useState<"wait" | "loading" | "ready" | "none">("wait");
   const [explore, setExplore] = useState(false);
+  const [apart, setApart] = useState(false);
+  useEffect(() => {
+    view.exploreApart = explore && apart;
+  }, [explore, apart]);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
 
   useEffect(() => setScene(hasWebgl() ? "loading" : "none"), []);
@@ -93,14 +113,16 @@ export function Home() {
   const image = (src: string, label: string) => setOverlay({ kind: "image", src, label });
   const film = () => setOverlay({ kind: "video", src: "/media/film.mp4", poster: "/media/film.jpg", label: "The Garden's Response, YES!! Year End Showcase 2026", sound: true });
 
+  const theme = explore ? "mist" : covered ? "ink" : POSES[active].theme;
+
   return (
-    <div className="home" data-explore={explore || undefined}>
+    <div className="home" data-theme={theme} data-explore={explore || undefined}>
       <div className="stage" aria-hidden={!explore}>
         {scene !== "none" && scene !== "wait" && (
           <SceneBoundary onError={() => setScene("none")}>
             <TwinScene
               explore={explore}
-              filmPlaying={active === "visitors" && !overlay && !covered}
+              lang={lang}
               hotspots={explore ? HOTSPOTS.map((h) => ({ ...h, label: specimens.find((s) => s.id === h.id)!.name })) : []}
               onHotspot={visit}
               paused={covered && !explore}
@@ -115,40 +137,76 @@ export function Home() {
         {(scene === "wait" || scene === "loading") && <p className="stage-loading">{t(ui.loading)}</p>}
       </div>
 
+      <div className="frame" aria-hidden>
+        <span className="frame-side">DATT 3700 · York University · YES!! Year End Showcase 2026</span>
+        <span className="frame-fig">{explore ? "Free view" : FIGS[active]}</span>
+      </div>
+
       <SiteHeader fixed />
 
       {explore && (
-        <button className="btn explore-exit" onClick={() => setExplore(false)}>{t(ui.exitExplore)}</button>
+        <div className="explore-bar">
+          <button className="btn" onClick={() => setExplore(false)}>{t(ui.exitExplore)}</button>
+          <button className="btn btn-line" aria-pressed={apart} onClick={() => setApart(!apart)}>{t(apart ? ui.together : ui.apart)}</button>
+        </div>
       )}
 
       <main id="top" inert={explore}>
         <section className="hero" data-pose="hero">
           <div className="hero-text">
-            <h1>The Garden&rsquo;s Response</h1>
+            <p className="kicker"><b>Fig. 00</b>{t(ui.kicker)}</p>
+            <h1>The<br />Garden&rsquo;s<br />Response</h1>
             <p className="hero-lead">{t(ui.lead)}</p>
-            <p>{t(scene === "none" ? ui.noWebgl : ui.intro)}</p>
+            <p className="hero-intro">{t(scene === "none" ? ui.noWebgl : ui.intro)}</p>
             <div className="actions">
-              <button className="btn btn-solid" onClick={film}>{t(ui.film)}</button>
-              {scene !== "none" && <button className="btn" onClick={() => setExplore(true)}>{t(ui.explore)}</button>}
+              <button className="btn" onClick={film}>{t(ui.film)}</button>
+              {scene !== "none" && <button className="btn btn-line" onClick={() => setExplore(true)}>{t(ui.explore)}</button>}
             </div>
+            <dl className="facts">
+              {facts.map((f) => (
+                <div key={f.n + f.label.en}>
+                  <dt>{f.n}</dt>
+                  <dd>{t(f.label)}</dd>
+                </div>
+              ))}
+            </dl>
             <p className="hero-meta">{t(ui.meta)}</p>
           </div>
         </section>
 
         {specimens.map((s, i) => (
-          <section key={s.id} className={i % 2 ? "beat" : "beat beat-right"} data-pose={s.id}>
-            <article className="placard" id={s.id}>
-              <h2>{s.name}</h2>
-              <p className="placard-label">{t(s.label)}</p>
-              <p>{t(s.build)}</p>
-              <SpecimenReadout kind={s.readout} />
-              <Photo src={SPECIMEN_PHOTO[s.id]} alt={s.name} onOpen={() => image(SPECIMEN_PHOTO[s.id], s.name)} />
-            </article>
-          </section>
+          <Fragment key={s.id}>
+            <section className={i % 2 ? "beat beat-right" : "beat"} data-pose={s.id}>
+              <article className="plate" id={s.id}>
+                <header className="plate-head"><span>{t(ui.specimen)} 0{i + 1}</span><span>{s.node}</span></header>
+                <h2 className="binomial">{s.name}</h2>
+                <p className="plate-label">{t(s.label)}</p>
+                <SpecimenReadout kind={s.readout} />
+                <Photo src={SPECIMEN_PHOTO[s.id]} alt={s.name} onOpen={() => image(SPECIMEN_PHOTO[s.id], s.name)} />
+              </article>
+            </section>
+            <section className={i % 2 ? "beat beat-right" : "beat"} data-pose={`${s.id}X`}>
+              <article className="plate">
+                <header className="plate-head"><span>{t(ui.anatomy)} 0{i + 1}</span><span>{s.name}</span></header>
+                <p>{t(s.build)}</p>
+                <ol className="parts">
+                  {s.parts.map((p, k) => (
+                    <li key={k}>
+                      <b>0{k + 1}</b>
+                      <strong>{t(p.name)}</strong>
+                      <span>{t(p.note)}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="small">{t(ui.anatomyNote)}</p>
+              </article>
+            </section>
+          </Fragment>
         ))}
 
-        <section className="beat" data-pose="system">
-          <article className="placard placard-wide">
+        <section className="beat beat-right" data-pose="system">
+          <article className="plate plate-wide">
+            <header className="plate-head"><span>Emotion reactor</span><span>{t(ui.live)}</span></header>
             <h2>{t(system.title)}</h2>
             <p>{t(system.body)}</p>
             <EmotionPool />
@@ -156,21 +214,23 @@ export function Home() {
           </article>
         </section>
 
-        <section className="beat beat-low" data-pose="visitors">
-          <article className="placard">
+        <section className="beat beat-low beat-right" data-pose="visitors">
+          <article className="plate">
+            <header className="plate-head"><span>YES!! Year End Showcase</span><span>2026</span></header>
             <h2>{t(visitors.title)}</h2>
             <p>{t(visitors.body)}</p>
-            <button className="btn btn-ink" onClick={film}>{t(ui.film)}</button>
+            <button className="btn" onClick={film}>{t(ui.film)}</button>
           </article>
         </section>
 
         <section className="wall" data-cover aria-label={t(visitors.title)}>
           <div className="clips">
-            {clips.map((c) => (
+            {clips.map((c, i) => (
               <Clip
                 key={c.id}
                 id={c.id}
                 label={t(c.label)}
+                index={i + 1}
                 wide={c.wide}
                 onOpen={() => setOverlay({ kind: "video", src: `/media/clip_${c.id}.mp4`, poster: `/media/clip_${c.id}.jpg`, label: t(c.label), loop: true })}
               />
@@ -179,15 +239,16 @@ export function Home() {
         </section>
 
         <section className="story" data-pose="timeline" data-story>
-          <div className="story-intro">
+          <div className="story-intro plate">
+            <header className="plate-head"><span>README v1 → v3</span><span>2026</span></header>
             <h2>{t(timelineIntro.title)}</h2>
             <p>{t(timelineIntro.body)}</p>
           </div>
           <ol>
             {timeline.map((s) => (
               <li key={s.stage} data-stage={s.stage}>
-                <article className="placard">
-                  <p className="when">{t(s.when)}</p>
+                <article className="plate">
+                  <header className="plate-head"><span>{String(s.stage + 1).padStart(2, "0")} / {String(timeline.length).padStart(2, "0")}</span><span>{t(s.when)}</span></header>
                   <h3>{t(s.title)}</h3>
                   <p>{t(s.text)}</p>
                   {s.tries && (
@@ -215,12 +276,14 @@ export function Home() {
         </section>
 
         <section className="beat end" data-pose="end">
-          <article className="placard">
+          <article className="plate">
+            <header className="plate-head"><span>/console</span><span>OSC</span></header>
             <h2>{t(credits.consoleTitle)}</h2>
             <p>{t(credits.consoleBody)}</p>
-            <Link className="btn btn-ink" href="/console">{t(ui.console)}</Link>
+            <Link className="btn" href="/console">{t(ui.console)}</Link>
           </article>
-          <article className="placard">
+          <article className="plate">
+            <header className="plate-head"><span>Credits</span><span>DATT 3700</span></header>
             <h2>{t(credits.title)}</h2>
             <p className="team">{credits.team}</p>
             <p>{t(credits.role)}</p>
@@ -239,4 +302,3 @@ export function Home() {
     </div>
   );
 }
-

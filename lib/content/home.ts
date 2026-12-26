@@ -20,7 +20,15 @@ export const ui = {
     zh: "互动装置，2026。约克大学 DATT 3700 课程作品，入选 YES!! Year End Showcase。",
     en: "Interactive installation, 2026. Made in DATT 3700 at York University and selected for the YES!! Year End Showcase.",
   },
+  kicker: { zh: "互动动力装置 · 2026", en: "Interactive kinetic installation · 2026" },
   explore: { zh: "自由查看装置", en: "Look around" },
+  apart: { zh: "拆开", en: "Take apart" },
+  together: { zh: "装回", en: "Reassemble" },
+  specimen: { zh: "标本", en: "Specimen" },
+  anatomy: { zh: "解剖", en: "Anatomy" },
+  anatomyNote: { zh: "模型是示意，造型做了夸张；零件和数字来自装置本身。", en: "The model is a stylised drawing. The parts and the numbers are the installation's own." },
+  live: { zh: "实时", en: "Live" },
+  scroll: { zh: "向下滚动", en: "Scroll" },
   exitExplore: { zh: "返回介绍", en: "Back to the story" },
   console: { zh: "打开控制台", en: "Open the console" },
   film: { zh: "播放现场影片", en: "Play the film" },
@@ -41,6 +49,14 @@ export const ui = {
   camFailed: { zh: "人脸识别没有加载成功，请再试一次。", en: "Face detection didn't load. Please try again." },
   camPrivacy: { zh: "画面只在你的浏览器里分析，不会上传。", en: "Video is analysed in your browser and never uploaded." },
 } satisfies Record<string, T>;
+
+/** Counted from python_host/ui/device_registry.json and the firmware folders. */
+export const facts: { n: string; label: T }[] = [
+  { n: "03", label: { zh: "种机械花", en: "mechanical species" } },
+  { n: "05", label: { zh: "个 ESP32 节点", en: "ESP32 nodes" } },
+  { n: "09", label: { zh: "个舵机", en: "servos" } },
+  { n: "04", label: { zh: "种情绪", en: "moods" } },
+];
 
 export const emotions: { id: HumanEmotion; label: T }[] = [
   { id: "happy", label: { zh: "微笑", en: "Smile" } },
@@ -70,6 +86,14 @@ export const specimens = [
       en: "Each of the four resin flowers rides on a pan and tilt servo pair, all driven by one ESP32. The red and pink ones have a round display at the centre. With nobody around it plays a 25-frame eye animation; when someone comes close it looks at them.",
     },
     readout: "servo" as const,
+    node: "face_track_1 + eye_anime_1",
+    parts: [
+      { name: { zh: "圆形屏幕", en: "Round display" }, note: { zh: "没人时播放眼睛动画，有人靠近改为注视。只重画眼睛所在的一小块。", en: "Plays the eye animation when alone and looks at whoever comes close. Only the patch around the eye is redrawn." } },
+      { name: { zh: "树脂花瓣", en: "Resin petals" }, note: { zh: "围着屏幕的一圈花瓣，跟着花头一起转。", en: "A ring of petals around the display that turns with the head." } },
+      { name: { zh: "俯仰舵机", en: "Tilt servo" }, note: { zh: "让花抬头或低头。", en: "Lifts and lowers the head." } },
+      { name: { zh: "水平舵机", en: "Pan servo" }, note: { zh: "让花左右转。四朵花共八个舵机。", en: "Turns the head left and right. Four flowers, eight servos." } },
+      { name: { zh: "ESP32", en: "ESP32" }, note: { zh: "一块板驱动全部八个舵机，负责平滑和限位。", en: "One board drives all eight servos and handles smoothing and limits." } },
+    ],
   },
   {
     id: "luminroot" as const,
@@ -84,6 +108,13 @@ export const specimens = [
       en: "A single servo moves every petal, one degree at a time. The pace depends on mood: 8 ms per step when alert, 28 ms at rest. Try frowning at it.",
     },
     readout: "petal" as const,
+    node: "sue_1",
+    parts: [
+      { name: { zh: "花瓣", en: "Petals" }, note: { zh: "浅色，花尖泛蓝。静止时张开，警觉时合上。", en: "Pale, tipped in blue. Open at rest, shut when alert." } },
+      { name: { zh: "连杆", en: "Linkage" }, note: { zh: "把一个舵机的转动分给每一片花瓣。", en: "Shares one servo's turn between every petal." } },
+      { name: { zh: "舵机", en: "Servo" }, note: { zh: "每次只走一度，8 到 28 毫秒一步。", en: "Moves one degree at a time, 8 to 28 ms a step." } },
+      { name: { zh: "ESP32", en: "ESP32" }, note: { zh: "收到 /state 指令后换一种步速。", en: "Changes pace when a /state command arrives." } },
+    ],
   },
   {
     id: "velcryn" as const,
@@ -98,6 +129,13 @@ export const specimens = [
       en: "One DC motor with six motions: sway, spin, tremble, accelerate, brake and pulse. Each mood draws at random from its own pool, so the same expression doesn't always earn the same reply.",
     },
     readout: "motor" as const,
+    node: "F7OWER_kait",
+    parts: [
+      { name: { zh: "红色触须", en: "Red tendrils" }, note: { zh: "一圈向内勾的触须，转得快时被甩开。", en: "A ring of hooked tendrils that fling outwards at speed." } },
+      { name: { zh: "花心", en: "Core" }, note: { zh: "纠缠在一起的卷须。", en: "A tangle of curled strands." } },
+      { name: { zh: "直流电机", en: "DC motor" }, note: { zh: "六种动作：轻摆、快转、颤动、加速、缓停、脉冲启动。", en: "Six motions: sway, spin, tremble, accelerate, brake and pulse." } },
+      { name: { zh: "ESP32", en: "ESP32" }, note: { zh: "收 /motion 和 /motor 指令，非阻塞地驱动电机。", en: "Takes /motion and /motor commands and drives the motor without blocking." } },
+    ],
   },
 ];
 
@@ -266,7 +304,7 @@ export const timeline: Stage[] = [
 
 export const timelineIntro = {
   title: { zh: "它是怎么长成的", en: "How it grew" },
-  body: { zh: "往下滚动，旁边的装置会重新长一遍。生长画面是示意，内容整理自我各个时期写的 README。", en: "Scroll and the installation regrows beside you. The growth is illustrative; the story comes from the READMEs I wrote along the way." },
+  body: { zh: "往下滚动，旁边散开的零件会一步步装回去。画面是示意，内容整理自我各个时期写的 README。", en: "Scroll and the loose parts beside you come together step by step. The picture is illustrative; the story comes from the READMEs I wrote along the way." },
 };
 
 export const credits = {

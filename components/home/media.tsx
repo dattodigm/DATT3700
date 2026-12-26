@@ -5,7 +5,7 @@ import { ui } from "@/lib/content/home";
 import { useLang } from "@/components/lang";
 
 /** A muted loop that only downloads and plays while it is on screen. */
-export function Clip({ id, label, wide, onOpen }: { id: string; label: string; wide?: boolean; onOpen: () => void }) {
+export function Clip({ id, label, index, wide, onOpen }: { id: string; label: string; index: number; wide?: boolean; onOpen: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
@@ -22,7 +22,7 @@ export function Clip({ id, label, wide, onOpen }: { id: string; label: string; w
       <button onClick={onOpen} aria-label={label}>
         <video ref={ref} src={`/media/clip_${id}.mp4`} poster={`/media/clip_${id}.jpg`} muted loop playsInline preload="none" />
       </button>
-      <figcaption>{label}</figcaption>
+      <figcaption><b>{String(index).padStart(2, "0")}</b>{label}</figcaption>
     </figure>
   );
 }
@@ -66,7 +66,7 @@ export function MediaDialog({ item, onClose }: { item: Overlay | null; onClose: 
             <span>{item.label}</span>
             {item.kind === "video" && item.sound && (
               <button
-                className="btn media-sound"
+                className="btn btn-line media-sound"
                 onClick={() => {
                   const v = video.current;
                   if (!v) return;
@@ -78,7 +78,7 @@ export function MediaDialog({ item, onClose }: { item: Overlay | null; onClose: 
                 {t(muted ? ui.soundOn : ui.soundOff)}
               </button>
             )}
-            <button className="btn btn-ink" onClick={onClose}>{t(ui.close)}</button>
+            <button className="btn" onClick={onClose}>{t(ui.close)}</button>
           </figcaption>
         </figure>
       )}

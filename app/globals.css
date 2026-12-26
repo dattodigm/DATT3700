@@ -28,48 +28,52 @@
   --color-alert: var(--alert);
   --color-soothe: var(--soothe);
   --color-rest: var(--rest);
-  /* Leaf corners: one long, one short, on everything from cards to keys. */
-  --radius-xl: 28px 6px;
-  --radius-lg: 14px 4px;
-  --radius-md: 10px 3px;
-  --font-display: var(--font-federo), var(--font-song), "Songti SC", serif;
-  --font-sans: var(--font-body), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), monospace;
+  --color-lime: var(--lime);
+  --radius-xl: 3px;
+  --radius-lg: 2px;
+  --radius-md: 2px;
+  --radius-sm: 1px;
+  --font-display: var(--font-body), var(--font-hei), "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: var(--font-serif), "Songti SC", serif;
+  --font-sans: var(--font-body), "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Zen Hei", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "PingFang SC", monospace;
 }
 
 :root {
-  /* Sunlit paper, forest ink, leaf green and brass, matching the 3D glasshouse */
-  --background: 44 52% 87%;
-  --foreground: 158 42% 15%;
-  --card: 45 78% 95%;
-  --card-foreground: 158 42% 15%;
-  --popover: 45 78% 95%;
-  --popover-foreground: 158 42% 15%;
-  --primary: 135 36% 29%;
-  --primary-foreground: 45 78% 95%;
-  --secondary: 48 42% 83%;
-  --secondary-foreground: 158 42% 15%;
-  --muted: 46 48% 88%;
-  --muted-foreground: 140 13% 33%;
-  --accent: 31 82% 36%;
-  --accent-foreground: 45 78% 95%;
-  --destructive: 9 62% 42%;
-  --destructive-foreground: 45 78% 96%;
-  --success: 120 40% 38%;
-  --success-foreground: 45 78% 95%;
-  --warning: 36 88% 50%;
-  --warning-foreground: 158 42% 15%;
-  --border: 43 38% 71%;
-  --input: 48 90% 98%;
-  --ring: 31 82% 36%;
-  --radius: 14px 4px;
+  /* Drafting paper and ink, with one acid green and one cobalt, as on a printed plate. */
+  --background: 70 19% 94%;
+  --foreground: 140 11% 5%;
+  --card: 60 29% 97%;
+  --card-foreground: 140 11% 5%;
+  --popover: 60 29% 97%;
+  --popover-foreground: 140 11% 5%;
+  --primary: 140 11% 5%;
+  --primary-foreground: 74 89% 58%;
+  --secondary: 83 14% 89%;
+  --secondary-foreground: 140 11% 5%;
+  --muted: 75 14% 91%;
+  --muted-foreground: 137 4% 34%;
+  --accent: 232 76% 50%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 12 85% 44%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 132 54% 32%;
+  --success-foreground: 0 0% 100%;
+  --warning: 40 100% 50%;
+  --warning-foreground: 140 11% 5%;
+  --border: 93 8% 74%;
+  --input: 60 29% 99%;
+  --ring: 232 76% 50%;
+  --radius: 2px;
 
-  --bloom: #f0a51f;
-  --alert: #c8432b;
-  --soothe: #3c8a5f;
-  --rest: #56739f;
-  --brass: #a9792b;
-  --forest: #14332a;
+  --ink: #0c0f0d;
+  --paper: #f1f2ec;
+  --lime: #c6f432;
+  --cobalt: #1f38e0;
+  --bloom: #ffb81f;
+  --alert: #ff5a1f;
+  --soothe: #7ed321;
+  --rest: #6f7cff;
 }
 
 * {
@@ -184,7 +188,7 @@ input[type="range"]::-webkit-slider-thumb:active {
     hsl(var(--card))
   );
   border: 1px solid hsl(var(--border));
-  border-radius: 24px 6px;
+  border-radius: 2px;
   position: relative;
   touch-action: none;
   user-select: none;
@@ -243,26 +247,24 @@ input[type="range"]::-webkit-slider-thumb:active {
 }
 
 /* Shared by the garden page and the console */
-.font-display, h1, h2 { font-family: var(--font-display); font-weight: 400; }
+.font-display, h1, h2 { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; letter-spacing: -0.015em; }
 
-.site-header { position: relative; z-index: 30; display: flex; flex: none; align-items: center; gap: 14px; height: 58px; padding: 0 clamp(14px, 3vw, 40px); background: hsl(var(--card)); color: hsl(var(--foreground)); border-bottom: 1px solid var(--brass); }
-.site-header-fixed { position: fixed; inset: 0 0 auto; background: hsl(var(--card) / 0.98); }
-.site-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-family: var(--font-display); font-size: 20px; white-space: nowrap; }
-.site-name svg { flex: none; width: 34px; height: 34px; color: #dd8a14; }
-.site-status { font-size: 14px; color: hsl(var(--muted-foreground)); padding-left: 14px; border-left: 1px solid hsl(var(--border)); }
-.site-header nav { display: flex; align-items: center; gap: clamp(2px, 0.8vw, 10px); margin-left: auto; font-size: 16px; font-weight: 500; }
-.site-header nav a, .site-header nav button { padding: 7px 11px; border-radius: 10px 3px; white-space: nowrap; cursor: pointer; }
-.site-header nav a:hover, .site-header nav button:hover { background: hsl(var(--secondary)); }
-.site-header nav a[aria-current] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.site-header { --on: var(--ink); position: relative; z-index: 30; display: flex; flex: none; align-items: center; gap: 14px; height: 56px; padding: 0 clamp(14px, 3vw, 40px); background: var(--paper); color: var(--on); border-bottom: 1px solid var(--on); font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.site-header-fixed { position: fixed; inset: 0 0 auto; }
+.site-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 700; white-space: nowrap; }
+.site-name svg { flex: none; width: 26px; height: 26px; }
+.site-status { color: hsl(var(--muted-foreground)); padding-left: 14px; border-left: 1px solid hsl(var(--border)); text-transform: none; letter-spacing: 0; }
+.site-header nav { display: flex; align-items: stretch; align-self: stretch; margin-left: auto; font-weight: 500; }
+.site-header nav a, .site-header nav button { display: flex; align-items: center; padding: 0 clamp(8px, 1.2vw, 18px); white-space: nowrap; cursor: pointer; text-transform: inherit; letter-spacing: inherit; border-left: 1px solid color-mix(in srgb, var(--on) 22%, transparent); }
+.site-header nav a:hover, .site-header nav button:hover { background: var(--lime); color: var(--ink); }
+.site-header nav a[aria-current] { background: var(--lime); color: var(--ink); }
 @media (max-width: 1100px) { .site-status { display: none; } }
 @media (max-width: 640px) {
   .site-name span, .site-repo { display: none; }
-  .site-header nav { font-size: 15px; }
 }
 
-/* The glasshouse tiles, very faint, behind the console */
-.console { background: hsl(var(--background)) radial-gradient(120% 70% at 80% 0%, #fff3cf 0%, transparent 60%); }
-.console h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.12rem; letter-spacing: 0; }
+.console { background: var(--paper) linear-gradient(#0c0f0d0d 1px, transparent 1px) 0 0 / 100% 32px; }
+.console h3 { font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .console .text-xs { font-size: 0.82rem; }
 .console section, .console aside { font-variant-numeric: lining-nums tabular-nums; }
 .console button { cursor: pointer; }

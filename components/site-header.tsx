@@ -6,17 +6,17 @@ import { usePathname } from "next/navigation";
 import { LINKS } from "@/lib/content/home";
 import { useLang } from "./lang";
 
-/** Rising sun over two leaves: the fanlight of the glasshouse, reduced. */
+/** A sun, a gear and an iris at once: a ring of teeth around a pupil. */
 export function SunMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden>
-      <g stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-        {[-75, -45, -15, 15, 45, 75].map((a) => (
-          <path key={a} d="M20 9V4" transform={`rotate(${a} 20 22)`} />
+      <g stroke="currentColor" strokeWidth="3.2">
+        {Array.from({ length: 12 }, (_, i) => (
+          <path key={i} d="M20 6.5V1" transform={`rotate(${i * 30} 20 20)`} />
         ))}
       </g>
-      <path d="M11 22a9 9 0 0 1 18 0z" fill="currentColor" />
-      <path d="M19 37C8 37 3 31 3 25c9 0 15 4 16 12zM21 37c11 0 16-6 16-12-9 0-15 4-16 12z" fill="var(--leaf-mark, #3f7a45)" />
+      <circle cx="20" cy="20" r="10.5" fill="none" stroke="currentColor" strokeWidth="3.2" />
+      <circle cx="20" cy="20" r="4.2" fill="currentColor" />
     </svg>
   );
 }
