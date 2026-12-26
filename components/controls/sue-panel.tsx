@@ -6,12 +6,13 @@ import { motion } from "framer-motion";
 import { Flower2, Square, AlertTriangle, Leaf, Moon, Eye, Wind, Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SUE_STATE_PRESETS } from "@/lib/types";
+import { XYPad } from "./xy-pad";
 
 interface SuePanelProps {
   deviceName: string;
   onStateChange: (state: string) => void;
-  onAngleChange: (angle: number) => void;
-  onSpeedChange: (speed: number) => void;
+  /** Opening in percent and the time per degree in ms. The two are always sent together. */
+  onPetalChange: (open: number, stepMs: number) => void;
   onLedChange: (r: number, g: number) => void;
   onStop: () => void;
   disabled?: boolean;
@@ -29,16 +30,15 @@ const stateIcons: Record<string, typeof AlertTriangle> = {
 export function SuePanel({
   deviceName,
   onStateChange,
-  onAngleChange,
-  onSpeedChange,
+  onPetalChange,
   onLedChange,
   onStop,
   disabled = false,
 }: SuePanelProps) {
   const t = useT();
   const [currentState, setCurrentState] = useState<string>("idle");
-  const [servoAngle, setServoAngle] = useState(115);
-  const [stepSpeed, setStepSpeed] = useState(20);
+  const [open, setOpen] = useState(80);
+  const [stepMs, setStepMs] = useState(20);
   const [ledR, setLedR] = useState(0);
   const [ledG, setLedG] = useState(0);
 
@@ -53,15 +53,15 @@ export function SuePanel({
     }
   };
 
-  const handleAngleChange = (angle: number) => {
-    setServoAngle(angle);
-    onAngleChange(angle);
+  // The pad and the two sliders are views of the same pair of numbers.
+  const setPetal = (nextOpen: number, nextStep: number) => {
+    if (nextOpen === open && nextStep === stepMs) return;
+    setOpen(nextOpen);
+    setStepMs(nextStep);
+    onPetalChange(nextOpen, nextStep);
   };
-
-  const handleSpeedChange = (speed: number) => {
-    setStepSpeed(speed);
-    onSpeedChange(speed);
-  };
+  // The firmware maps 0 to 100 % onto 50 to 130 degrees.
+  const servoAngle = Math.round(50 + (80 * open) / 100);
 
   const handleLedChange = (r: number, g: number) => {
     setLedR(r);
@@ -127,26 +127,52 @@ export function SuePanel({
 
       {/* Fine Control */}
       <div className="rounded-xl border border-border bg-card/50 p-4 space-y-4">
-        <span className="text-sm font-medium text-foreground">{t("Fine Control")}</span>
+        <span className="block text-sm font-medium text-foreground">{t("Fine Control")}</span>
 
-        {/* Servo Angle */}
+        {/* Petal pad: both numbers in one drag */}
+        <XYPad
+          label={t("Petal Pad")}
+          x={open}
+          y={stepMs}
+          xMin={0}
+          xMax={100}
+          yMin={2}
+          yMax={120}
+          invertY
+          xEnds={[t("Closed"), t("Open")]}
+          yEnds={[t("Slow"), t("Fast")]}
+          readout={`${open}% · ${stepMs} ${t("ms/deg")}`}
+          centred={false}
+          throttleMs={50}
+          size={180}
+          onChange={setPetal}
+          disabled={disabled}
+        />
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {t("Across sets how far the petals open. Up and down sets how fast they move. Both go out together and stay where you let go.")}
+        </p>
+
+        {/* Petal opening */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">{t("Servo Angle")}</span>
-            <span className="font-mono text-xs text-muted-foreground">{servoAngle}deg</span>
+            <span className="text-xs text-muted-foreground">{t("Petal Opening")}</span>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {open}% · {t("Servo")} {servoAngle}°
+            </span>
           </div>
           <input
             type="range"
-            min={50}
-            max={130}
-            value={servoAngle}
-            onChange={(e) => handleAngleChange(parseInt(e.target.value))}
+            min={0}
+            max={100}
+            value={open}
+            onChange={(e) => setPetal(parseInt(e.target.value), stepMs)}
             disabled={disabled}
+            aria-label={t("Petal Opening")}
             className="w-full"
           />
           <div className="flex justify-between text-xs text-muted-foreground">
-            <span>{t("Closed (50)")}</span>
-            <span>{t("Open (130)")}</span>
+            <span>{t("Closed")} (0%)</span>
+            <span>{t("Open")} (100%)</span>
           </div>
         </div>
 
@@ -154,17 +180,24 @@ export function SuePanel({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground">{t("Step Speed")}</span>
-            <span className="font-mono text-xs text-muted-foreground">{stepSpeed}ms/deg</span>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {stepMs} {t("ms/deg")}
+            </span>
           </div>
           <input
             type="range"
-            min={4}
-            max={80}
-            value={stepSpeed}
-            onChange={(e) => handleSpeedChange(parseInt(e.target.value))}
+            min={2}
+            max={120}
+            value={stepMs}
+            onChange={(e) => setPetal(open, parseInt(e.target.value))}
             disabled={disabled}
+            aria-label={t("Step Speed")}
             className="w-full"
           />
+          <div className="flex justify-between text-xs text-muted-foreground">
+            <span>{t("Fast")} (2)</span>
+            <span>{t("Slow")} (120)</span>
+          </div>
         </div>
 
         {/* LED Control */}

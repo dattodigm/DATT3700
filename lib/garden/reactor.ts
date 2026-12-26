@@ -3,7 +3,7 @@
  * Same constants, same order of operations; only OSC dispatch is abstracted.
  */
 export type FlowerState = "BLOOM" | "ALERT" | "SOOTHE" | "REST";
-type ActiveState = Exclude<FlowerState, "REST">;
+export type ActiveState = Exclude<FlowerState, "REST">;
 export type HumanEmotion = "happy" | "surprise" | "angry" | "fear" | "disgust" | "sad" | "neutral";
 
 export const HUMAN_EMOTIONS: HumanEmotion[] = ["happy", "surprise", "angry", "fear", "disgust", "sad", "neutral"];
@@ -18,7 +18,21 @@ export const HUMAN_TO_FLOWER: Record<HumanEmotion, ActiveState> = {
   neutral: "SOOTHE",
 };
 
-export const REACTOR_DEFAULTS = {
+export interface ReactorConfig {
+  enterTh: number;
+  exitTh: number;
+  decay: number;
+  noFaceTimeoutMs: number;
+  commandCooldownMs: number;
+  burstEnterMult: number;
+  burstConfidence: number;
+  shockScale: number;
+  shockThreshold: number;
+  gain: Record<ActiveState, number>;
+  holdMs: Record<FlowerState, number>;
+}
+
+export const REACTOR_DEFAULTS: ReactorConfig = {
   enterTh: 1.8,
   exitTh: 1.0,
   decay: 0.88,
@@ -28,14 +42,33 @@ export const REACTOR_DEFAULTS = {
   burstConfidence: 0.5,
   shockScale: 2.2,
   shockThreshold: 0.35,
-  gain: { BLOOM: 1.25, ALERT: 1.35, SOOTHE: 0.75 } as Record<ActiveState, number>,
-  holdMs: { BLOOM: 600, ALERT: 375, SOOTHE: 1725, REST: 900 } as Record<FlowerState, number>,
+  gain: { BLOOM: 1.25, ALERT: 1.35, SOOTHE: 0.75 },
+  holdMs: { BLOOM: 600, ALERT: 375, SOOTHE: 1725, REST: 900 },
 };
+
+/**
+ * The host has no clock of its own for the reactor: it takes one step each time the
+ * dashboard asks for /api/faces, which the page does every 600 ms.
+ */
+export const REACTOR_STEP_MS = 600;
+
+/** The three buttons above the tuning sliders on the dashboard (SHOWCASE_MODES in index.html). */
+export const PERSONALITIES = {
+  safe: { enterTh: 2.0, exitTh: 1.2, decay: 0.92, shockScale: 1.2, commandCooldownMs: 1400, gain: { BLOOM: 1.0, ALERT: 1.05, SOOTHE: 0.85 }, hold: { BLOOM: 700, ALERT: 520, SOOTHE: 2400 } },
+  balanced: { enterTh: 1.8, exitTh: 1.0, decay: 0.88, shockScale: 2.2, commandCooldownMs: 1200, gain: { BLOOM: 1.25, ALERT: 1.35, SOOTHE: 0.75 }, hold: { BLOOM: 600, ALERT: 360, SOOTHE: 1800 } },
+  dramatic: { enterTh: 1.45, exitTh: 0.85, decay: 0.83, shockScale: 4.0, commandCooldownMs: 800, gain: { BLOOM: 1.65, ALERT: 1.9, SOOTHE: 0.58 }, hold: { BLOOM: 140, ALERT: 80, SOOTHE: 2600 } },
+} satisfies Record<string, Pick<ReactorConfig, "enterTh" | "exitTh" | "decay" | "shockScale" | "commandCooldownMs" | "gain"> & { hold: Record<ActiveState, number> }>;
+export type Personality = keyof typeof PERSONALITIES;
+
+export function personalityConfig(id: Personality): ReactorConfig {
+  const p = PERSONALITIES[id];
+  return { ...REACTOR_DEFAULTS, enterTh: p.enterTh, exitTh: p.exitTh, decay: p.decay, shockScale: p.shockScale, commandCooldownMs: p.commandCooldownMs, gain: { ...p.gain }, holdMs: { ...REACTOR_DEFAULTS.holdMs, ...p.hold } };
+}
 
 const ACTIVE: ActiveState[] = ["BLOOM", "ALERT", "SOOTHE"];
 
 export class EmotionReactor {
-  readonly config = REACTOR_DEFAULTS;
+  config: ReactorConfig;
   current: FlowerState = "REST";
   scores: Record<ActiveState, number> = { BLOOM: 0, ALERT: 0, SOOTHE: 0 };
   sourceEmotion: HumanEmotion | null = null;
@@ -43,6 +76,16 @@ export class EmotionReactor {
   private pending: FlowerState | null = null;
   private pendingSince = 0;
   private lastFace = -Infinity;
+
+  constructor(config: ReactorConfig = REACTOR_DEFAULTS) {
+    this.config = { ...config, gain: { ...config.gain }, holdMs: { ...config.holdMs } };
+  }
+
+  /** As update_config() on the host: the exit line can never sit above the enter line. */
+  configure(patch: Partial<ReactorConfig>) {
+    Object.assign(this.config, patch, { gain: { ...this.config.gain, ...patch.gain }, holdMs: { ...this.config.holdMs, ...patch.holdMs } });
+    this.config.exitTh = Math.min(this.config.exitTh, this.config.enterTh);
+  }
 
   update(now: number, face: { emotion: HumanEmotion; confidence: number } | null): FlowerState {
     const c = this.config;
@@ -104,4 +147,45 @@ export class EmotionReactor {
     this.current = desired;
     this.pending = null;
   }
+}
+
+export interface Sample {
+  /** Seconds since the start of the run. */
+  t: number;
+  scores: Record<ActiveState, number>;
+  state: FlowerState;
+}
+export interface Span {
+  state: FlowerState;
+  from: number;
+  to: number;
+}
+
+/**
+ * Runs a scripted visitor through a fresh reactor, one step every 600 ms, and returns
+ * every step. `script` lists what the camera sees until each time, in seconds.
+ */
+export function simulate(config: ReactorConfig, script: { until: number; face: { emotion: HumanEmotion; confidence: number } | null }[]) {
+  const reactor = new EmotionReactor(config);
+  const samples: Sample[] = [];
+  const spans: Span[] = [];
+  const end = script[script.length - 1].until;
+  const steps = Math.round((end * 1000) / REACTOR_STEP_MS);
+  let k = 0;
+  for (let i = 1; i <= steps; i++) {
+    const t = (i * REACTOR_STEP_MS) / 1000;
+    // A step at exactly `until` still belongs to that part of the script.
+    while (k < script.length - 1 && t > script[k].until + 1e-9) k++;
+    const state = reactor.update(i * REACTOR_STEP_MS, script[k].face);
+    samples.push({ t, scores: { ...reactor.scores }, state });
+    // A state starts at the step that switched to it.
+    const last = spans[spans.length - 1];
+    if (!last) spans.push({ state, from: 0, to: t });
+    else if (last.state === state) last.to = t;
+    else {
+      last.to = t;
+      spans.push({ state, from: t, to: t });
+    }
+  }
+  return { samples, spans };
 }
