@@ -459,6 +459,8 @@ DATT3700/
 |   |-- original/                       # 队友提供的原始 sketch
 |   `-- refactor_example/               # 早期抽象实验
 |
+|-- simulation/                         # 离线回放：识别、映射、动作，和能放进 ESP32 的小模型
+|
 |-- tools/
 |   |-- images_to_rgb565_header.py
 |   `-- h_to_gif_preview.py
