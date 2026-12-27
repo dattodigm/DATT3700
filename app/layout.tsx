@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Alegreya_Sans, Federo, JetBrains_Mono, Noto_Serif_SC } from "next/font/google";
+import { Archivo, Federo, JetBrains_Mono, Noto_Serif_SC } from "next/font/google";
 import { LangProvider } from "@/components/lang";
 import "./globals.css";
 
-const body = Alegreya_Sans({ subsets: ["latin"], weight: ["400", "500", "700", "800"], variable: "--font-body", display: "swap" });
+// Text and controls.
+const body = Archivo({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+// The site name and every heading.
 const display = Federo({ subsets: ["latin"], weight: "400", variable: "--font-federo", display: "swap" });
 // Chinese headings. Split into many small files by the browser's needs, so never preloaded.
 const displayZh = Noto_Serif_SC({ weight: "600", variable: "--font-song", display: "swap", preload: false });
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f3ead2",
+  themeColor: "#e2e3de",
 };
 
 export default function RootLayout({

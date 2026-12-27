@@ -151,6 +151,7 @@ export function ribbonTube(
   return g;
 }
 
+
 /** A clump of moss: three crossed cards with up-facing normals for soft light. */
 export function mossClump() {
   const pos: number[] = [];
