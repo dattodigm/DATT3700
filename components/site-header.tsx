@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { LINKS } from "@/lib/content/home";
 import { useLang } from "./lang";
 
-/** Rising sun over two leaves: the fanlight of the glasshouse, reduced. */
+/** The mark: a sun rising over two leaves. */
 export function SunMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden>

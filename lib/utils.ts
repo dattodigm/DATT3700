@@ -102,7 +102,7 @@ export const NODE_TYPE_INFO: Record<
 > = {
   kait: { label: "Velcryn Lure", icon: "Zap", color: "text-accent" },
   sue: { label: "Luminroot Veil", icon: "Flower2", color: "text-primary" },
-  sylvie: { label: "Gateway", icon: "Sparkles", color: "text-primary" },
+  sylvie: { label: "Petal motors", icon: "Sparkles", color: "text-primary" },
   face_track: { label: "Sentivora Bloom", icon: "ScanFace", color: "text-primary" },
   eye_anime: { label: "Eyes", icon: "Eye", color: "text-primary" },
   unknown: { label: "Raw OSC", icon: "HelpCircle", color: "text-muted-foreground" },

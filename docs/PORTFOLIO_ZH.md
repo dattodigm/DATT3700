@@ -323,6 +323,13 @@ flowchart TB
 
 固件的重点不是追求抽象完美，而是展览可靠性：舵机安全角度、非阻塞更新、网络重试、串口 fallback、`/info/self`、`/info/servo`、mDNS metadata 和 raw OSC 可调试性。
 
+### 烧录与连接花朵
+
+1. 用 Arduino IDE 把上面的固件烧录到对应的 ESP32。Arduino IDE 要求文件夹与 `.ino` 同名，打开 Eye Anime 固件前请先把本地的 `gc9d01_eye` 文件夹改名为 `5.Animated_Eye12`。
+2. 先给 `sylvie_main` 上电，它会建立 `F7OWER` 热点，其他节点会自动加入。
+3. 让电脑连接 `F7OWER`，在面板中点击 **Scan Auto** 发现节点。
+4. 在 **Emotion Routing Targets** 中勾选要响应情绪的花。
+
 ### 显示与 RGB565 工具链
 
 显示模块是项目中单独的一条技术线。我移植并测试了 GC9D01/TFT_eSPI 相关行为，逆向理解了 Animated_Eye 类资源的显示逻辑，并写了转换/预览工具来降低反复烧录的时间成本。
@@ -338,6 +345,12 @@ flowchart TB
 - [Arduino_GC9D01_Driver_TFT_eSPI_Lvgl](https://github.com/dattodigm/Arduino_GC9D01_Driver_TFT_eSPI_Lvgl)：GC9D01/TFT_eSPI 驱动移植和示例库。
 
 ## Web Dashboard 设计
+
+| Sue 节点：花瓣与眼睛控制 | Face Tracking 节点：四组云台舵机 |
+|---|---|
+| ![Sue control panel](images/dashboard-sue.png) | ![Face tracking control panel](images/dashboard-face-tracking.png) |
+
+*Flask 控制面板截图，拍摄时没有连接硬件。面板启动后摄像头默认关闭，点击 **Start** 才会开始人脸追踪。*
 
 当前 Flask Dashboard 的目标是现场调试和稳定演示，而不是单纯展示好看界面。
 

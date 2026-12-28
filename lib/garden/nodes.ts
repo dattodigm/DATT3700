@@ -81,18 +81,32 @@ export class FaceTrackNode implements VirtualNode {
   }
 }
 
-/** sue_main.ino: one petal servo, 50 deg closed to 130 deg open (Luminroot Veil). */
+/** sue_main.ino: one petal servo, 50 deg closed to 130 deg open, and an eye on a round GC9A01 (Luminroot Veil). */
 export class SueNode implements VirtualNode {
   static readonly CLOSED = 50;
   static readonly OPEN = 130;
+  /** The eye is redrawn every 33 ms; each frame the gaze covers 18 % of what is left. */
+  static readonly EYE_FRAME = 0.033;
+  static readonly EYE_SMOOTH = 0.18;
   angle = 118;
   target = 118;
   stepMs = 18;
   led: [number, number] = [0, 0];
   state = "rest";
+  /** Gaze and target run from -1 to 1. `lid` is 1 when fully open. */
+  eye = { x: 0, y: 0, tx: 0, ty: 0, lid: 1, open: 1, spin: 0, track: true, frames: 0 };
   private breathe: { min: number; max: number; period: number; t0: number } | null = null;
   private acc = 0;
+  private eyeAcc = 0;
+  private lastLook = -Infinity;
+  private blinkAt = 0;
+  private blinkFrom = -1;
   private now = 0;
+
+  private static gaze(a: OscArg | undefined) {
+    const v = num(a);
+    return Number.isInteger(v) && Math.abs(v) > 1 ? v / 100 : v;
+  }
 
   static fromPercent(p: number) {
     return SueNode.CLOSED + ((SueNode.OPEN - SueNode.CLOSED) * clamp(p, 0, 100)) / 100;
@@ -116,7 +130,7 @@ export class SueNode implements VirtualNode {
         this.target = SueNode.fromPercent(num(args[0], 50));
         return true;
       case "/speed":
-        this.stepMs = clamp(num(args[0], 18), 4, 80);
+        this.stepMs = clamp(num(args[0], 18), 2, 120);
         return true;
       case "/led":
         this.led = [num(args[0]), num(args[1])];
@@ -125,11 +139,39 @@ export class SueNode implements VirtualNode {
         this.breathe = null;
         this.target = this.angle;
         return true;
+      case "/track/auto":
+      case "/track/mode":
+        this.eye.track = num(args[0]) !== 0;
+        return true;
+      case "/track/norm":
+        this.look(num(args[0], 0.5) * 2 - 1, num(args[1], 0.5) * 2 - 1);
+        return true;
+      case "/track/center":
+        this.eye.tx = this.eye.ty = 0;
+        return true;
+      case "/eye/look":
+        // Manual gaze holds until tracking is switched back on.
+        this.eye.track = false;
+        // The dashboard sends whole percentages; floats are taken as they are.
+        this.eye.tx = clamp(SueNode.gaze(args[0]), -1, 1);
+        this.eye.ty = clamp(SueNode.gaze(args[1]), -1, 1);
+        return true;
+      case "/eye/open":
+        this.eye.open = clamp(num(args[0], 100), 0, 100) / 100;
+        return true;
       case "/info/self":
       case "/info/servo":
         return true;
     }
     return false;
+  }
+
+  /** A face position from the host, as /track/norm delivers it. */
+  look(x: number, y: number) {
+    if (!this.eye.track) return;
+    this.eye.tx = clamp(x, -1, 1);
+    this.eye.ty = clamp(y, -1, 1);
+    this.lastLook = this.now;
   }
 
   private applyState(state: string) {
@@ -179,6 +221,29 @@ export class SueNode implements VirtualNode {
     this.acc -= steps;
     const d = this.target - this.angle;
     this.angle = Math.abs(d) <= steps ? this.target : this.angle + Math.sign(d) * steps;
+
+    const e = this.eye;
+    this.eyeAcc = Math.min(this.eyeAcc + dt, 0.2);
+    while (this.eyeAcc >= SueNode.EYE_FRAME) {
+      this.eyeAcc -= SueNode.EYE_FRAME;
+      e.frames++;
+      // With nothing to follow for 1.4 s the eye returns to the middle.
+      if (e.track && now - this.lastLook > 1400) e.tx = e.ty = 0;
+      e.x += (e.tx - e.x) * SueNode.EYE_SMOOTH;
+      e.y += (e.ty - e.y) * SueNode.EYE_SMOOTH;
+      if (this.blinkFrom < 0 && now >= this.blinkAt) this.blinkFrom = now;
+      let blink = 1;
+      if (this.blinkFrom >= 0) {
+        const p = (now - this.blinkFrom) / 180;
+        if (p >= 1) {
+          this.blinkFrom = -1;
+          this.blinkAt = now + 1600 + Math.random() * 3800;
+        } else blink = clamp(1 - Math.sin(p * Math.PI), 0.04, 1);
+      }
+      e.lid = clamp(e.open * blink, 0.02, 1);
+      // The pupil circles slowly, and faster as the lid comes down.
+      e.spin = (e.spin + (0.65 + (1 - e.lid) * 2.8) * SueNode.EYE_FRAME) % (Math.PI * 2);
+    }
   }
 }
 
@@ -251,17 +316,29 @@ export class KaitNode implements VirtualNode {
   }
 }
 
-/** sylvie_main.ino: two DC motors and two RGB LEDs. */
+/**
+ * sylvie_main.ino: two DC motors and two RGB LEDs. At the show each motor opened and closed
+ * two Sentivora flowers, paired crosswise, through gears: forward opens, reverse closes.
+ */
 export class SylvieNode implements VirtualNode {
+  /** Full travel at full duty. The first sketch ran a motor for three seconds to open or close a flower. */
+  static readonly TRAVEL_S = 3;
   motor: [number, number] = [0, 0];
   led: [number, number, number][] = [
     [0, 0, 0],
     [0, 0, 0],
   ];
   preset = 3;
-  rotation: [number, number] = [0, 0];
-  private velocity: [number, number] = [0, 0];
+  /** How far each motor's pair of flowers stands open, 0..1. */
+  open: [number, number];
   private nextTwitch = 0;
+  private nextBlink = 0;
+  private flip = false;
+  private lit = false;
+
+  constructor(open: [number, number] = [0.82, 0.5]) {
+    this.open = open;
+  }
 
   handle(address: string, args: OscArg[]) {
     const m = /^\/(motor|led)([12])$/.exec(address);
@@ -286,6 +363,7 @@ export class SylvieNode implements VirtualNode {
   private applyPreset(p: number) {
     this.preset = p;
     this.nextTwitch = 0;
+    this.nextBlink = 0;
     if (p === 1) {
       this.led = [[255, 255, 0], [0, 0, 0]];
       this.motor = [255, -255];
@@ -299,16 +377,21 @@ export class SylvieNode implements VirtualNode {
   }
 
   tick(dt: number, now: number) {
-    if (this.preset === 2 && now >= this.nextTwitch) {
-      this.nextTwitch = now + 180 + Math.random() * 220;
-      const on = Math.random() > 0.5;
-      this.led = [[on ? 255 : 0, 0, 0], [on ? 0 : 255, 0, 0]];
-      this.motor = [on ? 220 : -220, on ? -220 : 220];
+    if (this.preset === 2) {
+      // Both LEDs flicker red and the motors swap direction at random, as in tickPreset2Pattern().
+      if (now >= this.nextBlink) {
+        this.lit = !this.lit;
+        const red = this.lit ? 255 : 32;
+        this.led = [[red, 0, 0], [red, 0, 0]];
+        this.nextBlink = now + 140 + Math.random() * 280;
+      }
+      if (now >= this.nextTwitch) {
+        this.flip = !this.flip;
+        this.motor = this.flip ? [-255, 255] : [255, -255];
+        this.nextTwitch = now + 300 + Math.random() * 1200;
+      }
     }
-    for (const i of [0, 1] as const) {
-      this.velocity[i] += ((this.motor[i] / 255) * 5 - this.velocity[i]) * Math.min(1, dt * 6);
-      this.rotation[i] += this.velocity[i] * dt;
-    }
+    for (const i of [0, 1] as const) this.open[i] = clamp(this.open[i] + ((this.motor[i] / 255) * dt) / SylvieNode.TRAVEL_S, 0, 1);
   }
 }
 

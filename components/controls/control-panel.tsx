@@ -60,12 +60,10 @@ export function ControlPanel({
     onOSCSend("/state", [state]);
   };
 
-  const sendAngle = (angle: number) => {
-    onOSCSend("/angle", [angle]);
-  };
-
-  const sendSpeed = (speed: number) => {
-    onOSCSend("/speed", [speed]);
+  // Sue's dashboard sent the opening and the step time as a pair.
+  const sendPetal = (open: number, stepMs: number) => {
+    onOSCSend("/open", [open]);
+    onOSCSend("/speed", [stepMs]);
   };
 
   const sendLed = (led: number, r: number, g: number, b?: number) => {
@@ -162,8 +160,7 @@ export function ControlPanel({
             <SuePanel
               deviceName={deviceName}
               onStateChange={sendState}
-              onAngleChange={sendAngle}
-              onSpeedChange={sendSpeed}
+              onPetalChange={sendPetal}
               onLedChange={(r, g) => sendLed(1, r, g)}
               onStop={sendStop}
               disabled={disabled}
