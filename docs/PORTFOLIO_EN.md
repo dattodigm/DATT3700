@@ -213,6 +213,13 @@ Important nodes:
 
 The firmware emphasizes practical installation reliability: bounded servo travel, non-blocking updates, network retry behavior, serial command fallbacks, `/info/self` and `/info/servo` diagnostics, mDNS metadata, and raw OSC interoperability.
 
+### Flashing and Connecting the Flowers
+
+1. Flash each sketch above to its ESP32 with the Arduino IDE. The IDE requires the folder and `.ino` names to match, so rename your local `gc9d01_eye` folder to `5.Animated_Eye12` before opening the Eye Anime sketch.
+2. Power on `sylvie_main` first. It creates the `F7OWER` access point, and the other nodes join automatically.
+3. Connect the computer to `F7OWER` and click **Scan Auto** in the dashboard.
+4. Under **Emotion Routing Targets**, tick the flowers that should respond to emotion.
+
 ### Display and RGB565 Tools
 
 The display pipeline was a separate technical track. I ported and tested GC9D01/TFT_eSPI behavior, reverse engineered Animated_Eye-style assets, and created conversion/preview tools to reduce iteration time.
@@ -228,6 +235,12 @@ Related public repositories:
 - [Arduino_GC9D01_Driver_TFT_eSPI_Lvgl](https://github.com/dattodigm/Arduino_GC9D01_Driver_TFT_eSPI_Lvgl): GC9D01/TFT_eSPI driver work and examples.
 
 ## Web Dashboard Design Notes
+
+| Sue node: petals and eye | Face tracking node: four pan/tilt pairs |
+|---|---|
+| ![Sue control panel](images/dashboard-sue.png) | ![Face tracking control panel](images/dashboard-face-tracking.png) |
+
+*Flask dashboard screenshots, taken without hardware connected. The camera stays off until you click **Start**.*
 
 The live Flask dashboard is intentionally practical rather than decorative. It was built for debugging hardware during installation setup, rehearsal, and final showcase.
 
