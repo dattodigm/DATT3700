@@ -50,7 +50,7 @@ python -m simulation.recognise --ravdess RAVDESS文件夹 --vit 权重文件夹 
 ## 回放找出的三个问题
 
 1. **ViT 的标签表最后三项顺序错了。** 从接入 ViT 起，neutral 被读成 sad，sad 被读成 surprise，surprise 被读成 neutral。这个顺序和[参考实现](https://github.com/yst002/EmotionDetector_deployment)的示例程序一样，而它的训练代码按字母顺序编号。回放里 73% 的识别结果名字是错的，但 neutral 和 sad 都对应 SOOTHE，所以花的状态只有 8% 的时间不同，看花看不出来。`python_host/vision/vit_emotion.py` 已改正。
-2. **莲花的呼吸总被打断。** 这里用的是 `sue_fix` 固件。平静时主机每 1.8 秒轮流发 `soothe` 和 `calm`，固件每收到一次就从头开始呼吸，而合拢一次要 2.4 秒。尚未修改。
+2. **莲花的呼吸总被打断。** 平静时主机每 1.8 秒轮流发 `soothe` 和 `calm`，固件每收到一次就从头开始呼吸。`sue_fix` 开合一次要 2.4 秒，所以将近一半的呼吸里，花瓣还开着四分之一就又往回张开。`sue_main` 一次要 4.2 秒，花瓣只在 61% 到 78% 之间来回。回放用的是 `sue_fix`，展出时烧的是哪一份还没有确认。尚未修改。
 3. **Velcryn 的命令会排队。** 它播放动作时不收新命令，一半命令晚 3 秒以上才执行。尚未修改。
 
 ## 能放进 ESP32 的小模型

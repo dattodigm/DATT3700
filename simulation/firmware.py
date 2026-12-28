@@ -1,4 +1,4 @@
-"""OSC packets to motion: the exhibited sketches, compiled for this computer.
+"""OSC packets to motion: the node sketches, compiled for this computer.
 
 `arduino_host/` supplies just enough of the Arduino API. The sketches themselves
 are compiled as they are in `esp32_firmware/node/`, so what comes out is what the
@@ -13,9 +13,10 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 BUILD = os.path.join(HERE, "build")
+# There are two sketches for the lotus. Which of them ran at the show is not confirmed.
 SKETCHES = {
-    "luminroot": "esp32_firmware/node/sue/sue_fix/sue_fix.ino",            # the last one written before the show
-    "luminroot_first": "esp32_firmware/node/sue/sue_main/sue_main.ino",    # the one before it, with the eye on board
+    "luminroot": "esp32_firmware/node/sue/sue_fix/sue_fix.ino",            # the later one
+    "luminroot_first": "esp32_firmware/node/sue/sue_main/sue_main.ino",    # the earlier one, with the eye on board
     "velcryn": "esp32_firmware/node/kait/kait_v2_en/kait_v2_en.ino",
     "sentivora_motors": "esp32_firmware/node/sylvie/sylvie_main/sylvie_main.ino",
     "sentivora_necks": "esp32_firmware/node/face_tracking/face_tracking.ino",
