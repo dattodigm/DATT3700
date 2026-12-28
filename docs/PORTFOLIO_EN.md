@@ -305,6 +305,8 @@ DATT3700/
 |   |-- original/                       # Collaborator-provided original sketches
 |   `-- refactor_example/               # Earlier abstraction experiments
 |
+|-- simulation/                         # Offline replay: recognition, mapping, motion; small ESP32 model
+|
 |-- tools/
 |   |-- images_to_rgb565_header.py
 |   `-- h_to_gif_preview.py

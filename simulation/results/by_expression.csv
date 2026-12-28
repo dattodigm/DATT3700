@@ -1,0 +1,471 @@
+recogniser,mapping,expression,garden,phases
+script,direct,angry,right,24
+script,direct,disgust,right,24
+script,direct,fear,right,24
+script,direct,happy,right,24
+script,direct,neutral,none,144
+script,direct,sad,none,24
+script,direct,surprise,right,24
+script,leaky,angry,right,24
+script,leaky,disgust,right,24
+script,leaky,fear,right,24
+script,leaky,happy,right,24
+script,leaky,neutral,none,144
+script,leaky,sad,none,24
+script,leaky,surprise,right,24
+script,pool,angry,right,24
+script,pool,disgust,right,24
+script,pool,fear,right,24
+script,pool,happy,right,24
+script,pool,neutral,none,144
+script,pool,sad,none,24
+script,pool,surprise,right,24
+script,pool (dramatic),angry,right,24
+script,pool (dramatic),disgust,right,24
+script,pool (dramatic),fear,right,24
+script,pool (dramatic),happy,right,24
+script,pool (dramatic),neutral,none,144
+script,pool (dramatic),sad,none,24
+script,pool (dramatic),surprise,right,24
+script,pool (safe),angry,right,24
+script,pool (safe),disgust,right,24
+script,pool (safe),fear,right,24
+script,pool (safe),happy,right,24
+script,pool (safe),neutral,none,144
+script,pool (safe),sad,none,24
+script,pool (safe),surprise,right,24
+script,vote,angry,right,24
+script,vote,disgust,right,24
+script,vote,fear,right,24
+script,vote,happy,right,24
+script,vote,neutral,none,144
+script,vote,sad,none,24
+script,vote,surprise,right,24
+tiny,direct,angry,none,1
+tiny,direct,angry,right,23
+tiny,direct,disgust,BLOOM,1
+tiny,direct,disgust,right,23
+tiny,direct,fear,none,4
+tiny,direct,fear,right,20
+tiny,direct,happy,ALERT,1
+tiny,direct,happy,right,23
+tiny,direct,neutral,ALERT,30
+tiny,direct,neutral,BLOOM,25
+tiny,direct,neutral,none,89
+tiny,direct,sad,ALERT,8
+tiny,direct,sad,BLOOM,1
+tiny,direct,sad,none,15
+tiny,direct,surprise,ALERT,10
+tiny,direct,surprise,none,6
+tiny,direct,surprise,right,8
+tiny,leaky,angry,none,15
+tiny,leaky,angry,right,9
+tiny,leaky,disgust,none,5
+tiny,leaky,disgust,right,19
+tiny,leaky,fear,BLOOM,1
+tiny,leaky,fear,none,16
+tiny,leaky,fear,right,7
+tiny,leaky,happy,ALERT,3
+tiny,leaky,happy,none,6
+tiny,leaky,happy,right,15
+tiny,leaky,neutral,ALERT,4
+tiny,leaky,neutral,BLOOM,5
+tiny,leaky,neutral,none,135
+tiny,leaky,sad,ALERT,4
+tiny,leaky,sad,BLOOM,2
+tiny,leaky,sad,none,18
+tiny,leaky,surprise,ALERT,5
+tiny,leaky,surprise,none,16
+tiny,leaky,surprise,right,3
+tiny,pool,angry,none,8
+tiny,pool,angry,right,16
+tiny,pool,disgust,none,5
+tiny,pool,disgust,right,19
+tiny,pool,fear,none,12
+tiny,pool,fear,right,12
+tiny,pool,happy,ALERT,1
+tiny,pool,happy,none,4
+tiny,pool,happy,right,19
+tiny,pool,neutral,ALERT,3
+tiny,pool,neutral,BLOOM,6
+tiny,pool,neutral,none,135
+tiny,pool,sad,ALERT,5
+tiny,pool,sad,BLOOM,1
+tiny,pool,sad,none,18
+tiny,pool,surprise,ALERT,3
+tiny,pool,surprise,none,16
+tiny,pool,surprise,right,5
+tiny,pool (dramatic),angry,none,3
+tiny,pool (dramatic),angry,right,21
+tiny,pool (dramatic),disgust,none,3
+tiny,pool (dramatic),disgust,right,21
+tiny,pool (dramatic),fear,none,7
+tiny,pool (dramatic),fear,right,17
+tiny,pool (dramatic),happy,ALERT,2
+tiny,pool (dramatic),happy,none,2
+tiny,pool (dramatic),happy,right,20
+tiny,pool (dramatic),neutral,ALERT,9
+tiny,pool (dramatic),neutral,BLOOM,12
+tiny,pool (dramatic),neutral,none,123
+tiny,pool (dramatic),sad,ALERT,4
+tiny,pool (dramatic),sad,BLOOM,1
+tiny,pool (dramatic),sad,none,19
+tiny,pool (dramatic),surprise,ALERT,9
+tiny,pool (dramatic),surprise,none,11
+tiny,pool (dramatic),surprise,right,4
+tiny,pool (safe),angry,none,12
+tiny,pool (safe),angry,right,12
+tiny,pool (safe),disgust,none,5
+tiny,pool (safe),disgust,right,19
+tiny,pool (safe),fear,none,15
+tiny,pool (safe),fear,right,9
+tiny,pool (safe),happy,ALERT,2
+tiny,pool (safe),happy,none,8
+tiny,pool (safe),happy,right,14
+tiny,pool (safe),neutral,ALERT,2
+tiny,pool (safe),neutral,BLOOM,4
+tiny,pool (safe),neutral,none,138
+tiny,pool (safe),sad,ALERT,3
+tiny,pool (safe),sad,none,21
+tiny,pool (safe),surprise,ALERT,1
+tiny,pool (safe),surprise,none,20
+tiny,pool (safe),surprise,right,3
+tiny,vote,angry,none,13
+tiny,vote,angry,right,11
+tiny,vote,disgust,none,5
+tiny,vote,disgust,right,19
+tiny,vote,fear,none,11
+tiny,vote,fear,right,13
+tiny,vote,happy,ALERT,2
+tiny,vote,happy,none,2
+tiny,vote,happy,right,20
+tiny,vote,neutral,ALERT,5
+tiny,vote,neutral,BLOOM,7
+tiny,vote,neutral,none,132
+tiny,vote,sad,ALERT,5
+tiny,vote,sad,BLOOM,2
+tiny,vote,sad,none,17
+tiny,vote,surprise,ALERT,6
+tiny,vote,surprise,none,15
+tiny,vote,surprise,right,3
+vit,direct,angry,BLOOM,6
+vit,direct,angry,none,1
+vit,direct,angry,right,17
+vit,direct,disgust,BLOOM,1
+vit,direct,disgust,right,23
+vit,direct,fear,BLOOM,7
+vit,direct,fear,none,2
+vit,direct,fear,right,15
+vit,direct,happy,right,24
+vit,direct,neutral,ALERT,5
+vit,direct,neutral,BLOOM,97
+vit,direct,neutral,none,42
+vit,direct,sad,ALERT,2
+vit,direct,sad,BLOOM,13
+vit,direct,sad,none,9
+vit,direct,surprise,none,2
+vit,direct,surprise,right,22
+vit,leaky,angry,BLOOM,9
+vit,leaky,angry,none,11
+vit,leaky,angry,right,4
+vit,leaky,disgust,BLOOM,6
+vit,leaky,disgust,none,4
+vit,leaky,disgust,right,14
+vit,leaky,fear,BLOOM,9
+vit,leaky,fear,none,13
+vit,leaky,fear,right,2
+vit,leaky,happy,right,24
+vit,leaky,neutral,BLOOM,45
+vit,leaky,neutral,none,99
+vit,leaky,sad,ALERT,1
+vit,leaky,sad,BLOOM,5
+vit,leaky,sad,none,18
+vit,leaky,surprise,ALERT,1
+vit,leaky,surprise,none,6
+vit,leaky,surprise,right,17
+vit,pool,angry,none,18
+vit,pool,angry,right,6
+vit,pool,disgust,BLOOM,2
+vit,pool,disgust,none,8
+vit,pool,disgust,right,14
+vit,pool,fear,BLOOM,3
+vit,pool,fear,none,19
+vit,pool,fear,right,2
+vit,pool,happy,right,24
+vit,pool,neutral,ALERT,1
+vit,pool,neutral,BLOOM,34
+vit,pool,neutral,none,109
+vit,pool,sad,ALERT,2
+vit,pool,sad,BLOOM,2
+vit,pool,sad,none,20
+vit,pool,surprise,none,1
+vit,pool,surprise,right,23
+vit,pool (dramatic),angry,none,13
+vit,pool (dramatic),angry,right,11
+vit,pool (dramatic),disgust,BLOOM,1
+vit,pool (dramatic),disgust,none,6
+vit,pool (dramatic),disgust,right,17
+vit,pool (dramatic),fear,BLOOM,2
+vit,pool (dramatic),fear,none,17
+vit,pool (dramatic),fear,right,5
+vit,pool (dramatic),happy,right,24
+vit,pool (dramatic),neutral,ALERT,2
+vit,pool (dramatic),neutral,BLOOM,45
+vit,pool (dramatic),neutral,none,97
+vit,pool (dramatic),sad,ALERT,4
+vit,pool (dramatic),sad,BLOOM,2
+vit,pool (dramatic),sad,none,18
+vit,pool (dramatic),surprise,none,1
+vit,pool (dramatic),surprise,right,23
+vit,pool (safe),angry,BLOOM,1
+vit,pool (safe),angry,none,20
+vit,pool (safe),angry,right,3
+vit,pool (safe),disgust,BLOOM,2
+vit,pool (safe),disgust,none,11
+vit,pool (safe),disgust,right,11
+vit,pool (safe),fear,BLOOM,2
+vit,pool (safe),fear,none,21
+vit,pool (safe),fear,right,1
+vit,pool (safe),happy,right,24
+vit,pool (safe),neutral,BLOOM,29
+vit,pool (safe),neutral,none,115
+vit,pool (safe),sad,ALERT,1
+vit,pool (safe),sad,none,23
+vit,pool (safe),surprise,none,3
+vit,pool (safe),surprise,right,21
+vit,vote,angry,BLOOM,5
+vit,vote,angry,none,9
+vit,vote,angry,right,10
+vit,vote,disgust,BLOOM,4
+vit,vote,disgust,none,3
+vit,vote,disgust,right,17
+vit,vote,fear,BLOOM,6
+vit,vote,fear,none,11
+vit,vote,fear,right,7
+vit,vote,happy,right,24
+vit,vote,neutral,ALERT,1
+vit,vote,neutral,BLOOM,62
+vit,vote,neutral,none,81
+vit,vote,sad,ALERT,3
+vit,vote,sad,BLOOM,5
+vit,vote,sad,none,16
+vit,vote,surprise,ALERT,1
+vit,vote,surprise,none,5
+vit,vote,surprise,right,18
+vit_boxes,direct,angry,BLOOM,4
+vit_boxes,direct,angry,none,1
+vit_boxes,direct,angry,right,19
+vit_boxes,direct,disgust,BLOOM,1
+vit_boxes,direct,disgust,right,23
+vit_boxes,direct,fear,BLOOM,9
+vit_boxes,direct,fear,none,4
+vit_boxes,direct,fear,right,11
+vit_boxes,direct,happy,right,24
+vit_boxes,direct,neutral,ALERT,3
+vit_boxes,direct,neutral,BLOOM,76
+vit_boxes,direct,neutral,none,65
+vit_boxes,direct,sad,ALERT,6
+vit_boxes,direct,sad,BLOOM,10
+vit_boxes,direct,sad,none,8
+vit_boxes,direct,surprise,none,2
+vit_boxes,direct,surprise,right,22
+vit_boxes,leaky,angry,BLOOM,6
+vit_boxes,leaky,angry,none,14
+vit_boxes,leaky,angry,right,4
+vit_boxes,leaky,disgust,BLOOM,1
+vit_boxes,leaky,disgust,none,9
+vit_boxes,leaky,disgust,right,14
+vit_boxes,leaky,fear,BLOOM,11
+vit_boxes,leaky,fear,none,11
+vit_boxes,leaky,fear,right,2
+vit_boxes,leaky,happy,none,2
+vit_boxes,leaky,happy,right,22
+vit_boxes,leaky,neutral,ALERT,1
+vit_boxes,leaky,neutral,BLOOM,36
+vit_boxes,leaky,neutral,none,107
+vit_boxes,leaky,sad,ALERT,2
+vit_boxes,leaky,sad,BLOOM,3
+vit_boxes,leaky,sad,none,19
+vit_boxes,leaky,surprise,ALERT,2
+vit_boxes,leaky,surprise,none,10
+vit_boxes,leaky,surprise,right,12
+vit_boxes,pool,angry,none,14
+vit_boxes,pool,angry,right,10
+vit_boxes,pool,disgust,none,5
+vit_boxes,pool,disgust,right,19
+vit_boxes,pool,fear,BLOOM,4
+vit_boxes,pool,fear,none,18
+vit_boxes,pool,fear,right,2
+vit_boxes,pool,happy,right,24
+vit_boxes,pool,neutral,ALERT,1
+vit_boxes,pool,neutral,BLOOM,33
+vit_boxes,pool,neutral,none,110
+vit_boxes,pool,sad,ALERT,4
+vit_boxes,pool,sad,BLOOM,1
+vit_boxes,pool,sad,none,19
+vit_boxes,pool,surprise,none,4
+vit_boxes,pool,surprise,right,20
+vit_boxes,pool (dramatic),angry,BLOOM,1
+vit_boxes,pool (dramatic),angry,none,9
+vit_boxes,pool (dramatic),angry,right,14
+vit_boxes,pool (dramatic),disgust,BLOOM,1
+vit_boxes,pool (dramatic),disgust,none,3
+vit_boxes,pool (dramatic),disgust,right,20
+vit_boxes,pool (dramatic),fear,BLOOM,3
+vit_boxes,pool (dramatic),fear,none,17
+vit_boxes,pool (dramatic),fear,right,4
+vit_boxes,pool (dramatic),happy,right,24
+vit_boxes,pool (dramatic),neutral,ALERT,2
+vit_boxes,pool (dramatic),neutral,BLOOM,34
+vit_boxes,pool (dramatic),neutral,none,108
+vit_boxes,pool (dramatic),sad,ALERT,4
+vit_boxes,pool (dramatic),sad,BLOOM,4
+vit_boxes,pool (dramatic),sad,none,16
+vit_boxes,pool (dramatic),surprise,none,3
+vit_boxes,pool (dramatic),surprise,right,21
+vit_boxes,pool (safe),angry,BLOOM,1
+vit_boxes,pool (safe),angry,none,18
+vit_boxes,pool (safe),angry,right,5
+vit_boxes,pool (safe),disgust,none,13
+vit_boxes,pool (safe),disgust,right,11
+vit_boxes,pool (safe),fear,BLOOM,6
+vit_boxes,pool (safe),fear,none,16
+vit_boxes,pool (safe),fear,right,2
+vit_boxes,pool (safe),happy,none,1
+vit_boxes,pool (safe),happy,right,23
+vit_boxes,pool (safe),neutral,BLOOM,21
+vit_boxes,pool (safe),neutral,none,123
+vit_boxes,pool (safe),sad,ALERT,1
+vit_boxes,pool (safe),sad,BLOOM,2
+vit_boxes,pool (safe),sad,none,21
+vit_boxes,pool (safe),surprise,none,10
+vit_boxes,pool (safe),surprise,right,14
+vit_boxes,vote,angry,BLOOM,4
+vit_boxes,vote,angry,none,11
+vit_boxes,vote,angry,right,9
+vit_boxes,vote,disgust,BLOOM,1
+vit_boxes,vote,disgust,none,4
+vit_boxes,vote,disgust,right,19
+vit_boxes,vote,fear,BLOOM,12
+vit_boxes,vote,fear,none,7
+vit_boxes,vote,fear,right,5
+vit_boxes,vote,happy,right,24
+vit_boxes,vote,neutral,BLOOM,44
+vit_boxes,vote,neutral,none,100
+vit_boxes,vote,sad,ALERT,3
+vit_boxes,vote,sad,BLOOM,2
+vit_boxes,vote,sad,none,19
+vit_boxes,vote,surprise,ALERT,2
+vit_boxes,vote,surprise,none,6
+vit_boxes,vote,surprise,right,16
+vit_shown,direct,angry,BLOOM,1
+vit_shown,direct,angry,none,4
+vit_shown,direct,angry,right,19
+vit_shown,direct,disgust,BLOOM,1
+vit_shown,direct,disgust,right,23
+vit_shown,direct,fear,BLOOM,8
+vit_shown,direct,fear,none,5
+vit_shown,direct,fear,right,11
+vit_shown,direct,happy,ALERT,1
+vit_shown,direct,happy,right,23
+vit_shown,direct,neutral,ALERT,3
+vit_shown,direct,neutral,BLOOM,75
+vit_shown,direct,neutral,none,66
+vit_shown,direct,sad,ALERT,3
+vit_shown,direct,sad,BLOOM,13
+vit_shown,direct,sad,none,8
+vit_shown,direct,surprise,ALERT,3
+vit_shown,direct,surprise,none,5
+vit_shown,direct,surprise,right,16
+vit_shown,leaky,angry,BLOOM,2
+vit_shown,leaky,angry,none,19
+vit_shown,leaky,angry,right,3
+vit_shown,leaky,disgust,BLOOM,5
+vit_shown,leaky,disgust,none,6
+vit_shown,leaky,disgust,right,13
+vit_shown,leaky,fear,BLOOM,4
+vit_shown,leaky,fear,none,19
+vit_shown,leaky,fear,right,1
+vit_shown,leaky,happy,none,2
+vit_shown,leaky,happy,right,22
+vit_shown,leaky,neutral,BLOOM,36
+vit_shown,leaky,neutral,none,108
+vit_shown,leaky,sad,ALERT,2
+vit_shown,leaky,sad,BLOOM,7
+vit_shown,leaky,sad,none,15
+vit_shown,leaky,surprise,ALERT,2
+vit_shown,leaky,surprise,none,18
+vit_shown,leaky,surprise,right,4
+vit_shown,pool,angry,none,14
+vit_shown,pool,angry,right,10
+vit_shown,pool,disgust,none,7
+vit_shown,pool,disgust,right,17
+vit_shown,pool,fear,BLOOM,6
+vit_shown,pool,fear,none,17
+vit_shown,pool,fear,right,1
+vit_shown,pool,happy,none,1
+vit_shown,pool,happy,right,23
+vit_shown,pool,neutral,ALERT,1
+vit_shown,pool,neutral,BLOOM,31
+vit_shown,pool,neutral,none,112
+vit_shown,pool,sad,ALERT,3
+vit_shown,pool,sad,BLOOM,1
+vit_shown,pool,sad,none,20
+vit_shown,pool,surprise,ALERT,2
+vit_shown,pool,surprise,none,6
+vit_shown,pool,surprise,right,16
+vit_shown,pool (dramatic),angry,none,8
+vit_shown,pool (dramatic),angry,right,16
+vit_shown,pool (dramatic),disgust,BLOOM,1
+vit_shown,pool (dramatic),disgust,none,4
+vit_shown,pool (dramatic),disgust,right,19
+vit_shown,pool (dramatic),fear,BLOOM,2
+vit_shown,pool (dramatic),fear,none,17
+vit_shown,pool (dramatic),fear,right,5
+vit_shown,pool (dramatic),happy,none,1
+vit_shown,pool (dramatic),happy,right,23
+vit_shown,pool (dramatic),neutral,ALERT,2
+vit_shown,pool (dramatic),neutral,BLOOM,38
+vit_shown,pool (dramatic),neutral,none,104
+vit_shown,pool (dramatic),sad,ALERT,2
+vit_shown,pool (dramatic),sad,BLOOM,4
+vit_shown,pool (dramatic),sad,none,18
+vit_shown,pool (dramatic),surprise,none,5
+vit_shown,pool (dramatic),surprise,right,19
+vit_shown,pool (safe),angry,BLOOM,1
+vit_shown,pool (safe),angry,none,18
+vit_shown,pool (safe),angry,right,5
+vit_shown,pool (safe),disgust,BLOOM,1
+vit_shown,pool (safe),disgust,none,11
+vit_shown,pool (safe),disgust,right,12
+vit_shown,pool (safe),fear,BLOOM,2
+vit_shown,pool (safe),fear,none,21
+vit_shown,pool (safe),fear,right,1
+vit_shown,pool (safe),happy,none,2
+vit_shown,pool (safe),happy,right,22
+vit_shown,pool (safe),neutral,BLOOM,22
+vit_shown,pool (safe),neutral,none,122
+vit_shown,pool (safe),sad,ALERT,1
+vit_shown,pool (safe),sad,BLOOM,2
+vit_shown,pool (safe),sad,none,21
+vit_shown,pool (safe),surprise,ALERT,1
+vit_shown,pool (safe),surprise,none,12
+vit_shown,pool (safe),surprise,right,11
+vit_shown,vote,angry,none,14
+vit_shown,vote,angry,right,10
+vit_shown,vote,disgust,BLOOM,1
+vit_shown,vote,disgust,none,3
+vit_shown,vote,disgust,right,20
+vit_shown,vote,fear,BLOOM,5
+vit_shown,vote,fear,none,14
+vit_shown,vote,fear,right,5
+vit_shown,vote,happy,none,1
+vit_shown,vote,happy,right,23
+vit_shown,vote,neutral,BLOOM,45
+vit_shown,vote,neutral,none,99
+vit_shown,vote,sad,ALERT,3
+vit_shown,vote,sad,BLOOM,4
+vit_shown,vote,sad,none,17
+vit_shown,vote,surprise,ALERT,2
+vit_shown,vote,surprise,none,15
+vit_shown,vote,surprise,right,7

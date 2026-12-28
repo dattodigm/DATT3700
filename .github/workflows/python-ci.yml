@@ -5,11 +5,15 @@ on:
     branches: [main, "copilot/**"]
     paths:
       - "python_host/**"
+      - "esp32_firmware/node/**"
+      - "simulation/**"
       - ".github/workflows/python-ci.yml"
   pull_request:
     branches: [main]
     paths:
       - "python_host/**"
+      - "esp32_firmware/node/**"
+      - "simulation/**"
       - ".github/workflows/python-ci.yml"
 
 permissions:
@@ -40,6 +44,10 @@ jobs:
       - name: Run core tests
         run: |
           python -m pytest python_host/tests/ -v --tb=short
+
+      - name: Run replay tests
+        run: |
+          python -m pytest simulation/tests/ -v --tb=short
 
   test-ml:
     name: ML Integration Tests
@@ -80,4 +88,4 @@ jobs:
 
       - name: Run flake8
         run: |
-          flake8 python_host/ --max-line-length=120 --ignore=E402,W503,E501
+          flake8 python_host/ simulation/ --max-line-length=120 --ignore=E402,W503,E501

@@ -52,6 +52,7 @@ python -m python_host.main --port 15000   # http://127.0.0.1:15000
 | [`python_host/`](python_host/) | 感知、情绪反应器、OSC 通信、Flask 控制面板、测试 |
 | [`esp32_firmware/node/`](esp32_firmware/node/) | 各花朵节点的固件；队友的原始固件在 [`original/`](esp32_firmware/original/) |
 | [`app/`](app/)、[`components/`](components/)、[`lib/`](lib/) | Next.js 互动主页与模拟控制台 |
+| [`simulation/`](simulation/) | 离线回放装置的识别、映射和动作，以及能放进 ESP32 的小模型 |
 | [`tools/`](tools/) | RGB565 转换与动画预览工具 |
 | [`docs/`](docs/) | 中英文案例文档 |
 

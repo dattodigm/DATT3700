@@ -1,5 +1,6 @@
 """Tests for the perception module (lazy-loading, no hardware required)."""
 from python_host.vision.perception import PerceptionModule
+from python_host.vision.vit_emotion import ViTEmotionDetector
 
 
 class TestPerceptionModule:
@@ -36,6 +37,10 @@ class TestPerceptionModule:
         pm = PerceptionModule()
         result = pm._try_load_vit()
         assert isinstance(result, bool)
+
+    def test_vit_labels_in_order_of_the_weights(self):
+        """Output 4 is neutral, 5 sad and 6 surprise; the wrong order made the garden bloom at sad faces."""
+        assert ViTEmotionDetector.EMOTION_CLASSES[4:] == ["neutral", "sad", "surprise"]
 
     def test_stop_before_start(self):
         """Stopping before starting should not crash."""
